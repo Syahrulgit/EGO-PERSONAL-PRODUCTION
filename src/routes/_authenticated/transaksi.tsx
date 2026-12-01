@@ -116,6 +116,10 @@ export function TransaksiPage() {
   }
 
   async function handleCancelTransaction(id: string) {
+    const confirmed = window.confirm(
+      "Batalkan transaksi ini dan kembalikan dampaknya ke saldo akun? Tindakan ini hanya dapat dilakukan Owner."
+    );
+    if (!confirmed) return;
     try {
       await cancelTx.mutateAsync(id);
       toast.success("Transaksi dibatalkan dan saldo akun telah dikembalikan.");
