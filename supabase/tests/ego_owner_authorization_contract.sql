@@ -17,22 +17,23 @@ DECLARE
     'ego_restore_backup(jsonb,boolean)'
   ];
 BEGIN
-  IF (SELECT count(*) FROM ego_private.owner_identity WHERE singleton IS TRUE) <> 1
+  IF (SELECT count(*) FROM ego_authz.owner_identity WHERE singleton IS TRUE) <> 1
      OR NOT EXISTS (
-       SELECT 1 FROM ego_private.owner_identity
+       SELECT 1 FROM ego_authz.owner_identity
        WHERE singleton IS TRUE AND owner_id = '11111111-1111-4111-8111-111111111111'
      ) THEN
     RAISE EXCEPTION 'Canonical Owner identity fixture is not configured as expected';
   END IF;
 
-  IF pg_catalog.has_table_privilege('authenticated','ego_private.owner_identity','SELECT')
-     OR pg_catalog.has_table_privilege('authenticated','ego_private.owner_identity','INSERT')
-     OR pg_catalog.has_table_privilege('authenticated','ego_private.owner_identity','UPDATE')
-     OR pg_catalog.has_table_privilege('authenticated','ego_private.owner_identity','DELETE') THEN
+  IF pg_catalog.has_table_privilege('authenticated','ego_authz.owner_identity','SELECT')
+     OR pg_catalog.has_table_privilege('authenticated','ego_authz.owner_identity','INSERT')
+     OR pg_catalog.has_table_privilege('authenticated','ego_authz.owner_identity','UPDATE')
+     OR pg_catalog.has_table_privilege('authenticated','ego_authz.owner_identity','DELETE') THEN
     RAISE EXCEPTION 'authenticated has direct access to canonical Owner identity';
   END IF;
-  IF pg_catalog.has_function_privilege('authenticated','ego_private.is_canonical_owner()','EXECUTE') THEN
-    RAISE EXCEPTION 'authenticated can invoke the private Owner identity helper';
+  IF NOT pg_catalog.has_function_privilege('authenticated','ego_authz.is_canonical_owner()','EXECUTE')
+     OR pg_catalog.has_function_privilege('anon','ego_authz.is_canonical_owner()','EXECUTE') THEN
+    RAISE EXCEPTION 'Canonical Owner helper grants are not restricted to authenticated';
   END IF;
   IF pg_catalog.to_regprocedure('public.cancel_confirmed_transaction(uuid)') IS NOT NULL THEN
     RAISE EXCEPTION 'Legacy cancellation RPC without explicit confirmation still exists';
@@ -137,6 +138,16 @@ BEGIN
   -- An authenticated member is not the canonical Owner. Client-supplied TRUE
   -- flags must not grant access to the global Owner-command control plane.
   PERFORM pg_catalog.set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',TRUE);
+
+  IF EXISTS (SELECT 1 FROM public.owner_commands) THEN
+    RAISE EXCEPTION 'Member can read the global Owner command queue';
+  END IF;
+  BEGIN
+    INSERT INTO public.owner_commands (command_text,parsed_draft)
+    VALUES ('Member direct command insert','{"amount":1}'::jsonb);
+    RAISE EXCEPTION 'Member can insert into the global Owner command queue';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
 
   -- A member may still manage their own Personal workspace ledger.
   v_member_tx := public.create_confirmed_transaction(
