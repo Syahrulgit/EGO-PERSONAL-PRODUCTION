@@ -55,13 +55,13 @@ INSERT INTO auth.users (id) VALUES
 ON CONFLICT (id) DO NOTHING;
 
 -- Canonical Owner identity used by isolated authorization contract tests.
-CREATE SCHEMA IF NOT EXISTS ego_private;
-CREATE TABLE IF NOT EXISTS ego_private.owner_identity (
+CREATE SCHEMA IF NOT EXISTS ego_authz;
+CREATE TABLE IF NOT EXISTS ego_authz.owner_identity (
   singleton boolean PRIMARY KEY DEFAULT TRUE CHECK (singleton IS TRUE),
   owner_id uuid NOT NULL REFERENCES auth.users(id),
   created_at timestamptz NOT NULL DEFAULT pg_catalog.now()
 );
-INSERT INTO ego_private.owner_identity (singleton, owner_id)
+INSERT INTO ego_authz.owner_identity (singleton, owner_id)
 VALUES (TRUE, '11111111-1111-4111-8111-111111111111'::uuid)
 ON CONFLICT (singleton) DO NOTHING;
 
