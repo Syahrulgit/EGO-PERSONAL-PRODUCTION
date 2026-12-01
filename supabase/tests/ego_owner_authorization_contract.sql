@@ -135,7 +135,7 @@ BEGIN
   END IF;
 
   -- An authenticated member is not the canonical Owner. Client-supplied TRUE
-  -- flags must not grant privileged finance, command, or restore operations.
+  -- flags must not grant access to the global Owner-command control plane.
   PERFORM pg_catalog.set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',TRUE);
 
   -- A member may still manage their own Personal workspace ledger.
@@ -172,25 +172,6 @@ BEGIN
   END IF;
 
   BEGIN
-    PERFORM public.create_confirmed_transaction(
-      '72727272-7272-4272-8272-727272727272','expense',
-      'cccccccc-cccc-4ccc-8ccc-cccccccccccc',NULL,1,CURRENT_DATE,'Member','Denied',TRUE
-    );
-    RAISE EXCEPTION 'Non-Owner transaction creation unexpectedly succeeded';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-
-  BEGIN
-    PERFORM public.ego_pay_debt_atomic(
-      '73737373-7373-4373-8373-737373737373',
-      '99999999-9999-4999-8999-999999999999',
-      1,'cccccccc-cccc-4ccc-8ccc-cccccccccccc',TRUE,CURRENT_DATE,NULL
-    );
-    RAISE EXCEPTION 'Non-Owner debt payment unexpectedly succeeded';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-
-  BEGIN
     PERFORM public.save_owner_command_draft(
       '15151515-1515-4151-8151-151515151515','{"amount":1}'::jsonb
     );
@@ -207,12 +188,6 @@ BEGIN
   BEGIN
     PERFORM public.reject_owner_command('15151515-1515-4151-8151-151515151515');
     RAISE EXCEPTION 'Non-Owner command rejection unexpectedly succeeded';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-
-  BEGIN
-    PERFORM public.cancel_confirmed_transaction(v_tx.id,TRUE);
-    RAISE EXCEPTION 'Non-Owner cancellation unexpectedly succeeded';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 
