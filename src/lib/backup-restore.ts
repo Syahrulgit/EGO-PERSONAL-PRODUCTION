@@ -3,6 +3,8 @@ import { toDatabaseAccountType } from "./account-types";
 
 export const EGO_BACKUP_APP = "EGO Personal AI" as const;
 export const EGO_BACKUP_VERSION = "1.0" as const;
+export const MAX_BACKUP_RECORDS_PER_COLLECTION = 10_000;
+export const MAX_BACKUP_FILE_BYTES = 10 * 1024 * 1024;
 
 export const BACKUP_COLLECTIONS = [
   "accounts",
@@ -139,6 +141,9 @@ export function parseEgoBackupPreview(
     const rows = parsed.data[collection];
     if (!Array.isArray(rows)) {
       throw new Error(`Bagian "${collection}" hilang atau bukan daftar data.`);
+    }
+    if (rows.length > MAX_BACKUP_RECORDS_PER_COLLECTION) {
+      throw new Error(`Koleksi "${collection}" melebihi batas ${MAX_BACKUP_RECORDS_PER_COLLECTION.toLocaleString("id-ID")} baris yang dapat dipulihkan.`);
     }
     const seen = new Set<string>();
     const existingIds = new Set(
