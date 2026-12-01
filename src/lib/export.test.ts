@@ -80,3 +80,52 @@ test("vaultSnapshotToBackupJson serializes complete structured vault backup", ()
   assert.equal(parsed.owner_email, "owner@ego.id");
   assert.equal(parsed.data.transactions.length, 2);
 });
+
+
+test("backup export refuses collections beyond the restore row limit", () => {
+  const tooManyTransactions = Array.from({ length: 10_001 }, (_, index) => ({
+    ...sampleTransactions[0],
+    id: `tx-${index}`,
+  })) as unknown as Transaction[];
+  assert.throws(
+    () => vaultSnapshotToBackupJson({
+      accounts: [],
+      transactions: tooManyTransactions,
+      assets: [],
+      debts: [],
+      owner_commands: [],
+      recurring_bills: [],
+      savings_goals: [],
+      financial_reminders: [],
+      financial_reminder_logs: [],
+      category_budgets: [],
+      budget_alert_logs: [],
+      preferences: { date_format: "DD MMM YYYY", expense_alert_limit: 5_000_000 },
+    }, "owner@ego.id"),
+    /melewati batas pemulihan/
+  );
+});
+
+test("backup export refuses JSON larger than the restore file limit", () => {
+  const oversized = {
+    ...sampleTransactions[0],
+    description: "x".repeat(10 * 1024 * 1024),
+  };
+  assert.throws(
+    () => vaultSnapshotToBackupJson({
+      accounts: [],
+      transactions: [oversized],
+      assets: [],
+      debts: [],
+      owner_commands: [],
+      recurring_bills: [],
+      savings_goals: [],
+      financial_reminders: [],
+      financial_reminder_logs: [],
+      category_budgets: [],
+      budget_alert_logs: [],
+      preferences: { date_format: "DD MMM YYYY", expense_alert_limit: 5_000_000 },
+    }, "owner@ego.id"),
+    /melewati batas pemulihan 10 MB/
+  );
+});
