@@ -57,7 +57,13 @@ BEGIN
       RAISE EXCEPTION 'Owner RPC has untrusted function owner: %', v_name;
     END IF;
     IF pg_catalog.has_function_privilege('anon',v_oid,'EXECUTE')
-       OR pg_catalog.has_function_privilege('PUBLIC',v_oid,'EXECUTE') THEN
+       OR EXISTS (
+         SELECT 1
+         FROM pg_catalog.aclexplode(
+           COALESCE(v_proc.proacl, pg_catalog.acldefault('f',v_proc.proowner))
+         ) AS acl
+         WHERE acl.grantee = 0 AND acl.privilege_type = 'EXECUTE'
+       ) THEN
       RAISE EXCEPTION 'Owner RPC is executable by anon or PUBLIC: %', v_name;
     END IF;
     IF NOT pg_catalog.has_function_privilege('authenticated',v_oid,'EXECUTE') THEN
