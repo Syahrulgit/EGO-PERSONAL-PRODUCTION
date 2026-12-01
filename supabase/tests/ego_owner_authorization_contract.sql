@@ -106,6 +106,8 @@ DECLARE
   v_tx public.transactions%ROWTYPE;
   v_member_tx public.transactions%ROWTYPE;
   v_member_payment jsonb;
+  v_command_tx public.transactions%ROWTYPE;
+  v_rejected public.owner_commands%ROWTYPE;
 BEGIN
   -- The canonical Owner can post a confirmed transaction.
   v_tx := public.create_confirmed_transaction(
@@ -133,6 +135,29 @@ BEGIN
   v_tx := public.cancel_confirmed_transaction(v_tx.id, TRUE);
   IF v_tx.status <> 'cancelled' THEN
     RAISE EXCEPTION 'Canonical Owner could not cancel a confirmed transaction';
+  END IF;
+
+  -- The canonical Owner retains access to the Owner command control plane.
+  INSERT INTO public.owner_commands (id,command_text,parsed_draft)
+  VALUES (
+    '75757575-7575-4575-8575-757575757575',
+    'Owner command authorization test',
+    '{"transaction_type":"expense","amount":1,"source_account_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","destination_account_id":null,"transaction_date":"2026-12-01","category":"Owner test","description":"Approved by canonical Owner"}'::jsonb
+  );
+  PERFORM public.save_owner_command_draft(
+    '75757575-7575-4575-8575-757575757575',
+    '{"transaction_type":"expense","amount":1,"source_account_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","destination_account_id":null,"transaction_date":"2026-12-01","category":"Owner test","description":"Approved by canonical Owner"}'::jsonb
+  );
+  v_command_tx := public.approve_owner_command('75757575-7575-4575-8575-757575757575',TRUE);
+  IF v_command_tx.status <> 'posted' THEN
+    RAISE EXCEPTION 'Canonical Owner could not approve an Owner command';
+  END IF;
+
+  INSERT INTO public.owner_commands (id,command_text)
+  VALUES ('76767676-7676-4676-8676-767676767676','Owner command rejection test');
+  v_rejected := public.reject_owner_command('76767676-7676-4676-8676-767676767676');
+  IF v_rejected.status <> 'rejected' THEN
+    RAISE EXCEPTION 'Canonical Owner could not reject an Owner command';
   END IF;
 
   -- An authenticated member is not the canonical Owner. Client-supplied TRUE
