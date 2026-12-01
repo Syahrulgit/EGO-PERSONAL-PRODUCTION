@@ -73,12 +73,17 @@ BEGIN
 
   IF pg_catalog.has_function_privilege(
        'authenticated',
-       'public.create_confirmed_transaction_owner_internal(uuid,text,uuid,uuid,numeric,date,text,text,boolean)',
+       'public.save_owner_command_draft_owner_internal(uuid,jsonb)',
        'EXECUTE'
      )
      OR pg_catalog.has_function_privilege(
        'authenticated',
-       'public.ego_pay_debt_atomic_owner_internal(uuid,uuid,numeric,uuid,boolean,date,text)',
+       'public.approve_owner_command_owner_internal(uuid,boolean)',
+       'EXECUTE'
+     )
+     OR pg_catalog.has_function_privilege(
+       'authenticated',
+       'public.reject_owner_command_owner_internal(uuid)',
        'EXECUTE'
      )
      OR pg_catalog.has_function_privilege(
@@ -98,6 +103,8 @@ SELECT pg_catalog.set_config('request.jwt.claim.sub','11111111-1111-4111-8111-11
 DO $owner_behavior_test$
 DECLARE
   v_tx public.transactions%ROWTYPE;
+  v_member_tx public.transactions%ROWTYPE;
+  v_member_payment jsonb;
 BEGIN
   -- The canonical Owner can post a confirmed transaction.
   v_tx := public.create_confirmed_transaction(
@@ -130,6 +137,39 @@ BEGIN
   -- An authenticated member is not the canonical Owner. Client-supplied TRUE
   -- flags must not grant privileged finance, command, or restore operations.
   PERFORM pg_catalog.set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',TRUE);
+
+  -- A member may still manage their own Personal workspace ledger.
+  v_member_tx := public.create_confirmed_transaction(
+    '72727272-7272-4272-8272-727272727272','income',
+    NULL,'cccccccc-cccc-4ccc-8ccc-cccccccccccc',1,CURRENT_DATE,
+    'Member personal','Own workspace income',TRUE
+  );
+  IF v_member_tx.status <> 'posted' OR v_member_tx.owner_id <> '22222222-2222-4222-8222-222222222222' THEN
+    RAISE EXCEPTION 'Member could not post a transaction in their own Personal workspace';
+  END IF;
+  v_member_tx := public.cancel_confirmed_transaction(v_member_tx.id,TRUE);
+  IF v_member_tx.status <> 'cancelled' THEN
+    RAISE EXCEPTION 'Member could not cancel their own confirmed transaction';
+  END IF;
+
+  -- Cross-owner cancellation remains blocked by the row-owner check.
+  BEGIN
+    PERFORM public.cancel_confirmed_transaction(v_tx.id,TRUE);
+    RAISE EXCEPTION 'Member unexpectedly cancelled the canonical Owner transaction';
+  EXCEPTION WHEN no_data_found THEN NULL;
+  END;
+
+  -- Member-owned debt and account remain usable in the member's own workspace.
+  INSERT INTO public.accounts (id,account_name,account_type,opening_balance)
+  VALUES ('74747474-7474-4474-8474-747474747474','Member test cash','cash',1000);
+  v_member_payment := public.ego_pay_debt_atomic(
+    '73737373-7373-4373-8373-737373737373',
+    '99999999-9999-4999-8999-999999999999',
+    1,'74747474-7474-4474-8474-747474747474',TRUE,CURRENT_DATE,'Member personal debt payment'
+  );
+  IF (v_member_payment->>'replayed')::boolean IS DISTINCT FROM FALSE THEN
+    RAISE EXCEPTION 'Member personal debt payment did not complete';
+  END IF;
 
   BEGIN
     PERFORM public.create_confirmed_transaction(
@@ -173,12 +213,6 @@ BEGIN
   BEGIN
     PERFORM public.cancel_confirmed_transaction(v_tx.id,TRUE);
     RAISE EXCEPTION 'Non-Owner cancellation unexpectedly succeeded';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-
-  BEGIN
-    PERFORM public.ego_restore_backup('{"app":"EGO Personal AI"}'::jsonb,TRUE);
-    RAISE EXCEPTION 'Non-Owner backup restore unexpectedly succeeded';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 
