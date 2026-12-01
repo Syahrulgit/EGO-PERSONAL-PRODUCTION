@@ -1,3 +1,4 @@
+import { BACKUP_COLLECTIONS, MAX_BACKUP_FILE_BYTES, MAX_BACKUP_RECORDS_PER_COLLECTION } from "./backup-restore";
 import type { Account, Transaction } from "../types/ego";
 import type { VaultSnapshot } from "./queries";
 
@@ -76,6 +77,15 @@ export function vaultSnapshotToBackupJson(
   ownerEmail: string | null,
   exportedAt = new Date().toISOString()
 ): string {
+  for (const collection of BACKUP_COLLECTIONS) {
+    const rows = snapshot[collection] ?? [];
+    if (rows.length > MAX_BACKUP_RECORDS_PER_COLLECTION) {
+      throw new Error(
+        `Cadangan tidak dibuat: koleksi "${collection}" berisi ${rows.length.toLocaleString("id-ID")} baris, melewati batas pemulihan ${MAX_BACKUP_RECORDS_PER_COLLECTION.toLocaleString("id-ID")} baris.`
+      );
+    }
+  }
+
   const payload: VaultBackupPayload = {
     app: "EGO Personal AI",
     version: "1.0",
@@ -83,7 +93,14 @@ export function vaultSnapshotToBackupJson(
     owner_email: ownerEmail,
     data: snapshot,
   };
-  return JSON.stringify(payload, null, 2);
+  const json = JSON.stringify(payload, null, 2);
+  const byteLength = new TextEncoder().encode(json).byteLength;
+  if (byteLength > MAX_BACKUP_FILE_BYTES) {
+    throw new Error(
+      `Cadangan tidak dibuat: ukuran file ${(byteLength / (1024 * 1024)).toFixed(2)} MB melewati batas pemulihan 10 MB.`
+    );
+  }
+  return json;
 }
 
 export function triggerBrowserDownload(
