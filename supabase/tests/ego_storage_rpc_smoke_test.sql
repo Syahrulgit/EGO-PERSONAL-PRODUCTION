@@ -146,7 +146,7 @@ begin
   end if;
 
   -- Cancellation is owner-scoped and updates the ledger row.
-  perform public.cancel_confirmed_transaction('33333333-3333-4333-8333-333333333333');
+  perform public.cancel_confirmed_transaction('33333333-3333-4333-8333-333333333333', true);
   if (select status from public.transactions where id='33333333-3333-4333-8333-333333333333') <> 'cancelled' then
     raise exception 'FAIL: cancellation did not update transaction';
   end if;
