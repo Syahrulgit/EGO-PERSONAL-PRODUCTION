@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchAllPages } from "./paginated-fetch";
 import { advanceDueDate, computeAccountBalances, roundCurrency, todayISO } from "./finance";
 import { fromDatabaseAccountType, toDatabaseAccountType } from "./account-types";
 import { isValidTransactionRequestId } from "./transaction-idempotency";
@@ -256,6 +257,7 @@ export async function fetchAuthStatus(): Promise<AuthStatusResponse> {
 
 export async function fetchVaultSnapshot(): Promise<VaultSnapshot> {
   if (isSupabaseConfigured && supabase) {
+    const client = supabase;
     const [
       accRes,
       txRes,
@@ -272,48 +274,20 @@ export async function fetchVaultSnapshot(): Promise<VaultSnapshot> {
       whatIfRes,
       healthRes,
     ] = await Promise.all([
-      supabase.from("accounts").select("*").order("created_at", { ascending: true }),
-      supabase
-        .from("transactions")
-        .select("*")
-        .order("transaction_date", { ascending: false })
-        .order("created_at", { ascending: false }),
-      supabase.from("assets").select("*").order("created_at", { ascending: false }),
-      supabase.from("debts").select("*").order("created_at", { ascending: false }),
-      supabase
-        .from("debt_payment_logs")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(200),
-      supabase.from("owner_commands").select("*").order("created_at", { ascending: false }),
-      supabase.from("recurring_bills").select("*").order("next_due_date", { ascending: true }),
-      supabase.from("savings_goals").select("*").order("created_at", { ascending: false }),
-      supabase.from("financial_reminders").select("*").order("due_date", { ascending: true }),
-      supabase
-        .from("financial_reminder_logs")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(120),
-      supabase
-        .from("category_budgets")
-        .select("*")
-        .order("period_month", { ascending: false })
-        .order("category", { ascending: true }),
-      supabase
-        .from("budget_alert_logs")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(150),
-      supabase
-        .from("whatif_scenarios")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(60),
-      supabase
-        .from("financial_health_scores")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(60),
+      fetchAllPages((from, to) => client.from("accounts").select("*").order("created_at", { ascending: true }).order("id", { ascending: true }).range(from, to)),
+      fetchAllPages((from, to) => client.from("transactions").select("*").order("transaction_date", { ascending: false }).order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+      fetchAllPages((from, to) => client.from("assets").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+      fetchAllPages((from, to) => client.from("debts").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+      fetchAllPages((from, to) => client.from("debt_payment_logs").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+      fetchAllPages((from, to) => client.from("owner_commands").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+      fetchAllPages((from, to) => client.from("recurring_bills").select("*").order("next_due_date", { ascending: true }).order("id", { ascending: true }).range(from, to)),
+      fetchAllPages((from, to) => client.from("savings_goals").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+      fetchAllPages((from, to) => client.from("financial_reminders").select("*").order("due_date", { ascending: true }).order("id", { ascending: true }).range(from, to)),
+      fetchAllPages((from, to) => client.from("financial_reminder_logs").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+      fetchAllPages((from, to) => client.from("category_budgets").select("*").order("period_month", { ascending: false }).order("category", { ascending: true }).order("id", { ascending: true }).range(from, to)),
+      fetchAllPages((from, to) => client.from("budget_alert_logs").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+      fetchAllPages((from, to) => client.from("whatif_scenarios").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+      fetchAllPages((from, to) => client.from("financial_health_scores").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
     ]);
 
     if (accRes.error) throw new Error(accRes.error.message);

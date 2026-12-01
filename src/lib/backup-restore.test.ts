@@ -141,3 +141,25 @@ test("rejects malformed Owner preferences instead of applying them", () => {
     /Preferensi Owner/
   );
 });
+
+
+test("rejects any collection above the server restore row limit", () => {
+  const data: Record<string, unknown[]> = Object.fromEntries(BACKUP_COLLECTIONS.map((key) => [key, []]));
+  data.accounts = Array.from({ length: 10_001 }, (_, index) => ({
+    id: `aaaaaaaa-aaaa-4aaa-8aaa-${String(index).padStart(12, "0")}`,
+    account_name: "Akun",
+    account_type: "cash",
+  }));
+  assert.throws(
+    () => parseEgoBackupPreview(makeBackup({ data })),
+    /melebihi batas 10\.000 baris/
+  );
+});
+
+
+test("rejects backup files larger than the supported 10 MB limit", () => {
+  assert.throws(
+    () => parseEgoBackupPreview(" ".repeat(10 * 1024 * 1024 + 1)),
+    /melebihi batas 10 MB/
+  );
+});
