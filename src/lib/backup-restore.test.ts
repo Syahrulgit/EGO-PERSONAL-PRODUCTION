@@ -155,3 +155,11 @@ test("rejects any collection above the server restore row limit", () => {
     /melewati batas 10\.000 baris/
   );
 });
+
+
+test("rejects backup files larger than the supported 10 MB limit", () => {
+  assert.throws(
+    () => parseEgoBackupPreview(" ".repeat(10 * 1024 * 1024 + 1)),
+    /melebihi batas 10 MB/
+  );
+});
