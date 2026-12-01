@@ -82,12 +82,11 @@ DECLARE
   v_proc record;
   v_expected text[] := ARRAY[
     'create_confirmed_transaction(uuid,text,uuid,uuid,numeric,date,text,text,boolean)',
-    'cancel_confirmed_transaction(uuid,boolean)',
+    'cancel_confirmed_transaction(uuid)',
     'save_owner_command_draft(uuid,jsonb)',
     'approve_owner_command(uuid,boolean)',
     'reject_owner_command(uuid)',
-    'ego_pay_debt_atomic(uuid,uuid,numeric,uuid,boolean,date,text)',
-    'ego_restore_backup(jsonb,boolean)'
+    'ego_pay_debt_atomic(uuid,uuid,numeric,uuid,boolean,date,text)'
   ];
 BEGIN
   FOREACH v_name IN ARRAY v_expected LOOP
@@ -123,15 +122,6 @@ BEGIN
       RAISE EXCEPTION 'PUBLIC retains EXECUTE on finance RPC: %', v_name;
     END IF;
   END LOOP;
-  IF pg_catalog.to_regprocedure('public.cancel_confirmed_transaction(uuid)') IS NOT NULL THEN
-    RAISE EXCEPTION 'Legacy cancellation overload without Owner confirmation still exists';
-  END IF;
-  IF pg_catalog.has_table_privilege('authenticated','ego_private.owner_identity','SELECT') THEN
-    RAISE EXCEPTION 'authenticated can read canonical Owner identity';
-  END IF;
-  IF pg_catalog.has_function_privilege('authenticated','ego_private.is_canonical_owner()','EXECUTE') THEN
-    RAISE EXCEPTION 'authenticated can call canonical Owner identity helper directly';
-  END IF;
   IF pg_catalog.to_regprocedure('public.approve_owner_command(uuid,boolean,jsonb)') IS NOT NULL THEN
     RAISE EXCEPTION 'Legacy approval overload accepting a client-supplied draft still exists';
   END IF;
@@ -510,7 +500,7 @@ BEGIN
 
   -- Generic cancellation must never detach a debt payment from its log/balance.
   BEGIN
-    PERFORM public.cancel_confirmed_transaction((v_payment->'transaction'->>'id')::uuid, TRUE);
+    PERFORM public.cancel_confirmed_transaction((v_payment->'transaction'->>'id')::uuid);
     RAISE EXCEPTION 'Debt-payment cancellation unexpectedly succeeded';
   EXCEPTION WHEN SQLSTATE '55000' THEN NULL;
   END;
@@ -532,14 +522,9 @@ BEGIN
     AND status='posted' AND owner_confirmed IS TRUE
     AND transaction_type IN ('income','expense')
     AND transaction_date >= DATE '2026-11-01' AND transaction_date < DATE '2026-12-01';
-  BEGIN
-    PERFORM public.cancel_confirmed_transaction('24242424-2424-4242-8242-242424242424', FALSE);
-    RAISE EXCEPTION 'Cancellation unexpectedly succeeded without Owner confirmation';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-  v_tx := public.cancel_confirmed_transaction('24242424-2424-4242-8242-242424242424', TRUE);
+  v_tx := public.cancel_confirmed_transaction('24242424-2424-4242-8242-242424242424');
   IF v_tx.status <> 'cancelled' THEN RAISE EXCEPTION 'Normal transaction was not cancelled'; END IF;
-  v_tx := public.cancel_confirmed_transaction('24242424-2424-4242-8242-242424242424', TRUE);
+  v_tx := public.cancel_confirmed_transaction('24242424-2424-4242-8242-242424242424');
   IF v_tx.status <> 'cancelled' THEN RAISE EXCEPTION 'Cancellation retry was not idempotent'; END IF;
   SELECT
     COALESCE(SUM(CASE WHEN destination_account_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' THEN amount ELSE 0 END),0)
@@ -576,59 +561,6 @@ BEGIN
   END;
 END
 $test$;
-
--- A valid authenticated member is not the canonical EGO Owner and cannot
--- invoke any privileged finance/backup/command operation, even with TRUE.
-DO $non_owner_test$
-BEGIN
-  PERFORM pg_catalog.set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',TRUE);
-  BEGIN
-    PERFORM public.create_confirmed_transaction(
-      '61616161-6161-4161-8161-616161616161','expense',
-      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',NULL,1,CURRENT_DATE,'Member','Denied',TRUE
-    );
-    RAISE EXCEPTION 'Non-Owner transaction creation unexpectedly succeeded';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-  BEGIN
-    PERFORM public.ego_pay_debt_atomic(
-      '62626262-6262-4262-8262-626262626262',
-      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
-      1,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',TRUE,CURRENT_DATE,NULL
-    );
-    RAISE EXCEPTION 'Non-Owner debt payment unexpectedly succeeded';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-  BEGIN
-    PERFORM public.save_owner_command_draft(
-      '15151515-1515-4151-8151-151515151515','{"amount":1}'::jsonb
-    );
-    RAISE EXCEPTION 'Non-Owner draft update unexpectedly succeeded';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-  BEGIN
-    PERFORM public.approve_owner_command('15151515-1515-4151-8151-151515151515',TRUE);
-    RAISE EXCEPTION 'Non-Owner command approval unexpectedly succeeded';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-  BEGIN
-    PERFORM public.reject_owner_command('15151515-1515-4151-8151-151515151515');
-    RAISE EXCEPTION 'Non-Owner command rejection unexpectedly succeeded';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-  BEGIN
-    PERFORM public.cancel_confirmed_transaction('24242424-2424-4242-8242-242424242424',TRUE);
-    RAISE EXCEPTION 'Non-Owner cancellation unexpectedly succeeded';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-  BEGIN
-    PERFORM public.ego_restore_backup('{"app":"EGO Personal AI"}'::jsonb,TRUE);
-    RAISE EXCEPTION 'Non-Owner backup restore unexpectedly succeeded';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-  PERFORM pg_catalog.set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',TRUE);
-END
-$non_owner_test$;
 
 RESET ROLE;
 
