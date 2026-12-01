@@ -35,6 +35,32 @@ BEGIN
      OR pg_catalog.has_function_privilege('anon','ego_authz.is_canonical_owner()','EXECUTE') THEN
     RAISE EXCEPTION 'Canonical Owner helper grants are not restricted to authenticated';
   END IF;
+  IF NOT pg_catalog.has_schema_privilege('authenticated','ego_authz','USAGE')
+     OR pg_catalog.has_schema_privilege('anon','ego_authz','USAGE') THEN
+    RAISE EXCEPTION 'Authorization schema usage grants are not restricted to authenticated';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_proc AS p
+    JOIN pg_catalog.pg_namespace AS n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'ego_authz'
+      AND p.proname = 'is_canonical_owner'
+      AND p.prosecdef IS TRUE
+      AND COALESCE(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=""']
+  ) THEN
+    RAISE EXCEPTION 'Canonical Owner helper is not a hardened SECURITY DEFINER function';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'owner_commands'
+      AND policyname = 'ego_commands_owner_access'
+      AND cmd = 'ALL'
+      AND qual LIKE '%ego_authz.is_canonical_owner%'
+      AND with_check LIKE '%ego_authz.is_canonical_owner%'
+  ) THEN
+    RAISE EXCEPTION 'Owner command table RLS is not bound to canonical Owner identity';
+  END IF;
   IF pg_catalog.to_regprocedure('public.cancel_confirmed_transaction(uuid)') IS NOT NULL THEN
     RAISE EXCEPTION 'Legacy cancellation RPC without explicit confirmation still exists';
   END IF;
