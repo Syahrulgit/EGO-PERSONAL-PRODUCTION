@@ -4,42 +4,53 @@
 -- workspace-aware authorization layer before shared finance data is enabled.
 BEGIN;
 
-CREATE SCHEMA IF NOT EXISTS ego_private;
+CREATE SCHEMA IF NOT EXISTS ego_authz;
 
 -- The singleton is writable only by the database owner/migration role.
 -- In production it is seeded with the existing canonical Owner identity.
 -- Test fixtures may pre-seed the singleton with a synthetic Owner.
-CREATE TABLE IF NOT EXISTS ego_private.owner_identity (
+CREATE TABLE IF NOT EXISTS ego_authz.owner_identity (
   singleton boolean PRIMARY KEY DEFAULT TRUE CHECK (singleton IS TRUE),
   owner_id uuid NOT NULL REFERENCES auth.users(id),
   created_at timestamptz NOT NULL DEFAULT pg_catalog.now()
 );
 
-INSERT INTO ego_private.owner_identity (singleton, owner_id)
+INSERT INTO ego_authz.owner_identity (singleton, owner_id)
 VALUES (TRUE, 'a20acd2c-ffdf-4d58-a52e-7247447c9b16'::uuid)
 ON CONFLICT (singleton) DO NOTHING;
 
-ALTER TABLE ego_private.owner_identity ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON SCHEMA ego_private FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON TABLE ego_private.owner_identity FROM PUBLIC, anon, authenticated;
+ALTER TABLE ego_authz.owner_identity ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON SCHEMA ego_authz FROM PUBLIC, anon;
+GRANT USAGE ON SCHEMA ego_authz TO authenticated;
+REVOKE ALL ON TABLE ego_authz.owner_identity FROM PUBLIC, anon, authenticated;
 
-CREATE OR REPLACE FUNCTION ego_private.is_canonical_owner()
+CREATE OR REPLACE FUNCTION ego_authz.is_canonical_owner()
 RETURNS boolean
 LANGUAGE sql
 STABLE
-SECURITY INVOKER
+SECURITY DEFINER
 SET search_path = ''
 AS $function$
   SELECT auth.uid() IS NOT NULL
      AND EXISTS (
        SELECT 1
-       FROM ego_private.owner_identity AS identity
+       FROM ego_authz.owner_identity AS identity
        WHERE identity.singleton IS TRUE
          AND identity.owner_id = auth.uid()
      );
 $function$;
 
-REVOKE ALL ON FUNCTION ego_private.is_canonical_owner() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION ego_authz.is_canonical_owner() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION ego_authz.is_canonical_owner() TO authenticated;
+
+-- The global Owner command queue is not a member-owned resource. Restrict both
+-- row visibility and row writes at the table boundary as well as in its RPCs.
+DROP POLICY IF EXISTS ego_commands_owner_access ON public.owner_commands;
+DROP POLICY IF EXISTS owner_commands_owner ON public.owner_commands;
+CREATE POLICY ego_commands_owner_access ON public.owner_commands
+  FOR ALL TO authenticated
+  USING (ego_authz.is_canonical_owner() AND owner_id = auth.uid())
+  WITH CHECK (ego_authz.is_canonical_owner() AND owner_id = auth.uid());
 
 -- Owner-command records represent the global Owner control plane. Keep their
 -- existing implementations as inaccessible internals and expose guarded RPCs.
@@ -75,7 +86,7 @@ BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Autentikasi Owner diperlukan.' USING ERRCODE = '28000';
   END IF;
-  IF NOT ego_private.is_canonical_owner() THEN
+  IF NOT ego_authz.is_canonical_owner() THEN
     RAISE EXCEPTION 'Hanya Owner utama EGO yang dapat mengelola perintah Owner.' USING ERRCODE = '42501';
   END IF;
   RETURN public.save_owner_command_draft_owner_internal(p_command_id, p_draft);
@@ -92,7 +103,7 @@ BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Autentikasi Owner diperlukan.' USING ERRCODE = '28000';
   END IF;
-  IF NOT ego_private.is_canonical_owner() THEN
+  IF NOT ego_authz.is_canonical_owner() THEN
     RAISE EXCEPTION 'Hanya Owner utama EGO yang dapat menyetujui perintah.' USING ERRCODE = '42501';
   END IF;
   RETURN public.approve_owner_command_owner_internal(p_command_id, p_owner_confirmed);
@@ -109,7 +120,7 @@ BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Autentikasi Owner diperlukan.' USING ERRCODE = '28000';
   END IF;
-  IF NOT ego_private.is_canonical_owner() THEN
+  IF NOT ego_authz.is_canonical_owner() THEN
     RAISE EXCEPTION 'Hanya Owner utama EGO yang dapat menolak perintah.' USING ERRCODE = '42501';
   END IF;
   RETURN public.reject_owner_command_owner_internal(p_command_id);
