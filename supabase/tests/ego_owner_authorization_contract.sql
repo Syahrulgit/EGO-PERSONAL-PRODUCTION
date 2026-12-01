@@ -91,8 +91,9 @@ BEGIN
 END
 $owner_rpc_contract$;
 
-SET ROLE authenticated;
-SELECT pg_catalog.set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',FALSE);
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT pg_catalog.set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',TRUE);
 
 DO $owner_behavior_test$
 DECLARE
@@ -185,5 +186,5 @@ BEGIN
 END
 $owner_behavior_test$;
 
-RESET ROLE;
+ROLLBACK;
 SELECT 'EGO canonical Owner authorization contract passed' AS result;
