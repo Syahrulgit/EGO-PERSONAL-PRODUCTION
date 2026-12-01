@@ -100,6 +100,10 @@ export function parseEgoBackupPreview(
   currentData?: Partial<Record<BackupCollection, unknown[]>>,
   currentOwnerEmail?: string | null
 ): EgoBackupPreview {
+  if (new TextEncoder().encode(raw).byteLength > MAX_BACKUP_FILE_BYTES) {
+    throw new Error("Ukuran file cadangan melebihi batas 10 MB.");
+  }
+
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
