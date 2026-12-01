@@ -251,13 +251,13 @@ export function PengaturanPage() {
         p_owner_confirmed: true,
       });
       if (error) throw error;
-      let preferencesRestored = false;
+      let preferencesRestored: boolean | null = null;
       if (backupPreview.preferences) {
         try {
           await updatePrefs.mutateAsync(backupPreview.preferences);
           preferencesRestored = true;
         } catch {
-          toast.warning("Data keuangan pulih, tetapi preferensi perangkat tidak berhasil dipulihkan.");
+          preferencesRestored = false;
         }
       }
       await qc.invalidateQueries({ queryKey: egoKeys.vault });
@@ -266,8 +266,13 @@ export function PengaturanPage() {
       const inserted = Number(data?.inserted ?? 0);
       const skipped = Number(data?.skipped_identical ?? 0);
       toast.success(
-        `Pemulihan selesai: ${inserted} data ditambahkan, ${skipped} data identik dilewati.${preferencesRestored ? " Preferensi Owner juga dipulihkan." : ""}`
+        `Pemulihan data selesai: ${inserted} data ditambahkan, ${skipped} data identik dilewati.`
       );
+      if (preferencesRestored === true) {
+        toast.success("Preferensi Owner dipulihkan ke penyimpanan lokal perangkat ini.");
+      } else if (preferencesRestored === false) {
+        toast.warning("Data keuangan pulih, tetapi preferensi lokal perangkat ini gagal dipulihkan.");
+      }
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -928,7 +933,7 @@ export function PengaturanPage() {
               Ekspor &amp; Cadangan Data Brankas
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              Unduh salinan pribadi laporan transaksi untuk Excel/Sheets (CSV) atau arsip lengkap seluruh brankas (JSON) kapan saja.
+              Unduh laporan transaksi (CSV) atau cadangan seluruh koleksi brankas (JSON). Data dibaca bertahap agar tidak terpotong oleh batas halaman. Demi kompatibilitas pemulihan, setiap koleksi dibatasi 10.000 baris dan file JSON maksimal 10 MB; ekspor akan dihentikan dengan pesan jika melewati batas.
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5">
               <button
@@ -955,7 +960,7 @@ export function PengaturanPage() {
                 Pemulihan Cadangan — Validasi &amp; Pratinjau
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                Pilih file JSON untuk memeriksa struktur, UUID, nilai keuangan, dan ID yang sudah ada. File JSON dapat diedit; metadata email bukan bukti keaslian. Akun tujuan ditentukan oleh sesi Owner yang sedang masuk.
+                Pilih file JSON untuk memeriksa struktur, UUID, nilai keuangan, dan ID yang sudah ada. File JSON dapat diedit; metadata email bukan bukti keaslian. Akun tujuan ditentukan oleh sesi Owner yang sedang masuk. Data keuangan dipulihkan secara atomik; preferensi tampilan disimpan terpisah hanya di perangkat ini.
               </p>
               <label className="mt-3 block text-xs font-semibold text-slate-700 dark:text-slate-200">
                 File cadangan EGO (.json)
