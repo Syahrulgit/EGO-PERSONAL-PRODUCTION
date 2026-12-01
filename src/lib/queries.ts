@@ -1016,6 +1016,7 @@ export function useCancelTransaction() {
       if (isSupabaseConfigured && supabase) {
         const { error } = await supabase.rpc("cancel_confirmed_transaction", {
           p_id: id,
+          p_owner_confirmed: true,
         });
         if (error) throw new Error(error.message || "Pembatalan transaksi gagal.");
         return;
