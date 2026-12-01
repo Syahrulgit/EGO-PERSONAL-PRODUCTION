@@ -17,9 +17,19 @@ ALTER FUNCTION public.reject_owner_command_owner_internal(uuid)
 ALTER FUNCTION public.cancel_confirmed_transaction_owner_internal(uuid)
   RENAME TO cancel_confirmed_transaction;
 
+DROP POLICY IF EXISTS ego_commands_owner_access ON public.owner_commands;
+CREATE POLICY owner_commands_owner ON public.owner_commands
+  FOR ALL TO authenticated
+  USING (owner_id = auth.uid())
+  WITH CHECK (owner_id = auth.uid());
+
 GRANT EXECUTE ON FUNCTION public.save_owner_command_draft(uuid,jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.approve_owner_command(uuid,boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.reject_owner_command(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.cancel_confirmed_transaction(uuid) TO authenticated;
+
+DROP FUNCTION IF EXISTS ego_authz.is_canonical_owner();
+DROP TABLE IF EXISTS ego_authz.owner_identity;
+DROP SCHEMA IF EXISTS ego_authz;
 
 COMMIT;
