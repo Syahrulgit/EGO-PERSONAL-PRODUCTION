@@ -20,7 +20,7 @@ VALUES (TRUE, 'a20acd2c-ffdf-4d58-a52e-7247447c9b16'::uuid)
 ON CONFLICT (singleton) DO NOTHING;
 
 ALTER TABLE ego_authz.owner_identity ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON SCHEMA ego_authz FROM PUBLIC, anon;
+REVOKE ALL ON SCHEMA ego_authz FROM PUBLIC, anon, authenticated;
 GRANT USAGE ON SCHEMA ego_authz TO authenticated;
 REVOKE ALL ON TABLE ego_authz.owner_identity FROM PUBLIC, anon, authenticated;
 
@@ -40,7 +40,7 @@ AS $function$
      );
 $function$;
 
-REVOKE ALL ON FUNCTION ego_authz.is_canonical_owner() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION ego_authz.is_canonical_owner() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION ego_authz.is_canonical_owner() TO authenticated;
 
 -- The global Owner command queue is not a member-owned resource. Restrict both
