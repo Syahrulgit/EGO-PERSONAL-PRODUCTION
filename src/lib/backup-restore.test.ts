@@ -152,7 +152,7 @@ test("rejects any collection above the server restore row limit", () => {
   }));
   assert.throws(
     () => parseEgoBackupPreview(makeBackup({ data })),
-    /melewati batas 10\.000 baris/
+    /melebihi batas 10\.000 baris/
   );
 });
 
