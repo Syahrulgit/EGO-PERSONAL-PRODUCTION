@@ -138,9 +138,12 @@ async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   return data;
 }
 
+export const CANONICAL_EGO_OWNER_ID = "a20acd2c-ffdf-4d58-a52e-7247447c9b16";
+
 export interface AuthStatusResponse {
   hasOwner: boolean;
   authenticated: boolean;
+  isCanonicalOwner: boolean;
   hasPin: boolean;
   owner: OwnerUser | null;
   mode: "supabase" | "local";
@@ -225,6 +228,7 @@ export async function fetchAuthStatus(): Promise<AuthStatusResponse> {
     return {
       hasOwner: Boolean(user),
       authenticated: Boolean(user),
+      isCanonicalOwner: user?.id === CANONICAL_EGO_OWNER_ID,
       hasPin: Boolean(user?.user_metadata?.ego_pin_hash),
       owner: user
         ? {
@@ -249,6 +253,7 @@ export async function fetchAuthStatus(): Promise<AuthStatusResponse> {
   return {
     hasOwner: res.hasOwner,
     authenticated: res.authenticated,
+    isCanonicalOwner: false,
     hasPin: Boolean(res.hasPin),
     owner: res.owner,
     mode: "local",
