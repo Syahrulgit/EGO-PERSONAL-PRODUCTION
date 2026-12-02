@@ -184,8 +184,9 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
     [desktopActionHost]
   );
 
-  const pendingCommands =
-    vault?.owner_commands.filter((c) => c.status === "pending") ?? [];
+  const pendingCommands = auth?.isCanonicalOwner
+    ? vault?.owner_commands.filter((c) => c.status === "pending") ?? []
+    : [];
   const dueBills = getDueRecurringBills(vault?.recurring_bills ?? []);
   const reminderSummary = useMemo(
     () =>
@@ -291,7 +292,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
             aria-label="Navigasi Utama"
             className="flex-1 space-y-1 overflow-y-auto px-3.5 py-2"
           >
-            {SIDEBAR_ITEMS.map((item) => {
+            {SIDEBAR_ITEMS.filter((item) => auth?.isCanonicalOwner || item.to !== "/owner").map((item) => {
               const active =
                 item.to === "/"
                   ? pathname === "/"
@@ -496,6 +497,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                   ) : null}
                 </button>
 
+                {auth?.isCanonicalOwner ? (
                 <Link
                   to="/owner"
                   onClick={(e) => {
@@ -515,6 +517,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                   <ShieldCheck className="h-4 w-4 text-[#FF4DDE]" aria-hidden="true" />
                   <span className="hidden sm:inline">Owner Control</span>
                 </Link>
+                ) : null}
               </div>
             </div>
           </header>
@@ -554,6 +557,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
           subtitle="Pantauan antrean persetujuan AI dan jadwal tagihan mendatang."
         >
           <div className="space-y-5">
+            {auth?.isCanonicalOwner ? (
             <div>
               <div className="mb-2.5 flex items-center justify-between">
                 <h3 className="text-xs font-bold tracking-wide text-slate-500 dark:text-slate-400">
@@ -592,6 +596,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                 </ul>
               )}
             </div>
+            ) : null}
 
             <div>
               <div className="mb-2.5 flex items-center justify-between">
@@ -834,10 +839,10 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                   <section key={group.title} className="mb-4">
                     <div className="mb-2.5 flex items-end justify-between gap-2 px-0.5">
                       <p className="text-[10px] font-extrabold tracking-[0.16em] text-[#9A7411] dark:text-[#E6C768]">{group.title}</p>
-                      <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">{group.items.length.toString().padStart(2, "0")}</span>
+                      <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">{group.items.filter((item) => auth?.isCanonicalOwner || item.to !== "/owner").length.toString().padStart(2, "0")}</span>
                     </div>
                     <div className={`grid ${group.title === "ASET & KEWAJIBAN" ? "grid-cols-3 gap-1.5" : "grid-cols-4 gap-1.5"}`}>
-                      {group.items.map((item) => {
+                      {group.items.filter((item) => auth?.isCanonicalOwner || item.to !== "/owner").map((item) => {
                         const Icon = item.icon;
                         const active = pathname.startsWith(item.to);
                         const isAiItem = item.tone === "ai";
