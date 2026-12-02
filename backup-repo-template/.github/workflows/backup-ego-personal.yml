@@ -1,0 +1,110 @@
+name: EGO-PERSONAL Read-Only Backup
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_readonly_backup:
+        description: "Konfirmasi hanya menjalankan backup read-only (tanpa ubah DB produksi)"
+        type: boolean
+        required: true
+        default: true
+      retention_days:
+        description: "Masa simpan artifact terenkripsi (hari) — jaga kuota 500 MB GitHub Free"
+        type: choice
+        required: true
+        default: "14"
+        options:
+          - "7"
+          - "14"
+          - "30"
+      verify_restore_in_ephemeral_pg17:
+        description: "Uji dekripsi & restore ke PostgreSQL 17 terisolasi (6 cek validasi)"
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ego-personal-readonly-backup
+  cancel-in-progress: false
+
+jobs:
+  backup-and-verify:
+    name: Read-only backup, AEAD encrypt, and verify restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      verify-pg17:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ego_verify
+          POSTGRES_PASSWORD: ego_verify_only
+          POSTGRES_DB: ego_restore_verify
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ego_verify -d ego_restore_verify"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    steps:
+      - name: Check Owner confirmation flag
+        if: ${{ !inputs.confirm_readonly_backup }}
+        run: |
+          echo "Dibatalkan: confirm_readonly_backup bernilai false."
+          exit 1
+
+      - name: Checkout private backup repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install PostgreSQL 17 client tools (PGDG)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl ca-certificates gnupg lsb-release
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [arch=amd64 signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-17
+          pg_dump --version
+
+      - name: Export EGO-PERSONAL read-only & encrypt (AES-256-GCM AEAD)
+        env:
+          EGO_PERSONAL_READONLY_DB_URL: ${{ secrets.EGO_PERSONAL_READONLY_DB_URL }}
+          EGO_BACKUP_PASSPHRASE: ${{ secrets.EGO_BACKUP_PASSPHRASE }}
+        run: |
+          chmod +x scripts/run-backup.sh scripts/verify-restore.sh
+          bash scripts/run-backup.sh
+
+      - name: Verify AEAD decryption & full restore in isolated PostgreSQL 17
+        if: ${{ inputs.verify_restore_in_ephemeral_pg17 }}
+        env:
+          EGO_BACKUP_PASSPHRASE: ${{ secrets.EGO_BACKUP_PASSPHRASE }}
+          VERIFY_DB_URL: postgresql://ego_verify:ego_verify_only@127.0.0.1:5432/ego_restore_verify
+        run: |
+          bash scripts/verify-restore.sh "${EGO_BACKUP_ARCHIVE_PATH}"
+
+      - name: Upload encrypted backup artifact ONLY (no plaintext SQL)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ego-personal-encrypted-backup-${{ env.EGO_BACKUP_TS }}
+          path: |
+            ${{ env.EGO_BACKUP_OUT_DIR }}/*.tar.gz.enc
+            ${{ env.EGO_BACKUP_OUT_DIR }}/*.tar.gz.enc.sha256
+          retention-days: ${{ inputs.retention_days }}
+          if-no-files-found: error
+
+      - name: Clean temporary backup workspace
+        if: always()
+        run: |
+          rm -rf "${RUNNER_TEMP}/ego_backup_work"

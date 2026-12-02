@@ -1,0 +1,16 @@
+# Never commit decrypted dumps, keys, or backup artifacts to Git
+backups/
+work/
+tmp/
+*.sql
+*.dump
+*.tar.gz
+*.enc
+*.sha256
+MANIFEST.json
+manifest.json
+restored-manifest.json
+.env
+.env.*
+!.env.example
+node_modules/

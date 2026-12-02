@@ -1,0 +1,83 @@
+name: Verify Encrypted Backup Artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup_run_id:
+        description: "ID Run GitHub Actions dari workflow backup yang ingin diuji ulang"
+        type: string
+        required: true
+      artifact_name:
+        description: "Nama artifact terenkripsi (mis. ego-personal-encrypted-backup-20261201T000000Z)"
+        type: string
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  verify-existing-artifact:
+    name: Decrypt & test restore on isolated PostgreSQL 17
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      verify-pg17:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ego_verify
+          POSTGRES_PASSWORD: ego_verify_only
+          POSTGRES_DB: ego_restore_verify
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ego_verify -d ego_restore_verify"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install PostgreSQL 17 client tools (PGDG)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl ca-certificates gnupg lsb-release
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [arch=amd64 signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Download encrypted artifact from previous run
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          run-id: ${{ inputs.backup_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/downloaded_artifact
+
+      - name: Verify SHA-256 and run 6-point restore verification
+        env:
+          EGO_BACKUP_PASSPHRASE: ${{ secrets.EGO_BACKUP_PASSPHRASE }}
+          VERIFY_DB_URL: postgresql://ego_verify:ego_verify_only@127.0.0.1:5432/ego_restore_verify
+        run: |
+          cd "${RUNNER_TEMP}/downloaded_artifact"
+          sha256sum -c *.tar.gz.enc.sha256
+          ENC_FILE="$(ls -1 *.tar.gz.enc | head -n 1)"
+          cd "${GITHUB_WORKSPACE}"
+          chmod +x scripts/verify-restore.sh
+          bash scripts/verify-restore.sh "${RUNNER_TEMP}/downloaded_artifact/${ENC_FILE}"
+
+      - name: Clean temporary files
+        if: always()
+        run: |
+          rm -rf "${RUNNER_TEMP}/downloaded_artifact"
