@@ -577,7 +577,7 @@ async function startServer(): Promise<void> {
         return;
       }
     }
-    res.status(204).end();
+    res.json({ ok: true });
   });
 
   app.delete(
@@ -604,7 +604,7 @@ async function startServer(): Promise<void> {
         res.status(400).json({ error: error.message });
         return;
       }
-      res.status(204).end();
+      res.json({ ok: true });
     }
   );
 
