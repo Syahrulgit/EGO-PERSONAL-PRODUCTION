@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Mic, MicOff, Radio, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { supabase } from "../../lib/supabase";
 import { parseNaturalCommand } from "../../lib/command-parser";
 import {
   egoKeys,
@@ -140,7 +141,12 @@ export function LiveVoicePanel() {
   }
 
   useEffect(() => {
+    const authSubscription = supabase?.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") cleanupSession();
+    }).data.subscription;
+
     return () => {
+      authSubscription?.unsubscribe();
       cleanupSession();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -161,11 +167,28 @@ export function LiveVoicePanel() {
       outputCtxRef.current = outputCtx;
       nextStartTimeRef.current = outputCtx.currentTime;
 
-      const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
       const token = await getActiveBearerToken();
-      const wsUrl = `${protocol}//${window.location.host}/ws/live${
-        token ? `?token=${encodeURIComponent(token)}` : ""
-      }`;
+      const ticketHeaders = new Headers({
+        "X-Requested-With": "EGO-Vault-SPA",
+        Accept: "application/json",
+      });
+      if (token) ticketHeaders.set("Authorization", `Bearer ${token}`);
+      const ticketResponse = await fetch("/api/voice/session-ticket", {
+        method: "POST",
+        headers: ticketHeaders,
+        credentials: "include",
+        cache: "no-store",
+      });
+      const ticketPayload = (await ticketResponse.json().catch(() => ({}))) as {
+        ticket?: string;
+        error?: string;
+      };
+      if (!ticketResponse.ok || !ticketPayload.ticket) {
+        throw new Error(ticketPayload.error || "Gagal membuat tiket sesi suara yang aman.");
+      }
+
+      const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+      const wsUrl = `${protocol}//${window.location.host}/ws/live?ticket=${encodeURIComponent(ticketPayload.ticket)}`;
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
