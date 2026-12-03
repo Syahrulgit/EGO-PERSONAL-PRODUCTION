@@ -515,8 +515,8 @@ $function$;
 
 CREATE OR REPLACE FUNCTION public.owner_list_workspace_invitations(p_workspace_id uuid)
 RETURNS TABLE(
-  id uuid,email text,role text,workspace_id uuid,expires_at timestamptz,
-  accepted_at timestamptz,revoked_at timestamptz,created_at timestamptz
+  id uuid,email text,role text,workspace_id uuid,accepted_user_id uuid,
+  expires_at timestamptz,accepted_at timestamptz,revoked_at timestamptz,created_at timestamptz
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -541,8 +541,8 @@ BEGIN
 
   RETURN QUERY
   SELECT invitation.id,invitation.email,invitation.role,invitation.workspace_id,
-         invitation.expires_at,invitation.accepted_at,invitation.revoked_at,
-         invitation.created_at
+         invitation.accepted_user_id,invitation.expires_at,invitation.accepted_at,
+         invitation.revoked_at,invitation.created_at
   FROM ego_private.workspace_invitations AS invitation
   WHERE invitation.workspace_id=p_workspace_id
     AND invitation.invited_by=v_owner_id
