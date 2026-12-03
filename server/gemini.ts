@@ -616,6 +616,18 @@ export async function attachLiveVoiceSession(
     return;
   }
   const ownerId = verified.ownerId;
+  let session: Awaited<ReturnType<typeof ai.live.connect>> | null = null;
+  let closed = false;
+
+  // Attach immediately: the browser may disconnect while Gemini setup is pending.
+  clientWs.once("close", () => {
+    closed = true;
+    try {
+      session?.close();
+    } catch {
+      // Ignore close error
+    }
+  });
 
   let ai: GoogleGenAI;
   try {
@@ -650,8 +662,7 @@ export async function attachLiveVoiceSession(
     .map((a) => `${a.account_name} (${a.account_type})`)
     .join(", ");
 
-  let session: Awaited<ReturnType<typeof ai.live.connect>> | null = null;
-  let closed = false;
+  if (closed || clientWs.readyState !== 1) return;
 
   try {
     session = await ai.live.connect({
@@ -803,6 +814,15 @@ export async function attachLiveVoiceSession(
       const classified = classifyGeminiError(err);
       clientWs.send(JSON.stringify({ error: classified.message }));
       clientWs.close();
+    }
+    return;
+  }
+
+  if (closed || clientWs.readyState !== 1) {
+    try {
+      session?.close();
+    } catch {
+      // Ignore late connection cleanup error
     }
     return;
   }
