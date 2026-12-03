@@ -1541,20 +1541,22 @@ async function startServer(): Promise<void> {
         return;
       }
 
-      const providedAccounts = Array.isArray(req.body?.accounts)
-        ? (req.body.accounts as Account[])
-        : null;
-      let accounts = providedAccounts ?? [];
-      if (accounts.length === 0) {
-        const token = extractToken(req);
-        const authedSupabase = token ? createAuthedSupabaseClient(token) : null;
-        if (authedSupabase) {
-          const { data } = await authedSupabase.from("accounts").select("*");
-          accounts = (data ?? []) as Account[];
+      // In Supabase mode, always use accounts fetched with the caller's JWT.
+      // Never fall back to the shared local vault when a customer has no accounts.
+      const token = extractToken(req);
+      const authedSupabase = token ? createAuthedSupabaseClient(token) : null;
+      let accounts: Account[] = [];
+      if (authedSupabase) {
+        const { data, error } = await authedSupabase.from("accounts").select("*");
+        if (error) {
+          throw new Error("Gagal memuat daftar akun pribadi untuk pemindaian struk.");
         }
-        if (accounts.length === 0) {
-          accounts = loadVault().accounts;
-        }
+        accounts = (data ?? []) as Account[];
+      } else {
+        const providedAccounts = Array.isArray(req.body?.accounts)
+          ? (req.body.accounts as Account[])
+          : null;
+        accounts = providedAccounts ?? loadVault().accounts;
       }
 
       const result = await scanReceiptToDraft(imageBase64, mimeType, accounts);
