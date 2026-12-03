@@ -448,8 +448,8 @@ export function OwnerControlPage() {
 
   return (
     <AppShell
-      title="Owner AI & Kendali"
-      subtitle="Asisten Robo AI, perintah suara, pemindai struk, riset pasar, dan antrean persetujuan mutlak Owner."
+      title="EGO AI & Asisten Keuangan"
+      subtitle="Asisten keuangan pribadi, perintah suara, pemindai struk, riset, dan antrean persetujuan transaksi Anda."
       action={
         <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FF4DDE]/30 bg-[#FF4DDE]/10 px-3 py-1 text-xs font-semibold text-[#A21CAF] dark:text-[#FF9EEA]">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -458,21 +458,21 @@ export function OwnerControlPage() {
       }
     >
       <div className="space-y-6">
-        {/* Segmented Filter + Owner Control Summary */}
+        {/* Segmented Filter + Antrean Saya Summary */}
         <EgoStaggerSection index={0} className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
-            aria-label="Pilih panel Owner AI atau Owner Control"
+            aria-label="Pilih panel EGO AI atau antrean pribadi"
             className="inline-flex items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 dark:border-[#1E293B] dark:bg-[#101827]"
           >
             {(
               [
                 { id: "all", label: "Semua" },
-                { id: "ai", label: "Owner AI" },
+                { id: "ai", label: "EGO AI" },
                 {
                   id: "control",
-                  label: `Owner Control (${pendingCommands.length})`,
+                  label: `Antrean Saya (${pendingCommands.length})`,
                 },
               ] as const
             ).map((tab) => (
@@ -536,7 +536,7 @@ export function OwnerControlPage() {
         </div>
         </EgoStaggerSection>
 
-        {/* Owner AI Tools */}
+        {/* EGO AI Tools */}
         {showAiTools ? (
           <EgoStaggerSection index={1} className="space-y-6">
             {/* EGO AI Core + Robo AI Interactive Console */}
@@ -900,14 +900,14 @@ export function OwnerControlPage() {
           </EgoStaggerSection>
         ) : null}
 
-        {/* Owner Control Queue & History */}
+        {/* Antrean Saya Queue & History */}
         {showControlQueue ? (
           <EgoStaggerSection index={showAiTools ? 2 : 1} className="space-y-6">
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
               <div className="mb-4 flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-bold text-[#101827] dark:text-white">
-                    Antrean Persetujuan Owner ({pendingCommands.length})
+                    Antrean Persetujuan Anda ({pendingCommands.length})
                   </h2>
                   <p className="text-xs text-slate-600 dark:text-slate-300">
                     Setiap draf wajib Anda tinjau dan setujui secara eksplisit sebelum saldo akun berubah.
@@ -944,7 +944,7 @@ export function OwnerControlPage() {
             {/* Historical Owner Commands Log */}
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
               <h2 className="text-base font-bold text-[#101827] dark:text-white">
-                Log Riwayat Perintah Owner
+                Riwayat Perintah Anda
               </h2>
               {historyCommands.length === 0 ? (
                 <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
