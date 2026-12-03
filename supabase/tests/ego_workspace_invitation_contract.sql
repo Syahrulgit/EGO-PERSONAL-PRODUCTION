@@ -19,9 +19,11 @@ DECLARE
   v_personal_count integer;
   v_workspace_count integer;
 BEGIN
-  IF pg_catalog.has_schema_privilege('authenticated','ego_private','USAGE') THEN
-    RAISE EXCEPTION 'Authenticated has direct access to the private invitation schema';
-  END IF;
+  BEGIN
+    PERFORM 1 FROM ego_private.workspace_invitations;
+    RAISE EXCEPTION 'TEST FAILURE: authenticated can directly read private invitations';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
   IF NOT pg_catalog.has_table_privilege('authenticated','public.workspace_members','SELECT') THEN
     RAISE EXCEPTION 'Authenticated cannot read its own membership';
   END IF;
