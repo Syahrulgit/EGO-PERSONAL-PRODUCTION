@@ -282,7 +282,7 @@ jobs:
           PGPORT: 54322
           PGUSER: postgres
           PGDATABASE: postgres
-        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261203000100_enable_independent_personal_signup.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261203151032_enable_independent_personal_signup.sql
       - name: Apply candidate SQL only to disposable local stack
         env:
           PGPASSWORD: postgres
