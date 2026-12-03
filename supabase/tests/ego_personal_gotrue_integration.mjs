@@ -114,7 +114,7 @@ assert(claimsB.sub === userB.id, "second account JWT belongs to the second user"
 // Prove that each independent identity can create and read only its own
 // finance rows. The owner_id default is auth.uid(); the client cannot choose
 // another user's identity.
-async function createOwnAccount(accessToken, name) {
+async function createOwnAccount(accessToken, name, expectedOwnerId) {
   const response = await fetch(postgrestUrl + "/accounts", {
     method: "POST",
     headers: {
@@ -134,12 +134,12 @@ async function createOwnAccount(accessToken, name) {
   assert(response.status === 201, name + " can create a personal finance account");
   const rows = await response.json();
   assert(Array.isArray(rows) && rows.length === 1, name + " account is created");
-  assert(rows[0].owner_id === (name.includes("A") ? signupUser.id : userB.id),
+  assert(rows[0].owner_id === expectedOwnerId,
     name + " account is automatically bound to its authenticated identity");
 }
 
-await createOwnAccount(login.data.access_token, "Customer A");
-await createOwnAccount(loginB.data.access_token, "Customer B");
+await createOwnAccount(login.data.access_token, "Customer A", signupUser.id);
+await createOwnAccount(loginB.data.access_token, "Customer B", userB.id);
 
 async function readAccounts(accessToken) {
   const response = await fetch(postgrestUrl + "/accounts?select=id,owner_id,account_name", {
