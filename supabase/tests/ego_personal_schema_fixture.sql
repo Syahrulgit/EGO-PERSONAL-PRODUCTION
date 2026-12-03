@@ -30,7 +30,12 @@ BEGIN
   -- Reuse Supabase Local's native auth.users and auth.uid(); create compatible
   -- stand-ins only when this fixture runs on plain PostgreSQL.
   IF pg_catalog.to_regclass('auth.users') IS NULL THEN
-    CREATE TABLE auth.users (id uuid PRIMARY KEY);
+    CREATE TABLE auth.users (
+      id uuid PRIMARY KEY,
+      email text,
+      email_confirmed_at timestamptz,
+      raw_user_meta_data jsonb NOT NULL DEFAULT '{}'::jsonb
+    );
   END IF;
   IF pg_catalog.to_regprocedure('auth.uid()') IS NULL THEN
     EXECUTE $function$
@@ -48,42 +53,6 @@ BEGIN
   END IF;
 END
 $auth_fixture$;
-
--- Plain PostgreSQL fixtures own their synthetic auth.users table. Supabase
--- Local owns its native auth.users as supabase_auth_admin; never alter that table.
-DO $auth_columns$
-DECLARE
-  v_owner name;
-  v_missing text[];
-BEGIN
-  SELECT pg_catalog.pg_get_userbyid(c.relowner) INTO v_owner
-  FROM pg_catalog.pg_class c
-  WHERE c.oid='auth.users'::regclass;
-
-  SELECT array_agg(required.column_name)
-    INTO v_missing
-  FROM (VALUES ('email'),('email_confirmed_at'),('raw_user_meta_data')) AS required(column_name)
-  WHERE NOT EXISTS (
-    SELECT 1 FROM information_schema.columns AS actual
-    WHERE actual.table_schema='auth'
-      AND actual.table_name='users'
-      AND actual.column_name=required.column_name
-  );
-
-  IF cardinality(v_missing)>0 AND v_owner=current_user THEN
-    ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email text;
-    ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email_confirmed_at timestamptz;
-    ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS raw_user_meta_data jsonb NOT NULL DEFAULT '{}'::jsonb;
-  ELSIF cardinality(v_missing)>0 THEN
-    RAISE EXCEPTION 'Native auth.users is missing required fixture columns: %',v_missing;
-  END IF;
-
-  IF v_owner=current_user THEN
-    CREATE UNIQUE INDEX IF NOT EXISTS ego_test_auth_users_email_lower_uidx
-      ON auth.users (lower(email)) WHERE email IS NOT NULL;
-  END IF;
-END
-$auth_columns$;
 
 INSERT INTO auth.users (id,email,email_confirmed_at,raw_user_meta_data) VALUES
   ('11111111-1111-4111-8111-111111111111','owner@example.invalid',now(),'{}'::jsonb),
