@@ -1412,6 +1412,7 @@ async function verifyOwnerToken(token) {
       }
     } catch {
     }
+    return null;
   }
   const localOwnerId = validateSessionToken(token);
   const db = loadVault();
