@@ -71,6 +71,12 @@ BEGIN
 END
 $constraints$;
 
+-- The BEFORE INSERT Auth guard binds accepted_user_id before auth.users contains
+-- the new row. Defer this FK until the same Auth transaction has inserted it.
+ALTER TABLE ego_private.workspace_invitations
+  ALTER CONSTRAINT workspace_invitations_accepted_user_id_fkey
+  DEFERRABLE INITIALLY DEFERRED;
+
 CREATE UNIQUE INDEX IF NOT EXISTS workspace_invitations_one_pending_email
   ON ego_private.workspace_invitations (lower(email))
   WHERE accepted_at IS NULL;
