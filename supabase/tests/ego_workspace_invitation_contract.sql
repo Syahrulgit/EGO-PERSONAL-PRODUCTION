@@ -95,10 +95,10 @@ DO $expired_reissue$
 BEGIN
   IF NOT EXISTS (
     SELECT 1
-    FROM public.owner_list_workspace_invitations(current_setting('ego.test_workspace_id')::uuid)
-    WHERE email='expired.reissue@example.invalid'
-      AND revoked_at IS NOT NULL
-      AND accepted_at IS NOT NULL
+    FROM public.owner_list_workspace_invitations(current_setting('ego.test_workspace_id')::uuid) AS invitation
+    WHERE invitation.email='expired.reissue@example.invalid'
+      AND invitation.revoked_at IS NOT NULL
+      AND invitation.accepted_at IS NOT NULL
   ) THEN
     RAISE EXCEPTION 'Expired pending invitation was not retired before reissue';
   END IF;
