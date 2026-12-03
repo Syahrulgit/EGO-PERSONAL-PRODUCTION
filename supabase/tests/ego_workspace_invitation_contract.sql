@@ -188,7 +188,8 @@ BEGIN
     RAISE EXCEPTION 'Invitee creation provisioned another Personal workspace';
   END IF;
   IF NOT EXISTS (
-    SELECT 1 FROM ego_private.workspace_invitations
+    SELECT 1
+    FROM public.owner_list_workspace_invitations(current_setting('ego.test_workspace_id')::uuid)
     WHERE id=current_setting('ego.test_invitation_id')::uuid
       AND accepted_at IS NOT NULL
       AND accepted_user_id='33333333-3333-4333-8333-333333333334'
