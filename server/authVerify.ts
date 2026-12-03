@@ -180,8 +180,10 @@ export async function verifyOwnerToken(
         return { ownerId: data.user.id, mode: "supabase" };
       }
     } catch {
-      // Fall through to local check if token is a local session token
+      // Supabase is authoritative whenever configured.
     }
+    // Never accept a legacy file-backed session in Supabase mode.
+    return null;
   }
 
   const localOwnerId = validateSessionToken(token);

@@ -51,7 +51,7 @@ export function AuthRoutePage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("Owner Utama");
+  const [fullName, setFullName] = useState("");
   const [supabaseAction, setSupabaseAction] = useState<"login" | "register">("login");
   const [forgotPasswordMode, setForgotPasswordMode] = useState(false);
   const [verifyingCallback, setVerifyingCallback] = useState(() => {
@@ -214,7 +214,7 @@ export function AuthRoutePage() {
       await navigate({ to: "/" });
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Autentikasi Owner gagal.";
+        err instanceof Error ? err.message : "Autentikasi gagal.";
       setFormError(message);
       toast.error(message);
     }
@@ -347,7 +347,7 @@ export function AuthRoutePage() {
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs text-slate-300">
-                  Wealth Management &amp; Brankas Pribadi Single-Owner
+                  Wealth Management &amp; Brankas Keuangan Pribadi
                 </p>
               </div>
             </div>
@@ -404,7 +404,7 @@ export function AuthRoutePage() {
                   className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#101827] dark:border-[#1E293B] dark:bg-[#0B111E] dark:text-slate-300 dark:hover:bg-[#162032] dark:hover:text-white"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Kembali ke Masuk Owner</span>
+                  <span>Kembali ke Masuk</span>
                 </button>
               </div>
 
@@ -534,7 +534,7 @@ export function AuthRoutePage() {
                     autoComplete="email"
                     value={recoveryEmail}
                     onChange={(e) => setRecoveryEmail(e.target.value)}
-                    placeholder="owner@domain.id"
+                    placeholder="nama@email.com"
                     className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#101827] placeholder:text-slate-400 focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25 dark:border-[#1E293B] dark:bg-[#0B111E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#D4AF37]"
                   />
                 </div>
@@ -581,7 +581,7 @@ export function AuthRoutePage() {
                   className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#101827] dark:border-[#1E293B] dark:bg-[#0B111E] dark:text-slate-300 dark:hover:bg-[#162032] dark:hover:text-white"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Kembali ke Masuk Owner</span>
+                  <span>Kembali ke Masuk</span>
                 </button>
               </form>
 
@@ -614,7 +614,7 @@ export function AuthRoutePage() {
                         : "text-slate-600 hover:text-[#101827] dark:text-slate-400 dark:hover:text-white"
                     }`}
                   >
-                    Masuk Owner
+                    Masuk ke EGO
                   </button>
                   <button
                     type="button"
@@ -632,7 +632,7 @@ export function AuthRoutePage() {
                         : "text-slate-600 hover:text-[#101827] dark:text-slate-400 dark:hover:text-white"
                     }`}
                   >
-                    Daftar Owner Pertama
+                    {isSupabaseMode ? "Buat Akun Pribadi" : "Daftar Owner Pertama"}
                   </button>
                 </div>
               ) : null}
@@ -641,16 +641,20 @@ export function AuthRoutePage() {
                 {isRegistrationMode ? (
                   <span>
                     <strong className="text-[#9A7411] dark:text-[#E6C768]">
-                      Selamat datang! Buat akun Owner pertama Anda:
+                      {isSupabaseMode ? "Buat akun EGO pribadi Anda:" : "Selamat datang! Buat akun Owner pertama Anda:"}
                     </strong>{" "}
-                    Sistem ini khusus untuk satu pemilik tunggal. Akun kedua akan ditolak otomatis demi privasi brankas.
+                    {isSupabaseMode
+                      ? "Data keuangan akun ini bersifat pribadi dan hanya dapat diakses oleh Anda."
+                      : "Sistem lokal hanya mendukung satu akun Owner."}
                   </span>
                 ) : (
                   <span>
                     <strong className="text-[#101827] dark:text-white">
-                      Brankas Terkunci (Single-Owner):
+                      {isSupabaseMode ? "Brankas Pribadi Terkunci:" : "Brankas Terkunci (Single-Owner):"}
                     </strong>{" "}
-                    Masuk menggunakan kredensial Owner Anda untuk membuka akses.
+                    {isSupabaseMode
+                      ? "Masuk untuk membuka data keuangan pribadi Anda."
+                      : "Masuk menggunakan kredensial Owner Anda untuk membuka akses."}
                   </span>
                 )}
               </div>
@@ -662,7 +666,7 @@ export function AuthRoutePage() {
                       htmlFor="owner-name"
                       className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
                     >
-                      Nama Panggilan / Owner
+                      Nama Anda
                     </label>
                     <input
                       id="owner-name"
@@ -670,7 +674,7 @@ export function AuthRoutePage() {
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Owner Utama"
+                      placeholder="Nama lengkap"
                       className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#101827] placeholder:text-slate-400 focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25 dark:border-[#1E293B] dark:bg-[#0B111E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#D4AF37]"
                     />
                   </div>
@@ -681,7 +685,7 @@ export function AuthRoutePage() {
                     htmlFor="owner-email"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
                   >
-                    Email Owner
+                    Email
                   </label>
                   <input
                     id="owner-email"
@@ -689,7 +693,7 @@ export function AuthRoutePage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="owner@domain.id"
+                    placeholder="nama@email.com"
                     className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#101827] placeholder:text-slate-400 focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25 dark:border-[#1E293B] dark:bg-[#0B111E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-[#D4AF37]"
                   />
                 </div>
@@ -699,7 +703,7 @@ export function AuthRoutePage() {
                     htmlFor="owner-password"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
                   >
-                    Kata Sandi Brankas
+                    Kata Sandi
                   </label>
                   <input
                     id="owner-password"
@@ -761,8 +765,8 @@ export function AuthRoutePage() {
                   )}
                   <span>
                     {isRegistrationMode
-                      ? "Daftarkan Owner Tunggal"
-                      : "Buka Brankas Owner"}
+                      ? (isSupabaseMode ? "Buat Akun Pribadi" : "Daftarkan Owner Tunggal")
+                      : (isSupabaseMode ? "Masuk ke EGO" : "Buka Brankas Owner")}
                   </span>
                 </button>
               </form>

@@ -1412,6 +1412,7 @@ async function verifyOwnerToken(token) {
       }
     } catch {
     }
+    return null;
   }
   const localOwnerId = validateSessionToken(token);
   const db = loadVault();
@@ -2233,11 +2234,25 @@ function verifyMutationOrigin(req, res, next) {
   }
   res.status(403).json({ error: "Asal permintaan tidak diizinkan." });
 }
+async function requireAuthenticatedUser(req, res, next) {
+  const token = extractToken(req);
+  const verified = await verifyOwnerToken(token);
+  if (!verified) {
+    res.status(401).json({ error: "Autentikasi diperlukan." });
+    return;
+  }
+  req.ownerId = verified.ownerId;
+  next();
+}
 async function requireOwner(req, res, next) {
   const token = extractToken(req);
   const verified = await verifyOwnerToken(token);
   if (!verified) {
-    res.status(401).json({ error: "Autentikasi Owner diperlukan." });
+    res.status(401).json({ error: "Autentikasi diperlukan." });
+    return;
+  }
+  if (verified.mode !== "local") {
+    res.status(403).json({ error: "Endpoint penyimpanan lokal tidak tersedia untuk akun Supabase." });
     return;
   }
   req.ownerId = verified.ownerId;
@@ -2320,6 +2335,10 @@ async function startServer() {
     });
   });
   app.post("/api/auth/register", (req, res) => {
+    if (isServerSupabaseConfigured()) {
+      res.status(404).json({ error: "Autentikasi lokal dinonaktifkan; gunakan Supabase Auth." });
+      return;
+    }
     try {
       const db = loadVault();
       assertSingleOwnerAvailable(db);
@@ -2367,6 +2386,10 @@ async function startServer() {
     }
   });
   app.post("/api/auth/login", (req, res) => {
+    if (isServerSupabaseConfigured()) {
+      res.status(404).json({ error: "Autentikasi lokal dinonaktifkan; gunakan Supabase Auth." });
+      return;
+    }
     const clientKey = req.ip || "local-owner";
     const rateCheck = loginRateLimiter.attempt(clientKey);
     if (!rateCheck.allowed) {
@@ -2407,12 +2430,20 @@ async function startServer() {
     });
   });
   app.post("/api/auth/logout", (req, res) => {
+    if (isServerSupabaseConfigured()) {
+      res.status(404).json({ error: "Autentikasi lokal dinonaktifkan; gunakan Supabase Auth." });
+      return;
+    }
     const token = extractToken(req);
     revokeSessionToken(token);
     clearSessionCookie(req, res);
     res.json({ ok: true });
   });
   app.post("/api/auth/reset-owner", (req, res) => {
+    if (isServerSupabaseConfigured()) {
+      res.status(404).json({ error: "Autentikasi lokal dinonaktifkan; gunakan Supabase Auth." });
+      return;
+    }
     try {
       const db = loadVault();
       if (!db.owner) {
@@ -3315,7 +3346,7 @@ async function startServer() {
     saveVault(db);
     res.json(db.preferences);
   });
-  app.post("/api/ai/search", requireOwner, async (req, res) => {
+  app.post("/api/ai/search", requireAuthenticatedUser, async (req, res) => {
     try {
       const query = String(req.body?.query ?? "").trim();
       if (!query) {
@@ -3332,7 +3363,7 @@ async function startServer() {
       });
     }
   });
-  app.post("/api/ai/tts", requireOwner, async (req, res) => {
+  app.post("/api/ai/tts", requireAuthenticatedUser, async (req, res) => {
     try {
       const text = String(req.body?.text ?? "").trim();
       if (!text) {
@@ -3350,7 +3381,7 @@ async function startServer() {
       });
     }
   });
-  app.post("/api/ai/scan-receipt", requireOwner, async (req, res) => {
+  app.post("/api/ai/scan-receipt", requireAuthenticatedUser, async (req, res) => {
     try {
       const imageBase64 = String(req.body?.imageBase64 ?? "");
       const mimeType = String(req.body?.mimeType ?? "image/jpeg");
@@ -3358,18 +3389,23 @@ async function startServer() {
         res.status(400).json({ error: "Foto struk wajib diunggah sebelum dianalisis." });
         return;
       }
-      const providedAccounts = Array.isArray(req.body?.accounts) ? req.body.accounts : null;
-      let accounts = providedAccounts ?? [];
-      if (accounts.length === 0) {
-        const token = extractToken(req);
+      // In Supabase mode, always use accounts fetched with the caller's JWT.
+      // Never fall back to the shared local vault when a customer has no accounts.
+      const token = extractToken(req);
+      let accounts = [];
+      if (isServerSupabaseConfigured()) {
         const authedSupabase = token ? createAuthedSupabaseClient(token) : null;
-        if (authedSupabase) {
-          const { data } = await authedSupabase.from("accounts").select("*");
-          accounts = data ?? [];
+        if (!authedSupabase) {
+          throw new Error("Sesi Supabase tidak tersedia untuk pemindaian struk.");
         }
-        if (accounts.length === 0) {
-          accounts = loadVault().accounts;
+        const { data, error } = await authedSupabase.from("accounts").select("*");
+        if (error) {
+          throw new Error("Gagal memuat daftar akun pribadi untuk pemindaian struk.");
         }
+        accounts = data ?? [];
+      } else {
+        const providedAccounts = Array.isArray(req.body?.accounts) ? req.body.accounts : null;
+        accounts = providedAccounts ?? loadVault().accounts;
       }
       const result = await scanReceiptToDraft(imageBase64, mimeType, accounts);
       res.json(result);
@@ -3381,7 +3417,7 @@ async function startServer() {
       });
     }
   });
-  app.post("/api/ai/advisor", requireOwner, async (req, res) => {
+  app.post("/api/ai/advisor", requireAuthenticatedUser, async (req, res) => {
     try {
       const question = String(req.body?.question ?? "").trim();
       const contextBrief = String(req.body?.contextBrief ?? "").trim();

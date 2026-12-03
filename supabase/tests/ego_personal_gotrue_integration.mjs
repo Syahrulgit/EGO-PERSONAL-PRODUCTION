@@ -84,4 +84,44 @@ const badLogin = await jsonRequest(authUrl + "/token?grant_type=password", {
 assert(badLogin.response.status >= 400,
   "GoTrue rejects an incorrect password");
 
+
+// A second independent customer must also be able to register without an
+// invitation and receive a separate Personal workspace.
+const emailB = "ego-gotrue-customer-b@example.test";
+const signupB = await jsonRequest(authUrl + "/signup", {
+  email: emailB,
+  password,
+  data: { full_name: "EGO Test Customer B", test_scope: "isolated-ego-personal-auth" },
+});
+assert(
+  signupB.response.status === 200 || signupB.response.status === 201,
+  "GoTrue accepts a second independent personal-account signup without an Owner invitation"
+);
+const userB = signupB.data.user ?? signupB.data;
+assert(
+  typeof userB.id === "string" && userB.id.length > 0 && userB.id !== signupUser.id,
+  "second signup creates a distinct auth identity"
+);
+
+const loginB = await jsonRequest(authUrl + "/token?grant_type=password", {
+  email: emailB,
+  password,
+});
+assert(loginB.response.status === 200, "second personal account can sign in");
+const claimsB = JSON.parse(Buffer.from(loginB.data.access_token.split(".")[1], "base64url").toString("utf8"));
+assert(claimsB.sub === userB.id, "second account JWT belongs to the second user");
+
+// Confirm the second identity starts with no access to existing finance rows.
+const customerBAccounts = await fetch(postgrestUrl + "/accounts?select=id,owner_id", {
+  headers: {
+    Authorization: "Bearer " + loginB.data.access_token,
+    Accept: "application/json",
+    ...(apiKey ? { apikey: apiKey } : {}),
+  },
+});
+assert(customerBAccounts.status === 200, "second account can query its private finance scope");
+const customerBRows = await customerBAccounts.json();
+assert(customerBRows.length === 0,
+  "second account cannot see finance rows belonging to existing identities");
+
 console.log("GoTrue-to-PostgREST EGO-PERSONAL auth integration checks passed.");

@@ -448,8 +448,8 @@ export function OwnerControlPage() {
 
   return (
     <AppShell
-      title="Owner AI & Kendali"
-      subtitle="Asisten Robo AI, perintah suara, pemindai struk, riset pasar, dan antrean persetujuan mutlak Owner."
+      title="EGO AI & Asisten Keuangan"
+      subtitle="Asisten keuangan pribadi, perintah suara, pemindai struk, riset, dan antrean persetujuan transaksi Anda."
       action={
         <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FF4DDE]/30 bg-[#FF4DDE]/10 px-3 py-1 text-xs font-semibold text-[#A21CAF] dark:text-[#FF9EEA]">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -458,21 +458,21 @@ export function OwnerControlPage() {
       }
     >
       <div className="space-y-6">
-        {/* Segmented Filter + Owner Control Summary */}
+        {/* Segmented Filter + Antrean Saya Summary */}
         <EgoStaggerSection index={0} className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
-            aria-label="Pilih panel Owner AI atau Owner Control"
+            aria-label="Pilih panel EGO AI atau antrean pribadi"
             className="inline-flex items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 dark:border-[#1E293B] dark:bg-[#101827]"
           >
             {(
               [
                 { id: "all", label: "Semua" },
-                { id: "ai", label: "Owner AI" },
+                { id: "ai", label: "EGO AI" },
                 {
                   id: "control",
-                  label: `Owner Control (${pendingCommands.length})`,
+                  label: `Antrean Saya (${pendingCommands.length})`,
                 },
               ] as const
             ).map((tab) => (
@@ -513,7 +513,7 @@ export function OwnerControlPage() {
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-[#1E293B] dark:bg-[#101827]">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Disetujui Owner
+              Disetujui Anda
             </p>
             <p className="mt-1 font-mono text-lg font-bold tabular-nums text-[#0D9488] dark:text-[#2DD4BF]">
               <EgoCountUp
@@ -536,7 +536,7 @@ export function OwnerControlPage() {
         </div>
         </EgoStaggerSection>
 
-        {/* Owner AI Tools */}
+        {/* EGO AI Tools */}
         {showAiTools ? (
           <EgoStaggerSection index={1} className="space-y-6">
             {/* EGO AI Core + Robo AI Interactive Console */}
@@ -698,7 +698,7 @@ export function OwnerControlPage() {
 
                     <div className="rounded-xl border border-[#FF4DDE]/25 bg-white p-3.5 dark:bg-[#101827]">
                       <p className="text-[11px] font-bold uppercase tracking-wider text-[#A21CAF] dark:text-[#FF9EEA]">
-                        4. Rekomendasi AI (Keputusan Tetap di Owner)
+                        4. Rekomendasi AI (Keputusan Tetap pada Anda)
                       </p>
                       <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
                         {advisorMutation.data.rekomendasi_ai.map((item) => (
@@ -742,7 +742,7 @@ export function OwnerControlPage() {
 
                 <form onSubmit={handleQueueCommand} className="mt-4 space-y-3">
                   <label htmlFor="owner-cmd-input" className="sr-only">
-                    Perintah bahasa alami Owner
+                    Perintah bahasa alami
                   </label>
                   <textarea
                     id="owner-cmd-input"
@@ -900,14 +900,14 @@ export function OwnerControlPage() {
           </EgoStaggerSection>
         ) : null}
 
-        {/* Owner Control Queue & History */}
+        {/* Antrean Saya Queue & History */}
         {showControlQueue ? (
           <EgoStaggerSection index={showAiTools ? 2 : 1} className="space-y-6">
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
               <div className="mb-4 flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-bold text-[#101827] dark:text-white">
-                    Antrean Persetujuan Owner ({pendingCommands.length})
+                    Antrean Persetujuan Anda ({pendingCommands.length})
                   </h2>
                   <p className="text-xs text-slate-600 dark:text-slate-300">
                     Setiap draf wajib Anda tinjau dan setujui secara eksplisit sebelum saldo akun berubah.
@@ -944,7 +944,7 @@ export function OwnerControlPage() {
             {/* Historical Owner Commands Log */}
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
               <h2 className="text-base font-bold text-[#101827] dark:text-white">
-                Log Riwayat Perintah Owner
+                Riwayat Perintah Anda
               </h2>
               {historyCommands.length === 0 ? (
                 <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">

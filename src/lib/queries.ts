@@ -140,6 +140,17 @@ async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const CANONICAL_EGO_OWNER_ID = "a20acd2c-ffdf-4d58-a52e-7247447c9b16";
 
+async function getUserPreferencesStorageKey(client: typeof supabase) {
+  if (!client) return { key: PREFS_STORAGE_KEY, legacyKey: null as string | null };
+  const { data } = await client.auth.getUser();
+  const userId = data.user?.id;
+  return {
+    key: userId ? `ego_preferences_${userId}` : PREFS_STORAGE_KEY,
+    // Preserve Syahrul's existing device preferences during this transition only.
+    legacyKey: userId === CANONICAL_EGO_OWNER_ID ? PREFS_STORAGE_KEY : null,
+  };
+}
+
 export interface AuthStatusResponse {
   hasOwner: boolean;
   authenticated: boolean;
@@ -233,9 +244,9 @@ export async function fetchAuthStatus(): Promise<AuthStatusResponse> {
       owner: user
         ? {
             id: user.id,
-            email: user.email ?? "owner@ego.local",
+            email: user.email ?? "pengguna@ego.local",
             full_name:
-              (user.user_metadata?.full_name as string | undefined) || "Owner Utama",
+              (user.user_metadata?.full_name as string | undefined) || "Pengguna EGO",
             created_at: user.created_at,
           }
         : null,
@@ -263,6 +274,7 @@ export async function fetchAuthStatus(): Promise<AuthStatusResponse> {
 export async function fetchVaultSnapshot(): Promise<VaultSnapshot> {
   if (isSupabaseConfigured && supabase) {
     const client = supabase;
+    const preferenceStorage = await getUserPreferencesStorageKey(client);
     const [
       accRes,
       txRes,
@@ -340,7 +352,11 @@ export async function fetchVaultSnapshot(): Promise<VaultSnapshot> {
       expense_alert_limit: 5_000_000,
     };
     try {
-      const saved = window.localStorage.getItem(PREFS_STORAGE_KEY);
+      const saved =
+        window.localStorage.getItem(preferenceStorage.key) ??
+        (preferenceStorage.legacyKey
+          ? window.localStorage.getItem(preferenceStorage.legacyKey)
+          : null);
       if (saved) prefs = { ...prefs, ...(JSON.parse(saved) as Partial<OwnerPreferences>) };
     } catch {
       // Ignore
@@ -409,16 +425,16 @@ export function useVaultSnapshot(enabled = true) {
 function formatSupabaseAuthError(message: string): string {
   const lower = message.toLowerCase();
   if (lower.includes("invalid login credentials")) {
-    return "Email atau kata sandi Owner tidak sesuai.";
+    return "Email atau kata sandi tidak sesuai.";
   }
   if (lower.includes("email not confirmed")) {
-    return "Email Owner belum dikonfirmasi. Buka tautan verifikasi di kotak masuk atau folder spam email Anda.";
+    return "Email belum dikonfirmasi. Buka tautan verifikasi di kotak masuk atau folder spam Anda.";
   }
   if (lower.includes("user already registered")) {
-    return "Email ini sudah terdaftar. Silakan pindah ke tab Masuk Owner.";
+    return "Email ini sudah terdaftar. Silakan masuk ke akun EGO Anda.";
   }
   if (lower.includes("single-owner")) {
-    return "Sistem Single-Owner: Akun Owner sudah terdaftar di Supabase. Silakan masuk dengan akun pertama.";
+    return "Pendaftaran akun tidak dapat diproses. Silakan coba masuk atau gunakan email lain.";
   }
   return message;
 }
@@ -431,7 +447,7 @@ export function useRegisterOwner() {
         const { data, error } = await supabase.auth.signUp({
           email: input.email.trim(),
           password: input.password,
-          options: { data: { full_name: input.full_name.trim() || "Owner Utama" } },
+          options: { data: { full_name: input.full_name.trim() || "Pengguna EGO" } },
         });
         if (error) throw new Error(formatSupabaseAuthError(error.message));
         return {
@@ -1439,7 +1455,8 @@ export function useUpdatePreferences() {
       expense_alert_limit: number;
     }) => {
       if (isSupabaseConfigured) {
-        window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(input));
+        const preferenceStorage = await getUserPreferencesStorageKey(supabase);
+        window.localStorage.setItem(preferenceStorage.key, JSON.stringify(input));
         return input;
       }
       return apiFetch<OwnerPreferences>("/api/preferences", {
@@ -2011,7 +2028,7 @@ export function useQueueReminderDraft() {
           .single();
 
         if (cmdErr || !insertedCmd) {
-          throw new Error(cmdErr?.message || "Gagal mengajukan draf ke Owner Control.");
+          throw new Error(cmdErr?.message || "Gagal mengirim draf ke EGO AI.");
         }
 
         const updates: Record<string, unknown> = {
@@ -2039,7 +2056,7 @@ export function useQueueReminderDraft() {
           reminder_title: r.title,
           event_type: "draft_queued",
           scheduled_for: nextDue,
-          notes: "Draf dikirim ke Owner Control; saldo menunggu konfirmasi Owner.",
+          notes: "Draf dikirim ke EGO AI; saldo menunggu konfirmasi Anda.",
         });
         return;
       }
