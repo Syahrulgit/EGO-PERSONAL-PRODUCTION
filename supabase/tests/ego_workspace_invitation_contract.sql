@@ -163,7 +163,11 @@ BEGIN
   SELECT string_agg(tg.tgname || ' => ' || pg_get_triggerdef(tg.oid), ' | ')
     INTO v_triggers
   FROM pg_trigger AS tg
-  WHERE tg.tgrelid='auth.users'::regclass AND NOT tg.tgisinternal;
+  WHERE tg.tgrelid IN (
+    'auth.users'::regclass,
+    'public.workspace_members'::regclass,
+    'public.workspaces'::regclass
+  ) AND NOT tg.tgisinternal;
   RAISE NOTICE 'Auth user triggers before invitation: %', v_triggers;
   RAISE NOTICE 'Canonical Owner fixture ID: %',
     (SELECT owner_id FROM ego_authz.owner_identity WHERE singleton IS TRUE);
