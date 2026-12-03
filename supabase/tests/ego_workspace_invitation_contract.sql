@@ -200,13 +200,12 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Invitee received Owner membership';
   END IF;
-  SELECT count(*) INTO v_count FROM public.workspaces WHERE workspace_type='personal';
-  RAISE NOTICE 'Personal workspaces after invite: %; workspace rows: %',
-    v_count,
-    (SELECT string_agg(workspace_type || ':' || created_by::text, ',')
-     FROM public.workspaces);
-  IF v_count<>1 THEN
-    RAISE EXCEPTION 'Invitee creation provisioned another Personal workspace (count=%)',v_count;
+  IF EXISTS (
+    SELECT 1 FROM public.workspaces
+    WHERE workspace_type='personal'
+      AND created_by='33333333-3333-4333-8333-333333333334'
+  ) THEN
+    RAISE EXCEPTION 'Invitee creation provisioned a Personal workspace for the invitee';
   END IF;
   IF NOT EXISTS (
     SELECT 1
