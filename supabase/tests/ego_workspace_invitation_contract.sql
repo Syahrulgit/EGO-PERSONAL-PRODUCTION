@@ -55,6 +55,14 @@ BEGIN
 
   BEGIN
     PERFORM public.owner_create_workspace_invitation(
+      current_setting('ego.test_workspace_id')::uuid,'admin.role@example.invalid','admin',now()+interval '1 hour'
+    );
+    RAISE EXCEPTION 'TEST FAILURE: elevated admin role was assignable';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM public.owner_create_workspace_invitation(
       current_setting('ego.test_workspace_id')::uuid,'finance.invitee@example.invalid','viewer',now()+interval '1 hour'
     );
     RAISE EXCEPTION 'TEST FAILURE: duplicate normalized pending email was accepted';
@@ -189,6 +197,22 @@ BEGIN
   END IF;
 END
 $invited_membership$;
+
+-- Before email confirmation, the invitee can see only its own pending
+-- membership row and cannot see the workspace itself.
+SET ROLE authenticated;
+SELECT pg_catalog.set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333334',TRUE);
+DO $pending_member$
+BEGIN
+  IF (SELECT count(*) FROM public.workspace_members WHERE user_id=auth.uid() AND status='invited')<>1 THEN
+    RAISE EXCEPTION 'Invitee cannot see its pending membership status';
+  END IF;
+  IF (SELECT count(*) FROM public.workspaces WHERE id=current_setting('ego.test_workspace_id')::uuid)<>0 THEN
+    RAISE EXCEPTION 'Unconfirmed invitee can already see the workspace';
+  END IF;
+END
+$pending_member$;
+RESET ROLE;
 
 -- Confirming the invite activates membership. It does not grant access to the
 -- canonical Owner's owner_id-scoped finance tables.
