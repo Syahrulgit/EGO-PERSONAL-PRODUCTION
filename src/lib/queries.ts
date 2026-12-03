@@ -1525,7 +1525,10 @@ export function useScanReceipt() {
         merchant: string;
       }>("/api/ai/scan-receipt", {
         method: "POST",
-        body: JSON.stringify(input),
+        body: JSON.stringify({
+          imageBase64: input.imageBase64,
+          mimeType: input.mimeType,
+        }),
       });
     },
   });
@@ -2674,7 +2677,7 @@ export function useFinancialAdvisor() {
     }) => {
       return apiFetch<AiAdvisorResponse>("/api/ai/advisor", {
         method: "POST",
-        body: JSON.stringify(input),
+        body: JSON.stringify({ question: input.question }),
       });
     },
   });
