@@ -103,7 +103,6 @@ BEGIN
   END IF;
 END
 $expired_reissue$;
-SET ROLE authenticated;
 
 -- A noncanonical authenticated user cannot issue invitations.
 SELECT pg_catalog.set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',TRUE);
