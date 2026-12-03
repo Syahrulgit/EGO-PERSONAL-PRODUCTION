@@ -217,6 +217,18 @@ jobs:
         env:
           PGPASSWORD: ego_test_only
         run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/tests/ego_owner_authorization_contract.sql
+      - name: Enable personal AI command queues in isolated fixture
+        env:
+          PGPASSWORD: ego_test_only
+        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261204000100_enable_personal_ai_command_queue.sql
+      - name: Verify customer-private EGO AI queue and approvals
+        env:
+          PGPASSWORD: ego_test_only
+        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/tests/ego_personal_ai_command_contract.sql
+      - name: Roll back personal AI command queue in isolated fixture
+        env:
+          PGPASSWORD: ego_test_only
+        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f docs/ego-personal-ai-command-queue-rollback.sql
       - name: Roll back canonical Owner authorization in isolated fixture
         env:
           PGPASSWORD: ego_test_only
@@ -358,6 +370,30 @@ jobs:
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/ego_owner_authorization_contract.sql
+      - name: Enable personal AI command queues only in disposable local stack
+        env:
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGUSER: postgres
+          PGDATABASE: postgres
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261204000100_enable_personal_ai_command_queue.sql
+      - name: Verify customer-private EGO AI queue on local stack
+        env:
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGUSER: postgres
+          PGDATABASE: postgres
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/ego_personal_ai_command_contract.sql
+      - name: Roll back personal AI command queue only in disposable local stack
+        env:
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGUSER: postgres
+          PGDATABASE: postgres
+        run: psql -v ON_ERROR_STOP=1 -f docs/ego-personal-ai-command-queue-rollback.sql
       - name: Roll back canonical Owner authorization only in disposable local stack
         env:
           PGPASSWORD: postgres
