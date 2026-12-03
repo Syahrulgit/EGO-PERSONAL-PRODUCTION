@@ -51,7 +51,7 @@ export function AuthRoutePage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("Owner Utama");
+  const [fullName, setFullName] = useState("");
   const [supabaseAction, setSupabaseAction] = useState<"login" | "register">("login");
   const [forgotPasswordMode, setForgotPasswordMode] = useState(false);
   const [verifyingCallback, setVerifyingCallback] = useState(() => {
@@ -214,7 +214,7 @@ export function AuthRoutePage() {
       await navigate({ to: "/" });
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Autentikasi Owner gagal.";
+        err instanceof Error ? err.message : "Autentikasi gagal.";
       setFormError(message);
       toast.error(message);
     }
@@ -404,7 +404,7 @@ export function AuthRoutePage() {
                   className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#101827] dark:border-[#1E293B] dark:bg-[#0B111E] dark:text-slate-300 dark:hover:bg-[#162032] dark:hover:text-white"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Kembali ke Masuk Owner</span>
+                  <span>Kembali ke Masuk</span>
                 </button>
               </div>
 
@@ -581,7 +581,7 @@ export function AuthRoutePage() {
                   className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#101827] dark:border-[#1E293B] dark:bg-[#0B111E] dark:text-slate-300 dark:hover:bg-[#162032] dark:hover:text-white"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Kembali ke Masuk Owner</span>
+                  <span>Kembali ke Masuk</span>
                 </button>
               </form>
 
@@ -614,7 +614,7 @@ export function AuthRoutePage() {
                         : "text-slate-600 hover:text-[#101827] dark:text-slate-400 dark:hover:text-white"
                     }`}
                   >
-                    Masuk Owner
+                    Masuk ke EGO
                   </button>
                   <button
                     type="button"
