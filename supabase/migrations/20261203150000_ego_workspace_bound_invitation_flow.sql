@@ -446,6 +446,7 @@ AS $function$
 DECLARE
   v_owner_id uuid := auth.uid();
   v_user_id uuid;
+  v_workspace_id uuid;
 BEGIN
   IF v_owner_id IS NULL OR NOT EXISTS (
     SELECT 1 FROM ego_authz.owner_identity AS identity
@@ -455,7 +456,8 @@ BEGIN
       USING ERRCODE='42501';
   END IF;
 
-  SELECT invitation.accepted_user_id INTO v_user_id
+  SELECT invitation.accepted_user_id,invitation.workspace_id
+    INTO v_user_id,v_workspace_id
   FROM ego_private.workspace_invitations AS invitation
   JOIN public.workspaces AS workspace
     ON workspace.id=invitation.workspace_id
@@ -470,11 +472,18 @@ BEGIN
       USING ERRCODE='P0002';
   END IF;
 
-  IF v_user_id IS NOT NULL AND EXISTS (
-    SELECT 1 FROM auth.users AS auth_user
-    WHERE auth_user.id=v_user_id AND auth_user.email_confirmed_at IS NOT NULL
-  ) THEN
-    RAISE EXCEPTION 'Akun sudah mengonfirmasi undangan; cabut keanggotaannya melalui pengelolaan anggota.'
+  IF v_user_id IS NOT NULL
+     AND EXISTS (
+       SELECT 1 FROM auth.users AS auth_user
+       WHERE auth_user.id=v_user_id AND auth_user.email_confirmed_at IS NOT NULL
+     )
+     AND NOT EXISTS (
+       SELECT 1 FROM public.workspace_members AS membership
+       WHERE membership.workspace_id=v_workspace_id
+         AND membership.user_id=v_user_id
+         AND membership.status='invited'
+     ) THEN
+    RAISE EXCEPTION 'Akun sudah aktif atau telah dikeluarkan dari workspace; kelola keanggotaan secara terpisah.'
       USING ERRCODE='42501';
   END IF;
 
