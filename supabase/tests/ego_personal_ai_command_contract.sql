@@ -78,7 +78,7 @@ BEGIN
     SELECT 1 FROM public.owner_commands
     WHERE owner_id = '22222222-2222-4222-8222-222222222222'
   ) THEN
-    RAISE EXCEPTION 'Platform Owner can see another customer's private AI commands';
+    RAISE EXCEPTION 'Platform Owner can see another user's private AI commands';
   END IF;
 END
 $platform_owner_isolation$;
