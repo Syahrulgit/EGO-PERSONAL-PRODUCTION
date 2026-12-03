@@ -301,7 +301,7 @@ BEGIN
     (SELECT count(*) FROM public.transactions) +
     (SELECT count(*) FROM public.whatif_scenarios)
   INTO v_total;
-  IF v_total<>13 THEN RAISE EXCEPTION 'Finance member cannot read all shared finance tables: %',v_total; END IF;
+  IF v_total<>14 THEN RAISE EXCEPTION 'Finance member cannot read all shared finance tables: %',v_total; END IF;
 
   BEGIN
     INSERT INTO public.accounts(account_name,account_type,opening_balance,owner_id,workspace_id)
@@ -349,7 +349,7 @@ BEGIN
     (SELECT count(*) FROM public.transactions) +
     (SELECT count(*) FROM public.whatif_scenarios)
   INTO v_total;
-  IF v_total<>13 THEN RAISE EXCEPTION 'Viewer cannot read shared finance tables: %',v_total; END IF;
+  IF v_total<>14 THEN RAISE EXCEPTION 'Viewer cannot read shared finance tables: %',v_total; END IF;
 END
 $viewer_read$;
 
