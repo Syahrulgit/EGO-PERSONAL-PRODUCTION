@@ -57,6 +57,12 @@ import {
   verifyOwnerToken,
 } from "./server/authVerify";
 import {
+  consumeVoiceSessionTicket,
+  createVoiceSessionTicket,
+  extractSessionTokenFromHeaders,
+  isAllowedWebSocketOrigin,
+} from "./server/websocket-security";
+import {
   attachLiveVoiceSession,
   classifyGeminiError,
   runFinancialAdvisor,
@@ -106,20 +112,10 @@ const passwordRateLimiter = createPersistentLoginRateLimiter("password", 5, 15 *
 const pinRateLimiter = createPersistentLoginRateLimiter("pin", 5, 15 * 60 * 1000);
 
 function extractToken(req: express.Request): string | undefined {
-  const authHeader = req.headers.authorization;
-  if (authHeader?.startsWith("Bearer ")) {
-    return authHeader.slice(7).trim();
-  }
-  const cookieHeader = req.headers.cookie;
-  if (cookieHeader) {
-    for (const part of cookieHeader.split(";")) {
-      const [k, ...rest] = part.trim().split("=");
-      if (k === "ego_session") {
-        return decodeURIComponent(rest.join("="));
-      }
-    }
-  }
-  return undefined;
+  return extractSessionTokenFromHeaders({
+    authorization: req.headers.authorization,
+    cookie: req.headers.cookie,
+  });
 }
 
 function isHttpsRequest(req: express.Request): boolean {
@@ -216,6 +212,22 @@ async function startServer(): Promise<void> {
   app.get("/api/public-config", (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.json(getPublicSupabaseConfig());
+  });
+
+  app.post("/api/voice/session-ticket", requireOwner, (req, res) => {
+    const token = extractToken(req);
+    const ownerId = (req as express.Request & { ownerId?: string }).ownerId;
+    if (!token || !ownerId) {
+      res.status(401).json({ error: "Sesi Owner diperlukan untuk membuka suara." });
+      return;
+    }
+    try {
+      const ticket = createVoiceSessionTicket(token, ownerId);
+      res.setHeader("Cache-Control", "no-store, private");
+      res.status(201).json({ ticket });
+    } catch {
+      res.status(503).json({ error: "Tiket sesi suara sementara tidak dapat dibuat." });
+    }
   });
 
   // =========================================================
@@ -2797,29 +2809,74 @@ async function startServer(): Promise<void> {
   const distDir = path.resolve(process.cwd(), "dist");
   const isProd = process.env.NODE_ENV === "production" && fs.existsSync(distDir);
 
+  const rejectWebSocketUpgrade = (
+    socket: import("node:net").Socket,
+    status: 400 | 401 | 403 | 503,
+    reason: string
+  ) => {
+    if (socket.destroyed) return;
+    const body = reason;
+    socket.write(
+      `HTTP/1.1 ${status} ${status === 400 ? "Bad Request" : status === 401 ? "Unauthorized" : status === 403 ? "Forbidden" : "Service Unavailable"}\r\nConnection: close\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: ${Buffer.byteLength(body)}\r\n\r\n${body}`
+    );
+    socket.destroy();
+  };
+
   httpServer.on("upgrade", (req, socket, head) => {
+    let url: URL;
     try {
       const host = req.headers.host || `127.0.0.1:${PORT}`;
-      const url = new URL(req.url ?? "/", `http://${host}`);
-      if (url.pathname === "/ws/live") {
-        wss.handleUpgrade(req, socket, head, (ws) => {
-          const tokenFromQuery = url.searchParams.get("token") ?? undefined;
-          let tokenFromCookie: string | undefined;
-          const cookieHeader = req.headers.cookie;
-          if (cookieHeader) {
-            for (const part of cookieHeader.split(";")) {
-              const [k, ...rest] = part.trim().split("=");
-              if (k === "ego_session") {
-                tokenFromCookie = decodeURIComponent(rest.join("="));
-              }
-            }
-          }
-          void attachLiveVoiceSession(ws, tokenFromQuery || tokenFromCookie);
-        });
-      }
+      url = new URL(req.url ?? "/", `http://${host}`);
     } catch {
       socket.destroy();
+      return;
     }
+    if (url.pathname !== "/ws/live") return;
+
+    const requestHost = String(
+      req.headers["x-forwarded-host"] ?? req.headers.host ?? ""
+    ).split(",")[0].trim();
+    if (
+      !isAllowedWebSocketOrigin(
+        req.headers.origin,
+        requestHost,
+        process.env.EGO_WEBSOCKET_ALLOWED_ORIGINS ?? ""
+      )
+    ) {
+      rejectWebSocketUpgrade(socket, 403, "Origin WebSocket tidak diizinkan.");
+      return;
+    }
+
+    if (url.searchParams.has("token")) {
+      rejectWebSocketUpgrade(socket, 400, "Token akses tidak boleh dikirim melalui URL.");
+      return;
+    }
+    const ticket = url.searchParams.get("ticket");
+    if (!ticket) {
+      rejectWebSocketUpgrade(socket, 401, "Tiket sesi suara diperlukan.");
+      return;
+    }
+    const ticketSession = consumeVoiceSessionTicket(ticket);
+    if (!ticketSession) {
+      rejectWebSocketUpgrade(socket, 401, "Tiket sesi suara tidak valid atau sudah digunakan.");
+      return;
+    }
+
+    void verifyOwnerToken(ticketSession.token)
+      .then((verified) => {
+        if (!verified || verified.ownerId !== ticketSession.ownerId) {
+          rejectWebSocketUpgrade(socket, 401, "Sesi Owner tidak valid.");
+          return;
+        }
+        if (socket.destroyed) return;
+        // Authentication and Origin checks complete before the WebSocket upgrade.
+        wss.handleUpgrade(req, socket, head, (ws) => {
+          void attachLiveVoiceSession(ws, ticketSession.token, verified);
+        });
+      })
+      .catch(() => {
+        rejectWebSocketUpgrade(socket, 401, "Verifikasi sesi Owner gagal.");
+      });
   });
 
   let viteServer: { close: () => Promise<void> } | null = null;
