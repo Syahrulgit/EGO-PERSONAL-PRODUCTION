@@ -54,6 +54,26 @@ INSERT INTO auth.users (id) VALUES
   ('22222222-2222-4222-8222-222222222222')
 ON CONFLICT (id) DO NOTHING;
 
+-- Model the legacy invite-only single-owner signup blocker. The signup
+-- migration must remove this BEFORE INSERT trigger before public GoTrue signup.
+CREATE OR REPLACE FUNCTION public.ego_single_owner_guard()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF EXISTS (SELECT 1 FROM auth.users) THEN
+    RAISE EXCEPTION 'EGO: second account registration blocked by legacy single-owner guard.';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+DROP TRIGGER IF EXISTS trg_ego_single_owner_guard ON auth.users;
+CREATE TRIGGER trg_ego_single_owner_guard
+BEFORE INSERT ON auth.users
+FOR EACH ROW EXECUTE FUNCTION public.ego_single_owner_guard();
+
 -- Canonical Owner identity used by isolated authorization contract tests.
 CREATE SCHEMA IF NOT EXISTS ego_authz;
 CREATE TABLE IF NOT EXISTS ego_authz.owner_identity (
