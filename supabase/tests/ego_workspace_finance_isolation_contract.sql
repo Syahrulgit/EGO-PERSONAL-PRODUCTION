@@ -230,9 +230,10 @@ $linked_rows$;
 INSERT INTO public.accounts(account_name,account_type,opening_balance)
 VALUES('Post-link Owner account','bank',25000)
 RETURNING workspace_id AS new_account_workspace_id \gset
+SELECT pg_catalog.set_config('ego.test_new_account_workspace_id', :'new_account_workspace_id', TRUE);
 DO $default_workspace$
 BEGIN
-  IF :'new_account_workspace_id'::uuid IS DISTINCT FROM current_setting('ego.test_workspace_id')::uuid THEN
+  IF current_setting('ego.test_new_account_workspace_id')::uuid IS DISTINCT FROM current_setting('ego.test_workspace_id')::uuid THEN
     RAISE EXCEPTION 'New Owner rows did not inherit the linked workspace';
   END IF;
 END
