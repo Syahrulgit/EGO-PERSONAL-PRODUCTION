@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchAllPages } from "./paginated-fetch";
+import { identityScopedQueryKey } from "./private-query-keys";
 import { advanceDueDate, computeAccountBalances, roundCurrency, todayISO } from "./finance";
 import { fromDatabaseAccountType, toDatabaseAccountType } from "./account-types";
 import { isValidTransactionRequestId } from "./transaction-idempotency";
@@ -434,7 +435,7 @@ export function useVaultSnapshot(enabled = true) {
   const userId = auth?.authenticated ? auth.owner?.id ?? null : null;
 
   return useQuery({
-    queryKey: [...egoKeys.vault, userId ?? "anonymous"],
+    queryKey: identityScopedQueryKey(egoKeys.vault, userId),
     queryFn: ({ signal }) => {
       if (!userId) {
         throw new Error("Sesi Owner belum diverifikasi.");
