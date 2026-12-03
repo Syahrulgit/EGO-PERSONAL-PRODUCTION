@@ -583,7 +583,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                           &ldquo;{cmd.command_text}&rdquo;
                         </p>
                         <p className="mt-0.5 text-[11px] font-medium text-[#A21CAF] dark:text-[#FF9EEA]">
-                          Menunggu tinjauan &amp; konfirmasi Owner
+                          Menunggu tinjauan &amp; konfirmasi Anda
                         </p>
                       </Link>
                     </li>
@@ -591,7 +591,6 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                 </ul>
               )}
             </div>
-            ) : null}
 
             <div>
               <div className="mb-2.5 flex items-center justify-between">
