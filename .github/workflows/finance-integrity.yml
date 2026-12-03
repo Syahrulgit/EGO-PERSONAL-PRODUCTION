@@ -275,6 +275,14 @@ jobs:
           PGDATABASE: postgres
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/tests/ego_personal_schema_fixture.sql
+      - name: Remove legacy signup guard only in disposable local stack
+        env:
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGUSER: postgres
+          PGDATABASE: postgres
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261203000100_enable_independent_personal_signup.sql
       - name: Apply candidate SQL only to disposable local stack
         env:
           PGPASSWORD: postgres
