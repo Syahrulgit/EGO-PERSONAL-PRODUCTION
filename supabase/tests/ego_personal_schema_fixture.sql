@@ -49,10 +49,20 @@ BEGIN
 END
 $auth_fixture$;
 
-INSERT INTO auth.users (id) VALUES
-  ('11111111-1111-4111-8111-111111111111'),
-  ('22222222-2222-4222-8222-222222222222')
-ON CONFLICT (id) DO NOTHING;
+-- The disposable auth.users stand-in needs the same fields used by Auth hooks.
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email text;
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email_confirmed_at timestamptz;
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS raw_user_meta_data jsonb NOT NULL DEFAULT '{}'::jsonb;
+CREATE UNIQUE INDEX IF NOT EXISTS ego_test_auth_users_email_lower_uidx
+  ON auth.users (lower(email)) WHERE email IS NOT NULL;
+
+INSERT INTO auth.users (id,email,email_confirmed_at,raw_user_meta_data) VALUES
+  ('11111111-1111-4111-8111-111111111111','owner@example.invalid',now(),'{}'::jsonb),
+  ('22222222-2222-4222-8222-222222222222','member@example.invalid',now(),'{}'::jsonb)
+ON CONFLICT (id) DO UPDATE
+SET email=EXCLUDED.email,
+    email_confirmed_at=EXCLUDED.email_confirmed_at,
+    raw_user_meta_data=EXCLUDED.raw_user_meta_data;
 
 -- Canonical Owner identity used by isolated authorization contract tests.
 CREATE SCHEMA IF NOT EXISTS ego_authz;
