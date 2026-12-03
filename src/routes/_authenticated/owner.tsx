@@ -513,7 +513,7 @@ export function OwnerControlPage() {
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-[#1E293B] dark:bg-[#101827]">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Disetujui Owner
+              Disetujui Anda
             </p>
             <p className="mt-1 font-mono text-lg font-bold tabular-nums text-[#0D9488] dark:text-[#2DD4BF]">
               <EgoCountUp
@@ -698,7 +698,7 @@ export function OwnerControlPage() {
 
                     <div className="rounded-xl border border-[#FF4DDE]/25 bg-white p-3.5 dark:bg-[#101827]">
                       <p className="text-[11px] font-bold uppercase tracking-wider text-[#A21CAF] dark:text-[#FF9EEA]">
-                        4. Rekomendasi AI (Keputusan Tetap di Owner)
+                        4. Rekomendasi AI (Keputusan Tetap pada Anda)
                       </p>
                       <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
                         {advisorMutation.data.rekomendasi_ai.map((item) => (
@@ -742,7 +742,7 @@ export function OwnerControlPage() {
 
                 <form onSubmit={handleQueueCommand} className="mt-4 space-y-3">
                   <label htmlFor="owner-cmd-input" className="sr-only">
-                    Perintah bahasa alami Owner
+                    Perintah bahasa alami
                   </label>
                   <textarea
                     id="owner-cmd-input"
