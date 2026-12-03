@@ -2334,6 +2334,10 @@ async function startServer() {
     });
   });
   app.post("/api/auth/register", (req, res) => {
+    if (isServerSupabaseConfigured()) {
+      res.status(404).json({ error: "Autentikasi lokal dinonaktifkan; gunakan Supabase Auth." });
+      return;
+    }
     try {
       const db = loadVault();
       assertSingleOwnerAvailable(db);
@@ -2381,6 +2385,10 @@ async function startServer() {
     }
   });
   app.post("/api/auth/login", (req, res) => {
+    if (isServerSupabaseConfigured()) {
+      res.status(404).json({ error: "Autentikasi lokal dinonaktifkan; gunakan Supabase Auth." });
+      return;
+    }
     const clientKey = req.ip || "local-owner";
     const rateCheck = loginRateLimiter.attempt(clientKey);
     if (!rateCheck.allowed) {
@@ -2421,12 +2429,20 @@ async function startServer() {
     });
   });
   app.post("/api/auth/logout", (req, res) => {
+    if (isServerSupabaseConfigured()) {
+      res.status(404).json({ error: "Autentikasi lokal dinonaktifkan; gunakan Supabase Auth." });
+      return;
+    }
     const token = extractToken(req);
     revokeSessionToken(token);
     clearSessionCookie(req, res);
     res.json({ ok: true });
   });
   app.post("/api/auth/reset-owner", (req, res) => {
+    if (isServerSupabaseConfigured()) {
+      res.status(404).json({ error: "Autentikasi lokal dinonaktifkan; gunakan Supabase Auth." });
+      return;
+    }
     try {
       const db = loadVault();
       if (!db.owner) {
