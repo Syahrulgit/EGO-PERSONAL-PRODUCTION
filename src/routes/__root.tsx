@@ -23,6 +23,7 @@ function RootContent() {
 
   useEffect(() => {
     let authUnsubscribe: (() => void) | null = null;
+    let currentUserId: string | null = null;
 
     const bindAuthListener = () => {
       if (authUnsubscribe) {
@@ -33,13 +34,24 @@ function RootContent() {
       const {
         data: { subscription },
       } = supabase.auth.onAuthStateChange((event, session) => {
+        const nextUserId = session?.user?.id ?? null;
+        const identityChanged = currentUserId !== null && currentUserId !== nextUserId;
+
         if (event === "PASSWORD_RECOVERY" && session) {
           setPasswordRecoveryActive(true);
         } else if (event === "SIGNED_OUT") {
           setPasswordRecoveryActive(false);
         }
+
+        if (event === "SIGNED_OUT" || identityChanged) {
+          // Cancel first so AbortSignal reaches Supabase requests, then synchronously
+          // remove every identity-scoped vault cache entry before another user renders.
+          void qc.cancelQueries({ queryKey: egoKeys.vault });
+          qc.removeQueries({ queryKey: egoKeys.vault });
+        }
+        currentUserId = nextUserId;
+
         void qc.invalidateQueries({ queryKey: egoKeys.auth });
-        void qc.invalidateQueries({ queryKey: egoKeys.vault });
       });
       authUnsubscribe = () => subscription.unsubscribe();
     };
