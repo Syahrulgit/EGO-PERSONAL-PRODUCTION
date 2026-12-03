@@ -3,6 +3,7 @@ import { Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Toaster } from "sonner";
 import { setPasswordRecoveryActive } from "../lib/auth-recovery";
+import { shouldPurgePrivateCache } from "../lib/private-query-keys";
 import { egoKeys } from "../lib/queries";
 import { supabase, subscribeSupabaseChange } from "../lib/supabase";
 import { MotionConfig } from "motion/react";
@@ -35,7 +36,7 @@ function RootContent() {
         data: { subscription },
       } = supabase.auth.onAuthStateChange((event, session) => {
         const nextUserId = session?.user?.id ?? null;
-        const identityChanged = currentUserId !== null && currentUserId !== nextUserId;
+        const identityChanged = shouldPurgePrivateCache(event, currentUserId, nextUserId);
 
         if (event === "PASSWORD_RECOVERY" && session) {
           setPasswordRecoveryActive(true);
@@ -43,7 +44,7 @@ function RootContent() {
           setPasswordRecoveryActive(false);
         }
 
-        if (event === "SIGNED_OUT" || identityChanged) {
+        if (identityChanged) {
           // Cancel first so AbortSignal reaches Supabase requests, then synchronously
           // remove every identity-scoped vault cache entry before another user renders.
           void qc.cancelQueries({ queryKey: egoKeys.vault });
