@@ -20,10 +20,6 @@ export function AuthenticatedLayout() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: auth, isLoading } = useAuthStatus();
-  const ownerRouteDenied =
-    pathname.startsWith("/owner") &&
-    Boolean(auth?.authenticated) &&
-    !auth?.isCanonicalOwner;
   const recoveryActive = useSyncExternalStore(
     subscribePasswordRecoveryChange,
     isPasswordRecoveryActive,
@@ -44,12 +40,9 @@ export function AuthenticatedLayout() {
       void navigate({ to: "/auth" });
       return;
     }
-    if (!isLoading && auth?.authenticated && ownerRouteDenied) {
-      void navigate({ to: "/" });
-    }
-  }, [auth, isLoading, navigate, ownerRouteDenied, recoveryActive]);
+  }, [auth, isLoading, navigate, recoveryActive]);
 
-  if (recoveryActive || isLoading || !auth?.authenticated || ownerRouteDenied) {
+  if (recoveryActive || isLoading || !auth?.authenticated) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F6F7FB] text-sm text-slate-600 dark:bg-[#0B111E] dark:text-slate-300">
         <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#D4AF37]" />
