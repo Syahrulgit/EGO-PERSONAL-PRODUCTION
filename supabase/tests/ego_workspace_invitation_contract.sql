@@ -8,7 +8,7 @@ SET ROLE authenticated;
 SELECT pg_catalog.set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',TRUE);
 SELECT public.owner_create_organization_workspace('EGO Test Organization') AS workspace_id \\gset
 SELECT public.owner_create_workspace_invitation(
-  current_setting('ego.test_workspace_id')::uuid,
+  :'workspace_id'::uuid,
   ' Finance.Invitee@Example.Invalid ',
   'finance',
   now()+interval '1 hour'
