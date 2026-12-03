@@ -42,6 +42,13 @@ import {
   useQueueCommand,
   useRejectCommand,
   useVaultSnapshot,
+  useOwnerWorkspaces,
+  useOwnerWorkspaceMembers,
+  useOwnerWorkspaceInvitations,
+  useCreateOrganizationWorkspace,
+  useCreateWorkspaceInvitation,
+  useRevokeWorkspaceInvitation,
+  useRemoveWorkspaceMember,
 } from "../../lib/queries";
 import type {
   AccountBalance,
@@ -283,6 +290,21 @@ export function OwnerControlPage() {
   const rejectCommand = useRejectCommand();
   const searchMutation = useFinancialSearch();
   const advisorMutation = useFinancialAdvisor();
+  const ownerWorkspacesQuery = useOwnerWorkspaces();
+  const createOrganizationWorkspace = useCreateOrganizationWorkspace();
+  const createWorkspaceInvitation = useCreateWorkspaceInvitation();
+  const revokeWorkspaceInvitation = useRevokeWorkspaceInvitation();
+  const removeWorkspaceMember = useRemoveWorkspaceMember();
+
+  const [workspaceName, setWorkspaceName] = useState("");
+  const [workspaceEmail, setWorkspaceEmail] = useState("");
+  const [workspaceRole, setWorkspaceRole] = useState<"finance" | "viewer" | "member">("finance");
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState("");
+  const workspaceRecords = ownerWorkspacesQuery.data?.workspaces ?? [];
+  const activeWorkspaceId =
+    selectedWorkspaceId || workspaceRecords[0]?.id || null;
+  const workspaceMembersQuery = useOwnerWorkspaceMembers(activeWorkspaceId);
+  const workspaceInvitationsQuery = useOwnerWorkspaceInvitations(activeWorkspaceId);
 
   const [viewMode, setViewMode] = useState<"all" | "ai" | "control">(
     search.tab ?? "all"
@@ -298,6 +320,12 @@ export function OwnerControlPage() {
       setViewMode("all");
     }
   }, [search.tab]);
+
+  useEffect(() => {
+    if (!selectedWorkspaceId && workspaceRecords[0]?.id) {
+      setSelectedWorkspaceId(workspaceRecords[0].id);
+    }
+  }, [selectedWorkspaceId, workspaceRecords]);
 
   const accounts = vault?.accounts ?? [];
   const commands = vault?.owner_commands ?? [];
@@ -350,6 +378,59 @@ export function OwnerControlPage() {
           : advisorMutation.data || approveCommand.isSuccess
             ? "happy"
             : "idle";
+
+  async function handleCreateOrganizationWorkspace(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      const created = await createOrganizationWorkspace.mutateAsync(workspaceName);
+      setWorkspaceName("");
+      setSelectedWorkspaceId(created.workspaceId);
+      toast.success("Workspace organisasi berhasil dibuat. Data keuangan tidak dipindahkan.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Workspace organisasi gagal dibuat.");
+    }
+  }
+
+  async function handleCreateWorkspaceInvitation(e: React.FormEvent) {
+    e.preventDefault();
+    if (!activeWorkspaceId) {
+      toast.error("Pilih workspace tujuan terlebih dahulu.");
+      return;
+    }
+    try {
+      const result = await createWorkspaceInvitation.mutateAsync({
+        workspaceId: activeWorkspaceId,
+        email: workspaceEmail,
+        role: workspaceRole,
+      });
+      setWorkspaceEmail("");
+      toast.success(`Undangan ${result.email} dikirim. Tautan berlaku 1 jam.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Undangan workspace gagal dibuat.");
+    }
+  }
+
+  async function handleRevokeWorkspaceInvitation(invitationId: string) {
+    try {
+      await revokeWorkspaceInvitation.mutateAsync({ invitationId });
+      toast.success("Undangan berhasil dicabut.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Undangan gagal dicabut.");
+    }
+  }
+
+  async function handleRemoveWorkspaceMember(userId: string) {
+    if (!activeWorkspaceId) return;
+    try {
+      await removeWorkspaceMember.mutateAsync({
+        workspaceId: activeWorkspaceId,
+        userId,
+      });
+      toast.success("Keanggotaan workspace berhasil dicabut.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Keanggotaan gagal dicabut.");
+    }
+  }
 
   async function handleQueueCommand(e: React.FormEvent) {
     e.preventDefault();
@@ -984,6 +1065,238 @@ export function OwnerControlPage() {
                   ))}
                 </ul>
               )}
+            </section>
+          </EgoStaggerSection>
+        ) : null}
+
+        {showControlQueue ? (
+          <EgoStaggerSection index={showAiTools ? 3 : 2} className="space-y-4">
+            <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-bold text-[#101827] dark:text-white">
+                    Workspace & Keanggotaan
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    Pilih workspace tujuan secara eksplisit. Workspace Personal tidak diubah otomatis.
+                  </p>
+                </div>
+                <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[10px] font-semibold text-[#8A6B16] dark:text-[#E6C768]">
+                  Owner utama
+                </span>
+              </div>
+
+              {ownerWorkspacesQuery.isError ? (
+                <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                  {ownerWorkspacesQuery.error instanceof Error
+                    ? ownerWorkspacesQuery.error.message
+                    : "Daftar workspace belum dapat dimuat."}
+                </div>
+              ) : null}
+
+              <div className="grid gap-4 lg:grid-cols-2">
+                <form
+                  onSubmit={handleCreateOrganizationWorkspace}
+                  className="space-y-2 rounded-2xl border border-slate-200 p-4 dark:border-[#1E293B]"
+                >
+                  <h3 className="text-sm font-bold text-[#101827] dark:text-white">
+                    Buat workspace organisasi
+                  </h3>
+                  <label htmlFor="ego-workspace-name" className="sr-only">
+                    Nama workspace organisasi
+                  </label>
+                  <input
+                    id="ego-workspace-name"
+                    value={workspaceName}
+                    onChange={(e) => setWorkspaceName(e.target.value)}
+                    maxLength={80}
+                    minLength={2}
+                    placeholder="Nama organisasi"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-[#101827] outline-none focus:border-[#D4AF37] dark:border-[#1E293B] dark:bg-[#0B111E] dark:text-white"
+                  />
+                  <button
+                    type="submit"
+                    disabled={createOrganizationWorkspace.isPending || workspaceName.trim().length < 2}
+                    className="ego-pressable inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-[#101827] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 dark:bg-[#D4AF37] dark:text-[#101827]"
+                  >
+                    {createOrganizationWorkspace.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : null}
+                    Buat organisasi
+                  </button>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Membuat ruang kerja baru saja; tidak memindahkan akun atau transaksi.
+                  </p>
+                </form>
+
+                <form
+                  onSubmit={handleCreateWorkspaceInvitation}
+                  className="space-y-2 rounded-2xl border border-slate-200 p-4 dark:border-[#1E293B]"
+                >
+                  <h3 className="text-sm font-bold text-[#101827] dark:text-white">
+                    Undang anggota
+                  </h3>
+                  <label htmlFor="ego-workspace-select" className="block text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Workspace tujuan
+                  </label>
+                  <select
+                    id="ego-workspace-select"
+                    value={activeWorkspaceId ?? ""}
+                    onChange={(e) => setSelectedWorkspaceId(e.target.value)}
+                    disabled={workspaceRecords.length === 0}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-[#101827] outline-none focus:border-[#D4AF37] dark:border-[#1E293B] dark:bg-[#0B111E] dark:text-white"
+                  >
+                    {workspaceRecords.map((workspace) => (
+                      <option key={workspace.id} value={workspace.id}>
+                        {workspace.name} · {workspace.workspace_type === "personal" ? "Personal" : "Organisasi"}
+                      </option>
+                    ))}
+                  </select>
+                  <label htmlFor="ego-workspace-email" className="sr-only">
+                    Email anggota yang diundang
+                  </label>
+                  <input
+                    id="ego-workspace-email"
+                    type="email"
+                    value={workspaceEmail}
+                    onChange={(e) => setWorkspaceEmail(e.target.value)}
+                    maxLength={254}
+                    placeholder="Email anggota"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-[#101827] outline-none focus:border-[#D4AF37] dark:border-[#1E293B] dark:bg-[#0B111E] dark:text-white"
+                  />
+                  <label htmlFor="ego-workspace-role" className="block text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Peran anggota
+                  </label>
+                  <select
+                    id="ego-workspace-role"
+                    value={workspaceRole}
+                    onChange={(e) => setWorkspaceRole(e.target.value as "finance" | "viewer" | "member")}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-[#101827] outline-none focus:border-[#D4AF37] dark:border-[#1E293B] dark:bg-[#0B111E] dark:text-white"
+                  >
+                    <option value="finance">Finance</option>
+                    <option value="viewer">Viewer</option>
+                    <option value="member">Member</option>
+                  </select>
+                  <button
+                    type="submit"
+                    disabled={
+                      createWorkspaceInvitation.isPending ||
+                      !activeWorkspaceId ||
+                      !workspaceEmail.trim()
+                    }
+                    className="ego-pressable inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8901F] px-4 py-2 text-xs font-semibold text-[#101827] disabled:opacity-50"
+                  >
+                    {createWorkspaceInvitation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Send className="h-4 w-4" aria-hidden="true" />
+                    )}
+                    Kirim undangan
+                  </button>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Maksimal 5 undangan per jam. Tautan berlaku 1 jam.
+                  </p>
+                </form>
+              </div>
+
+              <div className="mt-5 grid gap-4 lg:grid-cols-2">
+                <div className="rounded-2xl border border-slate-200 p-4 dark:border-[#1E293B]">
+                  <h3 className="text-sm font-bold text-[#101827] dark:text-white">
+                    Anggota workspace
+                  </h3>
+                  {workspaceMembersQuery.isLoading ? (
+                    <p className="mt-3 text-xs text-slate-500">Memuat anggota…</p>
+                  ) : (workspaceMembersQuery.data?.members ?? []).length === 0 ? (
+                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                      Belum ada anggota pada workspace ini.
+                    </p>
+                  ) : (
+                    <ul className="mt-3 divide-y divide-slate-200 dark:divide-[#1E293B]">
+                      {(workspaceMembersQuery.data?.members ?? []).map((member) => (
+                        <li key={member.user_id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-[#101827] dark:text-white">
+                              {member.display_name}
+                            </p>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                              {member.role} · {member.status}
+                            </p>
+                          </div>
+                          {member.role !== "owner" ? (
+                            <button
+                              type="button"
+                              onClick={() => void handleRemoveWorkspaceMember(member.user_id)}
+                              disabled={removeWorkspaceMember.isPending}
+                              className="ego-pressable rounded-lg border border-red-200 px-2.5 py-1.5 text-[11px] font-semibold text-red-700 disabled:opacity-50 dark:border-red-500/30 dark:text-red-300"
+                            >
+                              Cabut akses
+                            </button>
+                          ) : (
+                            <span className="rounded-full bg-[#D4AF37]/10 px-2 py-1 text-[10px] font-semibold text-[#8A6B16] dark:text-[#E6C768]">
+                              Owner
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 p-4 dark:border-[#1E293B]">
+                  <h3 className="text-sm font-bold text-[#101827] dark:text-white">
+                    Undangan workspace
+                  </h3>
+                  {(workspaceInvitationsQuery.data?.invitations ?? []).length === 0 ? (
+                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                      Belum ada undangan pada workspace ini.
+                    </p>
+                  ) : (
+                    <ul className="mt-3 divide-y divide-slate-200 dark:divide-[#1E293B]">
+                      {(workspaceInvitationsQuery.data?.invitations ?? []).map((invitation) => {
+                        const linkedMember = (workspaceMembersQuery.data?.members ?? []).find(
+                          (member) => member.user_id === invitation.accepted_user_id
+                        );
+                        const expired = new Date(invitation.expires_at).getTime() <= Date.now();
+                        const statusLabel = invitation.revoked_at
+                          ? "Dicabut"
+                          : linkedMember?.status === "active"
+                            ? "Aktif"
+                            : expired
+                              ? "Kedaluwarsa"
+                              : invitation.accepted_user_id
+                                ? "Menunggu konfirmasi"
+                                : "Terkirim";
+                        return (
+                          <li key={invitation.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-[#101827] dark:text-white">
+                                {invitation.email}
+                              </p>
+                              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                {invitation.role} · {statusLabel}
+                              </p>
+                            </div>
+                            {!invitation.revoked_at && linkedMember?.status !== "active" ? (
+                              <button
+                                type="button"
+                                onClick={() => void handleRevokeWorkspaceInvitation(invitation.id)}
+                                disabled={revokeWorkspaceInvitation.isPending}
+                                className="ego-pressable rounded-lg border border-red-200 px-2.5 py-1.5 text-[11px] font-semibold text-red-700 disabled:opacity-50 dark:border-red-500/30 dark:text-red-300"
+                              >
+                                Cabut
+                              </button>
+                            ) : null}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              </div>
+
+              <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[11px] leading-relaxed text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                Keanggotaan workspace belum membuka data keuangan pribadi Owner. Tabel transaksi, saldo, dan aset tetap terisolasi sampai kebijakan RLS keuangan multi-user diaudit dan disetujui terpisah.
+              </p>
             </section>
           </EgoStaggerSection>
         ) : null}
