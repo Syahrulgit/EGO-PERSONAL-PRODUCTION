@@ -86,7 +86,7 @@ const SIDEBAR_ITEMS: SidebarNavItem[] = [
   { to: "/rencana", label: "Target & Tagihan", icon: Target },
   { to: "/pengingat", label: "Pengingat", icon: BellRing },
   { to: "/laporan", label: "Laporan", icon: BarChart3 },
-  { to: "/owner", label: "Owner AI & Control", icon: Bot },
+  { to: "/owner", label: "EGO AI", icon: Bot },
   { to: "/pengaturan", label: "Pengaturan", icon: Settings },
 ];
 
@@ -184,9 +184,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
     [desktopActionHost]
   );
 
-  const pendingCommands = auth?.isCanonicalOwner
-    ? vault?.owner_commands.filter((c) => c.status === "pending") ?? []
-    : [];
+  const pendingCommands = vault?.owner_commands.filter((c) => c.status === "pending") ?? [];
   const dueBills = getDueRecurringBills(vault?.recurring_bills ?? []);
   const reminderSummary = useMemo(
     () =>
@@ -292,7 +290,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
             aria-label="Navigasi Utama"
             className="flex-1 space-y-1 overflow-y-auto px-3.5 py-2"
           >
-            {SIDEBAR_ITEMS.filter((item) => auth?.isCanonicalOwner || item.to !== "/owner").map((item) => {
+            {SIDEBAR_ITEMS.map((item) => {
               const active =
                 item.to === "/"
                   ? pathname === "/"
@@ -497,7 +495,6 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                   ) : null}
                 </button>
 
-                {auth?.isCanonicalOwner ? (
                 <Link
                   to="/owner"
                   onClick={(e) => {
@@ -506,7 +503,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                       clientY: e.clientY,
                     });
                   }}
-                  aria-label="Owner Control dan Pengaturan"
+                  aria-label="Buka EGO AI pribadi"
                   aria-current={pathname.startsWith("/owner") ? "page" : undefined}
                   className={`ego-pressable ego-icon-ai relative z-10 inline-flex h-11 touch-manipulation items-center gap-2 rounded-xl border px-3 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 md:h-10 ${
                     pathname.startsWith("/owner")
@@ -515,9 +512,8 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                   }`}
                 >
                   <ShieldCheck className="h-4 w-4 text-[#FF4DDE]" aria-hidden="true" />
-                  <span className="hidden sm:inline">Owner Control</span>
+                  <span className="hidden sm:inline">EGO AI</span>
                 </Link>
-                ) : null}
               </div>
             </div>
           </header>
@@ -557,7 +553,6 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
           subtitle="Pantauan antrean persetujuan AI dan jadwal tagihan mendatang."
         >
           <div className="space-y-5">
-            {auth?.isCanonicalOwner ? (
             <div>
               <div className="mb-2.5 flex items-center justify-between">
                 <h3 className="text-xs font-bold tracking-wide text-slate-500 dark:text-slate-400">
@@ -568,7 +563,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                   onClick={() => setNotifOpen(false)}
                   className="text-xs font-semibold text-[#A21CAF] hover:underline dark:text-[#FF4DDE]"
                 >
-                  Buka Owner Control
+                  Buka EGO AI
                 </Link>
               </div>
               {pendingCommands.length === 0 ? (
@@ -829,8 +824,8 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                       title: "ASISTEN & SISTEM",
                                             items: [
                         { to: "/owner", search: { tab: "ai" as const }, label: "Robo AI", icon: Bot, badge: 0, tone: "ai" },
-                        { to: "/owner", search: { tab: "ai" as const }, label: "Owner AI", icon: Bot, badge: 0, tone: "ai" },
-                        { to: "/owner", search: { tab: "control" as const }, label: "Owner Control", icon: ShieldCheck, badge: pendingCommands.length, tone: "ai" },
+                        { to: "/owner", search: { tab: "ai" as const }, label: "EGO AI", icon: Bot, badge: 0, tone: "ai" },
+                        { to: "/owner", search: { tab: "control" as const }, label: "Antrean Saya", icon: ShieldCheck, badge: pendingCommands.length, tone: "ai" },
                         { to: "/pengaturan", label: "Pengaturan", icon: Settings, badge: 0, tone: "slate" },
                       ],
                     },
@@ -839,10 +834,10 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                   <section key={group.title} className="mb-4">
                     <div className="mb-2.5 flex items-end justify-between gap-2 px-0.5">
                       <p className="text-[10px] font-extrabold tracking-[0.16em] text-[#9A7411] dark:text-[#E6C768]">{group.title}</p>
-                      <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">{group.items.filter((item) => auth?.isCanonicalOwner || item.to !== "/owner").length.toString().padStart(2, "0")}</span>
+                      <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">{group.items.length.toString().padStart(2, "0")}</span>
                     </div>
                     <div className={`grid ${group.title === "ASET & KEWAJIBAN" ? "grid-cols-3 gap-1.5" : "grid-cols-4 gap-1.5"}`}>
-                      {group.items.filter((item) => auth?.isCanonicalOwner || item.to !== "/owner").map((item) => {
+                      {group.items.map((item) => {
                         const Icon = item.icon;
                         const active = pathname.startsWith(item.to);
                         const isAiItem = item.tone === "ai";
