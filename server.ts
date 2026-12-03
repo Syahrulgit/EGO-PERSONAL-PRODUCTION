@@ -530,7 +530,7 @@ async function startServer(): Promise<void> {
           "owner_revoke_workspace_invitation",
           { p_invitation_id: invitationId }
         );
-        const userId = inviteData.user?.id ?? revokedUserId;
+        const userId = revokedUserId;
         if (typeof userId === "string") {
           await admin.auth.admin.deleteUser(userId);
         }
