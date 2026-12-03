@@ -737,12 +737,12 @@ CREATE POLICY ego_canonical_owner_finance_all ON public.accounts
   USING (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   )
   WITH CHECK (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   );
 CREATE POLICY ego_workspace_finance_read ON public.accounts
   FOR SELECT TO authenticated
@@ -767,12 +767,12 @@ CREATE POLICY ego_canonical_owner_finance_all ON public.assets
   USING (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   )
   WITH CHECK (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   );
 CREATE POLICY ego_workspace_finance_read ON public.assets
   FOR SELECT TO authenticated
@@ -797,12 +797,12 @@ CREATE POLICY ego_canonical_owner_finance_all ON public.budget_alert_logs
   USING (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   )
   WITH CHECK (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   );
 CREATE POLICY ego_workspace_finance_read ON public.budget_alert_logs
   FOR SELECT TO authenticated
@@ -827,12 +827,12 @@ CREATE POLICY ego_canonical_owner_finance_all ON public.category_budgets
   USING (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   )
   WITH CHECK (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   );
 CREATE POLICY ego_workspace_finance_read ON public.category_budgets
   FOR SELECT TO authenticated
@@ -857,12 +857,12 @@ CREATE POLICY ego_canonical_owner_finance_all ON public.debt_payment_logs
   USING (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   )
   WITH CHECK (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   );
 CREATE POLICY ego_workspace_finance_read ON public.debt_payment_logs
   FOR SELECT TO authenticated
@@ -887,12 +887,12 @@ CREATE POLICY ego_canonical_owner_finance_all ON public.debts
   USING (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   )
   WITH CHECK (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   );
 CREATE POLICY ego_workspace_finance_read ON public.debts
   FOR SELECT TO authenticated
@@ -917,12 +917,12 @@ CREATE POLICY ego_canonical_owner_finance_all ON public.financial_health_scores
   USING (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   )
   WITH CHECK (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   );
 CREATE POLICY ego_workspace_finance_read ON public.financial_health_scores
   FOR SELECT TO authenticated
@@ -947,12 +947,12 @@ CREATE POLICY ego_canonical_owner_finance_all ON public.financial_reminder_logs
   USING (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   )
   WITH CHECK (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   );
 CREATE POLICY ego_workspace_finance_read ON public.financial_reminder_logs
   FOR SELECT TO authenticated
@@ -977,12 +977,12 @@ CREATE POLICY ego_canonical_owner_finance_all ON public.financial_reminders
   USING (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   )
   WITH CHECK (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   );
 CREATE POLICY ego_workspace_finance_read ON public.financial_reminders
   FOR SELECT TO authenticated
@@ -1007,12 +1007,12 @@ CREATE POLICY ego_canonical_owner_finance_all ON public.recurring_bills
   USING (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   )
   WITH CHECK (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   );
 CREATE POLICY ego_workspace_finance_read ON public.recurring_bills
   FOR SELECT TO authenticated
@@ -1037,12 +1037,12 @@ CREATE POLICY ego_canonical_owner_finance_all ON public.savings_goals
   USING (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   )
   WITH CHECK (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   );
 CREATE POLICY ego_workspace_finance_read ON public.savings_goals
   FOR SELECT TO authenticated
@@ -1067,12 +1067,12 @@ CREATE POLICY ego_canonical_owner_finance_all ON public.transactions
   USING (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   )
   WITH CHECK (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   );
 CREATE POLICY ego_workspace_finance_read ON public.transactions
   FOR SELECT TO authenticated
@@ -1097,12 +1097,12 @@ CREATE POLICY ego_canonical_owner_finance_all ON public.whatif_scenarios
   USING (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   )
   WITH CHECK (
     (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
-    AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
+    AND workspace_id IS NOT DISTINCT FROM (SELECT ego_authz.current_owner_finance_workspace_id())
   );
 CREATE POLICY ego_workspace_finance_read ON public.whatif_scenarios
   FOR SELECT TO authenticated
