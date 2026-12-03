@@ -87,10 +87,11 @@ ALTER TABLE ego_private.workspace_invitations ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON TABLE ego_private.workspace_invitations FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON TABLE public.workspaces, public.workspace_members TO authenticated;
-GRANT SELECT, UPDATE ON TABLE public.profiles TO authenticated;
+GRANT SELECT ON TABLE public.profiles TO authenticated;
+GRANT UPDATE (display_name,updated_at) ON TABLE public.profiles TO authenticated;
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
   ON TABLE public.workspaces, public.workspace_members, public.profiles
-  FROM anon, authenticated;
+  FROM PUBLIC, anon, authenticated;
 
 DROP POLICY IF EXISTS profiles_self_select ON public.profiles;
 CREATE POLICY profiles_self_select ON public.profiles
@@ -395,7 +396,7 @@ BEGIN
     RAISE EXCEPTION 'Peran undangan hanya finance, viewer, atau member.'
       USING ERRCODE='22023';
   END IF;
-  IF p_expires_at <= now() OR p_expires_at > now()+interval '2 days' THEN
+  IF p_expires_at IS NULL OR p_expires_at <= now() OR p_expires_at > now()+interval '2 days' THEN
     RAISE EXCEPTION 'Masa berlaku undangan harus maksimal dua hari.'
       USING ERRCODE='22023';
   END IF;
@@ -591,12 +592,12 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.owner_create_organization_workspace(text) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.owner_create_workspace_invitation(uuid,text,text,timestamptz) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.owner_revoke_workspace_invitation(uuid) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.owner_list_workspace_members(uuid) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.owner_list_workspace_invitations(uuid) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.owner_remove_workspace_member(uuid,uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.owner_create_organization_workspace(text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.owner_create_workspace_invitation(uuid,text,text,timestamptz) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.owner_revoke_workspace_invitation(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.owner_list_workspace_members(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.owner_list_workspace_invitations(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.owner_remove_workspace_member(uuid,uuid) FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION public.owner_create_organization_workspace(text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.owner_create_workspace_invitation(uuid,text,text,timestamptz) TO authenticated;
