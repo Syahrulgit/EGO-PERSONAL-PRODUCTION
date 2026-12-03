@@ -1,4 +1,4 @@
-\\set ON_ERROR_STOP on
+\set ON_ERROR_STOP on
 
 -- Disposable EGO-PERSONAL fixture only. No production Auth users or invitations.
 BEGIN;
@@ -6,13 +6,13 @@ BEGIN;
 -- Canonical Owner creates an explicitly selected Organization workspace.
 SET ROLE authenticated;
 SELECT pg_catalog.set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',TRUE);
-SELECT public.owner_create_organization_workspace('EGO Test Organization') AS workspace_id \\gset
+SELECT public.owner_create_organization_workspace('EGO Test Organization') AS workspace_id \gset
 SELECT public.owner_create_workspace_invitation(
   :'workspace_id'::uuid,
   ' Finance.Invitee@Example.Invalid ',
   'finance',
   now()+interval '1 hour'
-) AS invitation_id \\gset
+) AS invitation_id \gset
 SELECT pg_catalog.set_config('ego.test_workspace_id', :'workspace_id', TRUE);
 SELECT pg_catalog.set_config('ego.test_invitation_id', :'invitation_id', TRUE);
 
@@ -90,7 +90,7 @@ SELECT public.owner_create_workspace_invitation(
   'expired.reissue@example.invalid',
   'viewer',
   now()+interval '1 hour'
-) AS reissued_invitation_id \\gset
+) AS reissued_invitation_id \gset
 DO $expired_reissue$
 BEGIN
   IF NOT EXISTS (
@@ -284,7 +284,7 @@ SELECT public.owner_create_workspace_invitation(
   'revoked.invitee@example.invalid',
   'viewer',
   now()+interval '1 hour'
-) AS revoked_invitation_id \\gset
+) AS revoked_invitation_id \gset
 SELECT public.owner_revoke_workspace_invitation(:'revoked_invitation_id'::uuid);
 RESET ROLE;
 DO $revoked_invite$
