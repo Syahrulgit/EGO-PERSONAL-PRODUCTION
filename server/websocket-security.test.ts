@@ -60,3 +60,22 @@ test("voice ticket creation rejects missing identity or token", () => {
   assert.throws(() => createVoiceSessionTicket("", "owner-1"), /Token dan identitas Owner/);
   assert.throws(() => createVoiceSessionTicket("token", " "), /Token dan identitas Owner/);
 });
+
+test("Origin validation fails closed when deployment allowlist is malformed", () => {
+  assert.equal(
+    isAllowedWebSocketOrigin("https://ego.example", "ego.example", "not a valid origin"),
+    false
+  );
+  assert.equal(isAllowedWebSocketOrigin("https://ego.example", " "), false);
+});
+
+test("credential extraction supports repeated header values without exposing URL tokens", () => {
+  assert.equal(
+    extractSessionTokenFromHeaders({
+      authorization: ["Bearer array-token"],
+      cookie: ["ego_session=cookie-token"],
+    }),
+    "array-token"
+  );
+  assert.equal(extractSessionTokenFromHeaders({}), undefined);
+});
