@@ -419,6 +419,15 @@ BEGIN
       USING ERRCODE='42501';
   END IF;
 
+  -- Expired pending rows are retired before a fresh invitation for the same email.
+  UPDATE ego_private.workspace_invitations
+     SET accepted_at=COALESCE(accepted_at,now()),
+         revoked_at=COALESCE(revoked_at,now())
+   WHERE lower(trim(email))=v_email
+     AND accepted_at IS NULL
+     AND expires_at <= now()
+     AND revoked_at IS NULL;
+
   INSERT INTO ego_private.workspace_invitations
     (email,invited_by,role,expires_at,workspace_id)
   VALUES (v_email,v_owner_id,p_role,p_expires_at,p_workspace_id)
