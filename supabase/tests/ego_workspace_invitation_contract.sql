@@ -71,6 +71,29 @@ BEGIN
 END
 $owner_negative$;
 
+-- An expired historical pending row is retired automatically before reissue.
+INSERT INTO ego_private.workspace_invitations(email,invited_by,role,expires_at,workspace_id)
+VALUES('expired.reissue@example.invalid','11111111-1111-4111-8111-111111111111',
+       'viewer',now()-interval '1 minute',current_setting('ego.test_workspace_id')::uuid);
+SELECT public.owner_create_workspace_invitation(
+  current_setting('ego.test_workspace_id')::uuid,
+  'expired.reissue@example.invalid',
+  'viewer',
+  now()+interval '1 hour'
+) AS reissued_invitation_id \\gset
+DO $expired_reissue$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM ego_private.workspace_invitations
+    WHERE email='expired.reissue@example.invalid'
+      AND revoked_at IS NOT NULL
+      AND accepted_at IS NOT NULL
+  ) THEN
+    RAISE EXCEPTION 'Expired pending invitation was not retired before reissue';
+  END IF;
+END
+$expired_reissue$;
+
 -- A noncanonical authenticated user cannot issue invitations.
 SELECT pg_catalog.set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',TRUE);
 DO $non_owner$
