@@ -11,16 +11,23 @@ const MAX_PENDING_VOICE_TICKETS = 500;
 const pendingVoiceTickets = new Map<string, VoiceSessionTicket>();
 
 export function extractSessionTokenFromHeaders(headers: {
-  authorization?: string;
-  cookie?: string;
+  authorization?: string | string[];
+  cookie?: string | string[];
 }): string | undefined {
-  if (headers.authorization?.startsWith("Bearer ")) {
-    const token = headers.authorization.slice(7).trim();
+  const authorization = Array.isArray(headers.authorization)
+    ? headers.authorization[0]
+    : headers.authorization;
+  const cookieHeader = Array.isArray(headers.cookie)
+    ? headers.cookie.join("; ")
+    : headers.cookie;
+
+  if (authorization?.startsWith("Bearer ")) {
+    const token = authorization.slice(7).trim();
     return token || undefined;
   }
-  if (!headers.cookie) return undefined;
+  if (!cookieHeader) return undefined;
 
-  for (const part of headers.cookie.split(";")) {
+  for (const part of cookieHeader.split(";")) {
     const [name, ...valueParts] = part.trim().split("=");
     if (name !== "ego_session") continue;
     try {
