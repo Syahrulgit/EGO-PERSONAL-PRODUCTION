@@ -1,4 +1,5 @@
 name: EGO finance integrity checks
+# Validates per-user finance and personal AI authorization on isolated test databases.
 
 on:
   pull_request:
