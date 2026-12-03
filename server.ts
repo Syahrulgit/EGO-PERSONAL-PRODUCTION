@@ -119,7 +119,7 @@ const aiSearchRateLimiter = createPersistentLoginRateLimiter("ai-search", 20, 60
 const aiTtsRateLimiter = createPersistentLoginRateLimiter("ai-tts", 20, 60 * 1000);
 const aiReceiptRateLimiter = createPersistentLoginRateLimiter("ai-receipt", 6, 60 * 1000);
 const aiAdvisorRateLimiter = createPersistentLoginRateLimiter("ai-advisor", 10, 60 * 1000);
-const ownerInviteRateLimiter = createPersistentLoginRateLimiter("owner-invite", 5, 60 * 60 * 1000);
+const ownerInviteRateLimiter = createPersistentLoginRateLimiter("owner-invite", 2, 60 * 60 * 1000);
 
 function extractToken(req: express.Request): string | undefined {
   return extractSessionTokenFromHeaders({
@@ -480,7 +480,7 @@ async function startServer(): Promise<void> {
   app.post(
     "/api/owner/workspace-invitations",
     requireCanonicalOwner,
-    rateLimitOwnerRequests(ownerInviteRateLimiter, "Batas undangan tercapai: maksimal 5 undangan per jam."),
+    rateLimitOwnerRequests(ownerInviteRateLimiter, "Batas undangan aplikasi tercapai: maksimal 2 undangan per jam. Kuota email Auth Supabase juga berlaku."),
     async (req, res) => {
       const email = String(req.body?.email ?? "").trim().toLowerCase();
       const workspaceId = String(req.body?.workspaceId ?? "");
