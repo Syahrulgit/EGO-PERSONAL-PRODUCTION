@@ -209,6 +209,9 @@ export const egoKeys = {
   auth: ["ego", "auth"] as const,
   vault: ["ego", "vault"] as const,
   health: ["ego", "health"] as const,
+  ownerWorkspaces: ["ego", "owner-workspaces"] as const,
+  ownerWorkspaceMembers: ["ego", "owner-workspace-members"] as const,
+  ownerWorkspaceInvitations: ["ego", "owner-workspace-invitations"] as const,
 };
 
 export function useHealthStatus() {
@@ -2685,3 +2688,129 @@ export function useFinancialAdvisor() {
 
 
 
+
+
+export interface OwnerWorkspaceRecord {
+  id: string;
+  name: string;
+  workspace_type: "personal" | "organization";
+  created_at: string;
+}
+
+export interface OwnerWorkspaceMemberRecord {
+  user_id: string;
+  display_name: string;
+  role: "owner" | "admin" | "finance" | "viewer" | "member";
+  status: "active" | "invited" | "suspended";
+  joined_at: string;
+}
+
+export interface OwnerWorkspaceInvitationRecord {
+  id: string;
+  email: string;
+  role: "finance" | "viewer" | "member";
+  workspace_id: string;
+  expires_at: string;
+  accepted_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+}
+
+export function useOwnerWorkspaces() {
+  const { data: auth } = useAuthStatus();
+  const userId = auth?.isCanonicalOwner ? auth.owner?.id ?? null : null;
+  return useQuery({
+    queryKey: identityScopedQueryKey(egoKeys.ownerWorkspaces, userId),
+    queryFn: () =>
+      apiFetch<{ workspaces: OwnerWorkspaceRecord[] }>("/api/owner/workspaces"),
+    enabled: Boolean(userId && auth?.mode === "supabase"),
+    staleTime: 15_000,
+  });
+}
+
+export function useOwnerWorkspaceMembers(workspaceId: string | null) {
+  const { data: auth } = useAuthStatus();
+  const userId = auth?.isCanonicalOwner ? auth.owner?.id ?? null : null;
+  return useQuery({
+    queryKey: [...identityScopedQueryKey(egoKeys.ownerWorkspaceMembers, userId), workspaceId],
+    queryFn: () =>
+      apiFetch<{ members: OwnerWorkspaceMemberRecord[] }>(
+        `/api/owner/workspaces/${workspaceId}/members`
+      ),
+    enabled: Boolean(userId && workspaceId && auth?.mode === "supabase"),
+    staleTime: 15_000,
+  });
+}
+
+export function useOwnerWorkspaceInvitations(workspaceId: string | null) {
+  const { data: auth } = useAuthStatus();
+  const userId = auth?.isCanonicalOwner ? auth.owner?.id ?? null : null;
+  return useQuery({
+    queryKey: [...identityScopedQueryKey(egoKeys.ownerWorkspaceInvitations, userId), workspaceId],
+    queryFn: () =>
+      apiFetch<{ invitations: OwnerWorkspaceInvitationRecord[] }>(
+        `/api/owner/workspaces/${workspaceId}/invitations`
+      ),
+    enabled: Boolean(userId && workspaceId && auth?.mode === "supabase"),
+    staleTime: 15_000,
+  });
+}
+
+export function useCreateOrganizationWorkspace() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) =>
+      apiFetch<{ workspaceId: string; name: string; workspaceType: "organization" }>(
+        "/api/owner/workspaces",
+        { method: "POST", body: JSON.stringify({ name }) }
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaces });
+    },
+  });
+}
+
+export function useCreateWorkspaceInvitation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { workspaceId: string; email: string; role: "finance" | "viewer" | "member" }) =>
+      apiFetch<{ invitationId: string; email: string; role: string; expiresAt: string; status: string }>(
+        "/api/owner/workspace-invitations",
+        { method: "POST", body: JSON.stringify(input) }
+      ),
+    onSuccess: (_result, input) => {
+      void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaceInvitations });
+      void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaceMembers });
+    },
+  });
+}
+
+export function useRevokeWorkspaceInvitation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { invitationId: string }) =>
+      apiFetch<{ ok: boolean }>(
+        `/api/owner/workspace-invitations/${input.invitationId}`,
+        { method: "DELETE" }
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaceInvitations });
+      void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaceMembers });
+    },
+  });
+}
+
+export function useRemoveWorkspaceMember() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { workspaceId: string; userId: string }) =>
+      apiFetch<{ ok: boolean }>(
+        `/api/owner/workspaces/${input.workspaceId}/members/${input.userId}`,
+        { method: "DELETE" }
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaceMembers });
+      void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaces });
+    },
+  });
+}
