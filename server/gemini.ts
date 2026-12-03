@@ -602,9 +602,10 @@ const createDraftProposalTool: FunctionDeclaration = {
 
 export async function attachLiveVoiceSession(
   clientWs: WebSocket,
-  sessionToken: string | undefined
+  sessionToken: string | undefined,
+  preverifiedOwner?: { ownerId: string; mode: "supabase" | "local" } | null
 ): Promise<void> {
-  const verified = await verifyOwnerToken(sessionToken);
+  const verified = preverifiedOwner ?? await verifyOwnerToken(sessionToken);
   if (!verified) {
     clientWs.send(
       JSON.stringify({
@@ -615,8 +616,20 @@ export async function attachLiveVoiceSession(
     return;
   }
   const ownerId = verified.ownerId;
-
   let ai: GoogleGenAI;
+  let session: Awaited<ReturnType<typeof ai.live.connect>> | null = null;
+  let closed = false;
+
+  // Attach immediately: the browser may disconnect while Gemini setup is pending.
+  clientWs.once("close", () => {
+    closed = true;
+    try {
+      session?.close();
+    } catch {
+      // Ignore close error
+    }
+  });
+
   try {
     ai = getAIClient();
   } catch (err) {
@@ -649,8 +662,7 @@ export async function attachLiveVoiceSession(
     .map((a) => `${a.account_name} (${a.account_type})`)
     .join(", ");
 
-  let session: Awaited<ReturnType<typeof ai.live.connect>> | null = null;
-  let closed = false;
+  if (closed || clientWs.readyState !== 1) return;
 
   try {
     session = await ai.live.connect({
@@ -806,6 +818,15 @@ export async function attachLiveVoiceSession(
     return;
   }
 
+  if (closed || clientWs.readyState !== 1) {
+    try {
+      session?.close();
+    } catch {
+      // Ignore late connection cleanup error
+    }
+    return;
+  }
+
   clientWs.on("message", (raw) => {
     if (closed || !session) return;
     try {
@@ -823,8 +844,32 @@ export async function attachLiveVoiceSession(
     }
   });
 
+  let revalidationInFlight = false;
+  const revalidationTimer = setInterval(() => {
+    if (closed || revalidationInFlight) return;
+    revalidationInFlight = true;
+    void verifyOwnerToken(sessionToken)
+      .then((current) => {
+        if (!current || current.ownerId !== ownerId) {
+          if (clientWs.readyState === 1) {
+            clientWs.close(1008, "Sesi Owner tidak valid atau telah berakhir.");
+          }
+        }
+      })
+      .catch(() => {
+        if (clientWs.readyState === 1) {
+          clientWs.close(1008, "Verifikasi ulang sesi Owner gagal.");
+        }
+      })
+      .finally(() => {
+        revalidationInFlight = false;
+      });
+  }, 30_000);
+  revalidationTimer.unref?.();
+
   clientWs.on("close", () => {
     closed = true;
+    clearInterval(revalidationTimer);
     try {
       session?.close();
     } catch {

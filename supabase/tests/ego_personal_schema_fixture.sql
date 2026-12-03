@@ -30,7 +30,12 @@ BEGIN
   -- Reuse Supabase Local's native auth.users and auth.uid(); create compatible
   -- stand-ins only when this fixture runs on plain PostgreSQL.
   IF pg_catalog.to_regclass('auth.users') IS NULL THEN
-    CREATE TABLE auth.users (id uuid PRIMARY KEY);
+    CREATE TABLE auth.users (
+      id uuid PRIMARY KEY,
+      email text,
+      email_confirmed_at timestamptz,
+      raw_user_meta_data jsonb NOT NULL DEFAULT '{}'::jsonb
+    );
   END IF;
   IF pg_catalog.to_regprocedure('auth.uid()') IS NULL THEN
     EXECUTE $function$
@@ -49,10 +54,13 @@ BEGIN
 END
 $auth_fixture$;
 
-INSERT INTO auth.users (id) VALUES
-  ('11111111-1111-4111-8111-111111111111'),
-  ('22222222-2222-4222-8222-222222222222')
-ON CONFLICT (id) DO NOTHING;
+INSERT INTO auth.users (id,email,email_confirmed_at,raw_user_meta_data) VALUES
+  ('11111111-1111-4111-8111-111111111111','owner@example.invalid',now(),'{}'::jsonb),
+  ('22222222-2222-4222-8222-222222222222','member@example.invalid',now(),'{}'::jsonb)
+ON CONFLICT (id) DO UPDATE
+SET email=EXCLUDED.email,
+    email_confirmed_at=EXCLUDED.email_confirmed_at,
+    raw_user_meta_data=EXCLUDED.raw_user_meta_data;
 
 -- Canonical Owner identity used by isolated authorization contract tests.
 CREATE SCHEMA IF NOT EXISTS ego_authz;

@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchAllPages } from "./paginated-fetch";
+import { CANONICAL_EGO_OWNER_ID } from "./owner-identity";
+import { identityScopedQueryKey } from "./private-query-keys";
 import { advanceDueDate, computeAccountBalances, roundCurrency, todayISO } from "./finance";
 import { fromDatabaseAccountType, toDatabaseAccountType } from "./account-types";
 import { isValidTransactionRequestId } from "./transaction-idempotency";
@@ -138,7 +140,7 @@ async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   return data;
 }
 
-export const CANONICAL_EGO_OWNER_ID = "a20acd2c-ffdf-4d58-a52e-7247447c9b16";
+export { CANONICAL_EGO_OWNER_ID } from "./owner-identity";
 
 export interface AuthStatusResponse {
   hasOwner: boolean;
@@ -207,6 +209,9 @@ export const egoKeys = {
   auth: ["ego", "auth"] as const,
   vault: ["ego", "vault"] as const,
   health: ["ego", "health"] as const,
+  ownerWorkspaces: ["ego", "owner-workspaces"] as const,
+  ownerWorkspaceMembers: ["ego", "owner-workspace-members"] as const,
+  ownerWorkspaceInvitations: ["ego", "owner-workspace-invitations"] as const,
 };
 
 export function useHealthStatus() {
@@ -260,9 +265,23 @@ export async function fetchAuthStatus(): Promise<AuthStatusResponse> {
   };
 }
 
-export async function fetchVaultSnapshot(): Promise<VaultSnapshot> {
+export async function fetchVaultSnapshot(
+  signal?: AbortSignal,
+  expectedUserId?: string
+): Promise<VaultSnapshot> {
   if (isSupabaseConfigured && supabase) {
     const client = supabase;
+    const requestSignal = signal ?? new AbortController().signal;
+    const { data: initialSessionData, error: initialSessionError } =
+      await client.auth.getSession();
+    if (initialSessionError) throw new Error(initialSessionError.message);
+    const initialUserId = initialSessionData.session?.user?.id ?? null;
+    if (!initialUserId || (expectedUserId && initialUserId !== expectedUserId)) {
+      throw new Error("Identitas sesi berubah. Muat ulang data setelah verifikasi sesi.");
+    }
+    if (requestSignal.aborted) {
+      throw new DOMException("Permintaan brankas dibatalkan.", "AbortError");
+    }
     const [
       accRes,
       txRes,
@@ -279,20 +298,20 @@ export async function fetchVaultSnapshot(): Promise<VaultSnapshot> {
       whatIfRes,
       healthRes,
     ] = await Promise.all([
-      fetchAllPages((from, to) => client.from("accounts").select("*").order("created_at", { ascending: true }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => client.from("transactions").select("*").order("transaction_date", { ascending: false }).order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => client.from("assets").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => client.from("debts").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => client.from("debt_payment_logs").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => client.from("owner_commands").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => client.from("recurring_bills").select("*").order("next_due_date", { ascending: true }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => client.from("savings_goals").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => client.from("financial_reminders").select("*").order("due_date", { ascending: true }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => client.from("financial_reminder_logs").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => client.from("category_budgets").select("*").order("period_month", { ascending: false }).order("category", { ascending: true }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => client.from("budget_alert_logs").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => client.from("whatif_scenarios").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
-      fetchAllPages((from, to) => client.from("financial_health_scores").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+      fetchAllPages((from, to) => client.from("accounts").select("*").order("created_at", { ascending: true }).order("id", { ascending: true }).range(from, to).abortSignal(requestSignal)),
+      fetchAllPages((from, to) => client.from("transactions").select("*").order("transaction_date", { ascending: false }).order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to).abortSignal(requestSignal)),
+      fetchAllPages((from, to) => client.from("assets").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to).abortSignal(requestSignal)),
+      fetchAllPages((from, to) => client.from("debts").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to).abortSignal(requestSignal)),
+      fetchAllPages((from, to) => client.from("debt_payment_logs").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to).abortSignal(requestSignal)),
+      fetchAllPages((from, to) => client.from("owner_commands").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to).abortSignal(requestSignal)),
+      fetchAllPages((from, to) => client.from("recurring_bills").select("*").order("next_due_date", { ascending: true }).order("id", { ascending: true }).range(from, to).abortSignal(requestSignal)),
+      fetchAllPages((from, to) => client.from("savings_goals").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to).abortSignal(requestSignal)),
+      fetchAllPages((from, to) => client.from("financial_reminders").select("*").order("due_date", { ascending: true }).order("id", { ascending: true }).range(from, to).abortSignal(requestSignal)),
+      fetchAllPages((from, to) => client.from("financial_reminder_logs").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to).abortSignal(requestSignal)),
+      fetchAllPages((from, to) => client.from("category_budgets").select("*").order("period_month", { ascending: false }).order("category", { ascending: true }).order("id", { ascending: true }).range(from, to).abortSignal(requestSignal)),
+      fetchAllPages((from, to) => client.from("budget_alert_logs").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to).abortSignal(requestSignal)),
+      fetchAllPages((from, to) => client.from("whatif_scenarios").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to).abortSignal(requestSignal)),
+      fetchAllPages((from, to) => client.from("financial_health_scores").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to).abortSignal(requestSignal)),
     ]);
 
     if (accRes.error) throw new Error(accRes.error.message);
@@ -326,6 +345,20 @@ export async function fetchVaultSnapshot(): Promise<VaultSnapshot> {
     }
     if (healthRes.error && !isMissingSupabaseTableError(healthRes.error)) {
       throw new Error(healthRes.error.message);
+    }
+
+    if (requestSignal.aborted) {
+      throw new DOMException("Permintaan brankas dibatalkan.", "AbortError");
+    }
+    const { data: finalSessionData, error: finalSessionError } =
+      await client.auth.getSession();
+    if (finalSessionError) throw new Error(finalSessionError.message);
+    if (
+      !finalSessionData.session?.user?.id ||
+      finalSessionData.session.user.id !== initialUserId ||
+      (expectedUserId && finalSessionData.session.user.id !== expectedUserId)
+    ) {
+      throw new Error("Identitas sesi berubah saat data brankas dimuat. Data lama ditolak.");
     }
 
     const accounts = ((accRes.data ?? []) as Array<Account & { account_type: string }>).map(
@@ -387,7 +420,10 @@ export async function fetchVaultSnapshot(): Promise<VaultSnapshot> {
     };
   }
 
-  return apiFetch<VaultSnapshot>("/api/vault/snapshot");
+  if (signal?.aborted) {
+    throw new DOMException("Permintaan brankas dibatalkan.", "AbortError");
+  }
+  return apiFetch<VaultSnapshot>("/api/vault/snapshot", { signal });
 }
 
 export function useAuthStatus() {
@@ -399,10 +435,18 @@ export function useAuthStatus() {
 }
 
 export function useVaultSnapshot(enabled = true) {
+  const { data: auth } = useAuthStatus();
+  const userId = auth?.authenticated ? auth.owner?.id ?? null : null;
+
   return useQuery({
-    queryKey: egoKeys.vault,
-    queryFn: fetchVaultSnapshot,
-    enabled,
+    queryKey: identityScopedQueryKey(egoKeys.vault, userId),
+    queryFn: ({ signal }) => {
+      if (!userId) {
+        throw new Error("Sesi Owner belum diverifikasi.");
+      }
+      return fetchVaultSnapshot(signal, userId);
+    },
+    enabled: enabled && Boolean(userId),
   });
 }
 
@@ -491,11 +535,18 @@ export function useLogoutOwner() {
     mutationFn: async () => {
       setPasswordRecoveryActive(false);
       if (isSupabaseConfigured && supabase) {
-        await supabase.auth.signOut();
+        const { error } = await supabase.auth.signOut();
+        if (error) {
+          throw new Error(`Gagal mengakhiri sesi Owner: ${error.message}`);
+        }
       } else {
         await apiFetch("/api/auth/logout", { method: "POST" });
         setMemorySessionToken(null);
       }
+    },
+    onMutate: async () => {
+      await qc.cancelQueries({ queryKey: egoKeys.vault });
+      qc.removeQueries({ queryKey: egoKeys.vault });
     },
     onSuccess: () => {
       clearPinSessionState();
@@ -1477,7 +1528,10 @@ export function useScanReceipt() {
         merchant: string;
       }>("/api/ai/scan-receipt", {
         method: "POST",
-        body: JSON.stringify(input),
+        body: JSON.stringify({
+          imageBase64: input.imageBase64,
+          mimeType: input.mimeType,
+        }),
       });
     },
   });
@@ -2626,7 +2680,7 @@ export function useFinancialAdvisor() {
     }) => {
       return apiFetch<AiAdvisorResponse>("/api/ai/advisor", {
         method: "POST",
-        body: JSON.stringify(input),
+        body: JSON.stringify({ question: input.question }),
       });
     },
   });
@@ -2634,3 +2688,130 @@ export function useFinancialAdvisor() {
 
 
 
+
+
+export interface OwnerWorkspaceRecord {
+  id: string;
+  name: string;
+  workspace_type: "personal" | "organization";
+  created_at: string;
+}
+
+export interface OwnerWorkspaceMemberRecord {
+  user_id: string;
+  display_name: string;
+  role: "owner" | "admin" | "finance" | "viewer" | "member";
+  status: "active" | "invited" | "suspended";
+  joined_at: string;
+}
+
+export interface OwnerWorkspaceInvitationRecord {
+  id: string;
+  email: string;
+  role: "finance" | "viewer" | "member";
+  workspace_id: string;
+  accepted_user_id: string | null;
+  expires_at: string;
+  accepted_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+}
+
+export function useOwnerWorkspaces() {
+  const { data: auth } = useAuthStatus();
+  const userId = auth?.isCanonicalOwner ? auth.owner?.id ?? null : null;
+  return useQuery({
+    queryKey: identityScopedQueryKey(egoKeys.ownerWorkspaces, userId),
+    queryFn: () =>
+      apiFetch<{ workspaces: OwnerWorkspaceRecord[] }>("/api/owner/workspaces"),
+    enabled: Boolean(userId && auth?.mode === "supabase"),
+    staleTime: 15_000,
+  });
+}
+
+export function useOwnerWorkspaceMembers(workspaceId: string | null) {
+  const { data: auth } = useAuthStatus();
+  const userId = auth?.isCanonicalOwner ? auth.owner?.id ?? null : null;
+  return useQuery({
+    queryKey: [...identityScopedQueryKey(egoKeys.ownerWorkspaceMembers, userId), workspaceId],
+    queryFn: () =>
+      apiFetch<{ members: OwnerWorkspaceMemberRecord[] }>(
+        `/api/owner/workspaces/${workspaceId}/members`
+      ),
+    enabled: Boolean(userId && workspaceId && auth?.mode === "supabase"),
+    staleTime: 15_000,
+  });
+}
+
+export function useOwnerWorkspaceInvitations(workspaceId: string | null) {
+  const { data: auth } = useAuthStatus();
+  const userId = auth?.isCanonicalOwner ? auth.owner?.id ?? null : null;
+  return useQuery({
+    queryKey: [...identityScopedQueryKey(egoKeys.ownerWorkspaceInvitations, userId), workspaceId],
+    queryFn: () =>
+      apiFetch<{ invitations: OwnerWorkspaceInvitationRecord[] }>(
+        `/api/owner/workspaces/${workspaceId}/invitations`
+      ),
+    enabled: Boolean(userId && workspaceId && auth?.mode === "supabase"),
+    staleTime: 15_000,
+  });
+}
+
+export function useCreateOrganizationWorkspace() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) =>
+      apiFetch<{ workspaceId: string; name: string; workspaceType: "organization" }>(
+        "/api/owner/workspaces",
+        { method: "POST", body: JSON.stringify({ name }) }
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaces });
+    },
+  });
+}
+
+export function useCreateWorkspaceInvitation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { workspaceId: string; email: string; role: "finance" | "viewer" | "member" }) =>
+      apiFetch<{ invitationId: string; email: string; role: string; expiresAt: string; status: string }>(
+        "/api/owner/workspace-invitations",
+        { method: "POST", body: JSON.stringify(input) }
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaceInvitations });
+      void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaceMembers });
+    },
+  });
+}
+
+export function useRevokeWorkspaceInvitation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { invitationId: string }) =>
+      apiFetch<{ ok: boolean }>(
+        `/api/owner/workspace-invitations/${input.invitationId}`,
+        { method: "DELETE" }
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaceInvitations });
+      void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaceMembers });
+    },
+  });
+}
+
+export function useRemoveWorkspaceMember() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { workspaceId: string; userId: string }) =>
+      apiFetch<{ ok: boolean }>(
+        `/api/owner/workspaces/${input.workspaceId}/members/${input.userId}`,
+        { method: "DELETE" }
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaceMembers });
+      void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaces });
+    },
+  });
+}
