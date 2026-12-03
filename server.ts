@@ -8,6 +8,10 @@ import { WebSocketServer } from "ws";
 import { isSameConfirmedTransactionRequest, isValidTransactionRequestId } from "./src/lib/transaction-idempotency";
 import { isSameDebtPaymentRequest } from "./src/lib/debt-payment-idempotency";
 import { parseNaturalCommand } from "./src/lib/command-parser";
+import { fromDatabaseAccountType } from "./src/lib/account-types";
+import { buildEgoAiContextDigest, formatContextBriefForPrompt } from "./src/lib/ai-context";
+import { fetchAllPages } from "./src/lib/paginated-fetch";
+import { CANONICAL_EGO_OWNER_ID } from "./src/lib/owner-identity";
 import {
   advanceDueDate,
   computeAccountBalances,
@@ -57,6 +61,12 @@ import {
   verifyOwnerToken,
 } from "./server/authVerify";
 import {
+  consumeVoiceSessionTicket,
+  createVoiceSessionTicket,
+  extractSessionTokenFromHeaders,
+  isAllowedWebSocketOrigin,
+} from "./server/websocket-security";
+import {
   attachLiveVoiceSession,
   classifyGeminiError,
   runFinancialAdvisor,
@@ -104,22 +114,16 @@ const PORT =
 const loginRateLimiter = createPersistentLoginRateLimiter("login", 5, 15 * 60 * 1000);
 const passwordRateLimiter = createPersistentLoginRateLimiter("password", 5, 15 * 60 * 1000);
 const pinRateLimiter = createPersistentLoginRateLimiter("pin", 5, 15 * 60 * 1000);
+const aiSearchRateLimiter = createPersistentLoginRateLimiter("ai-search", 20, 60 * 1000);
+const aiTtsRateLimiter = createPersistentLoginRateLimiter("ai-tts", 20, 60 * 1000);
+const aiReceiptRateLimiter = createPersistentLoginRateLimiter("ai-receipt", 6, 60 * 1000);
+const aiAdvisorRateLimiter = createPersistentLoginRateLimiter("ai-advisor", 10, 60 * 1000);
 
 function extractToken(req: express.Request): string | undefined {
-  const authHeader = req.headers.authorization;
-  if (authHeader?.startsWith("Bearer ")) {
-    return authHeader.slice(7).trim();
-  }
-  const cookieHeader = req.headers.cookie;
-  if (cookieHeader) {
-    for (const part of cookieHeader.split(";")) {
-      const [k, ...rest] = part.trim().split("=");
-      if (k === "ego_session") {
-        return decodeURIComponent(rest.join("="));
-      }
-    }
-  }
-  return undefined;
+  return extractSessionTokenFromHeaders({
+    authorization: req.headers.authorization,
+    cookie: req.headers.cookie,
+  });
 }
 
 function isHttpsRequest(req: express.Request): boolean {
@@ -197,6 +201,150 @@ async function requireOwner(
   next();
 }
 
+async function requireCanonicalOwner(
+  req: express.Request,
+  res: express.Response,
+  next: express.NextFunction
+): Promise<void> {
+  const token = extractToken(req);
+  const verified = await verifyOwnerToken(token);
+  if (!verified) {
+    res.status(401).json({ error: "Autentikasi Owner diperlukan." });
+    return;
+  }
+  if (verified.mode === "supabase" && verified.ownerId !== CANONICAL_EGO_OWNER_ID) {
+    res.status(403).json({ error: "Fitur AI pribadi hanya tersedia untuk Owner utama." });
+    return;
+  }
+  (req as express.Request & { ownerId: string }).ownerId = verified.ownerId;
+  next();
+}
+
+function rateLimitOwnerRequests(
+  limiter: ReturnType<typeof createPersistentLoginRateLimiter>,
+  message: string
+): express.RequestHandler {
+  return (req, res, next) => {
+    const ownerId = (req as express.Request & { ownerId?: string }).ownerId;
+    if (!ownerId) {
+      res.status(401).json({ error: "Identitas Owner belum diverifikasi." });
+      return;
+    }
+    const result = limiter.attempt(ownerId);
+    if (!result.allowed) {
+      res.setHeader("Retry-After", String(result.retryAfterSeconds));
+      res.status(429).json({ error: message, code: "RATE_LIMITED" });
+      return;
+    }
+    next();
+  };
+}
+
+function rowsOrThrow<T>(
+  result: { data: T[] | null; error: { code?: string; message?: string } | null },
+  label: string,
+  optional = false
+): T[] {
+  if (!result.error) return result.data ?? [];
+  const code = result.error.code ?? "";
+  const message = (result.error.message ?? "").toLowerCase();
+  const missingTable =
+    code === "42P01" || code === "PGRST205" ||
+    message.includes("does not exist") ||
+    message.includes("could not find the table");
+  if (optional && missingTable) return [];
+  throw new Error(`Data ${label} tidak dapat diverifikasi: ${result.error.message ?? "kesalahan database"}`);
+}
+
+async function getTrustedOwnerAccounts(token: string | undefined): Promise<Account[]> {
+  if (isServerSupabaseConfigured()) {
+    const client = token ? createAuthedSupabaseClient(token) : null;
+    if (!client) throw new Error("Sesi Supabase Owner tidak tersedia.");
+    const { data, error } = await client.from("accounts").select("*").eq("is_active", true);
+    if (error) throw new Error(`Akun Owner tidak dapat diverifikasi: ${error.message}`);
+    return ((data ?? []) as Array<Account & { account_type: string }>).map((account) => ({
+      ...account,
+      account_type: fromDatabaseAccountType(account.account_type),
+    }));
+  }
+  return loadVault().accounts.filter((account) => account.is_active);
+}
+
+async function buildTrustedOwnerAiContext(token: string | undefined): Promise<string> {
+  if (!isServerSupabaseConfigured()) {
+    const db = loadVault();
+    const digest = buildEgoAiContextDigest({
+      accounts: computeAccountBalances(db.accounts, db.transactions),
+      transactions: db.transactions,
+      assets: db.assets,
+      debts: db.debts.map(normalizeDebt),
+      recurringBills: db.recurring_bills ?? [],
+      financialReminders: db.financial_reminders ?? [],
+      savingsGoals: db.savings_goals ?? [],
+      categoryBudgets: db.category_budgets ?? [],
+      budgetAlertLogs: db.budget_alert_logs ?? [],
+      whatIfScenarios: db.whatif_scenarios ?? [],
+      referenceDateISO: todayISO(),
+    });
+    return formatContextBriefForPrompt(digest);
+  }
+
+  const client = token ? createAuthedSupabaseClient(token) : null;
+  if (!client) throw new Error("Sesi Supabase Owner tidak tersedia.");
+  const [
+    accountResult,
+    transactionResult,
+    assetResult,
+    debtResult,
+    recurringResult,
+    reminderResult,
+    goalResult,
+    budgetResult,
+    budgetLogResult,
+    whatIfResult,
+  ] = await Promise.all([
+    fetchAllPages((from, to) => client.from("accounts").select("*").order("created_at", { ascending: true }).order("id", { ascending: true }).range(from, to)),
+    fetchAllPages((from, to) => client.from("transactions").select("*").order("transaction_date", { ascending: false }).order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+    fetchAllPages((from, to) => client.from("assets").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+    fetchAllPages((from, to) => client.from("debts").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+    fetchAllPages((from, to) => client.from("recurring_bills").select("*").order("next_due_date", { ascending: true }).order("id", { ascending: true }).range(from, to)),
+    fetchAllPages((from, to) => client.from("financial_reminders").select("*").order("due_date", { ascending: true }).order("id", { ascending: true }).range(from, to)),
+    fetchAllPages((from, to) => client.from("savings_goals").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+    fetchAllPages((from, to) => client.from("category_budgets").select("*").order("period_month", { ascending: false }).order("category", { ascending: true }).order("id", { ascending: true }).range(from, to)),
+    fetchAllPages((from, to) => client.from("budget_alert_logs").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+    fetchAllPages((from, to) => client.from("whatif_scenarios").select("*").order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, to)),
+  ]);
+
+  const accounts = rowsOrThrow<Account & { account_type: string }>(accountResult, "akun").map((account) => ({
+    ...account,
+    account_type: fromDatabaseAccountType(account.account_type),
+  }));
+  const transactions = rowsOrThrow<Transaction>(transactionResult, "transaksi");
+  const assets = rowsOrThrow<Asset>(assetResult, "aset");
+  const debts = rowsOrThrow<Debt>(debtResult, "utang").map(normalizeDebt);
+  const recurringBills = rowsOrThrow<RecurringBill>(recurringResult, "tagihan rutin", true);
+  const financialReminders = rowsOrThrow<FinancialReminder>(reminderResult, "pengingat", true);
+  const savingsGoals = rowsOrThrow<SavingsGoal>(goalResult, "target tabungan", true);
+  const categoryBudgets = rowsOrThrow<CategoryBudget>(budgetResult, "anggaran", true);
+  const budgetAlertLogs = rowsOrThrow<BudgetAlertLog>(budgetLogResult, "log anggaran", true);
+  const whatIfScenarios = rowsOrThrow<WhatIfScenarioRecord>(whatIfResult, "skenario What-If", true);
+
+  const digest = buildEgoAiContextDigest({
+    accounts: computeAccountBalances(accounts, transactions),
+    transactions,
+    assets,
+    debts,
+    recurringBills,
+    financialReminders,
+    savingsGoals,
+    categoryBudgets,
+    budgetAlertLogs,
+    whatIfScenarios,
+    referenceDateISO: todayISO(),
+  });
+  return formatContextBriefForPrompt(digest);
+}
+
 async function startServer(): Promise<void> {
   const app = express();
   app.set("trust proxy", 1);
@@ -216,6 +364,22 @@ async function startServer(): Promise<void> {
   app.get("/api/public-config", (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.json(getPublicSupabaseConfig());
+  });
+
+  app.post("/api/voice/session-ticket", requireCanonicalOwner, (req, res) => {
+    const token = extractToken(req);
+    const ownerId = (req as express.Request & { ownerId?: string }).ownerId;
+    if (!token || !ownerId) {
+      res.status(401).json({ error: "Sesi Owner diperlukan untuk membuka suara." });
+      return;
+    }
+    try {
+      const ticket = createVoiceSessionTicket(token, ownerId);
+      res.setHeader("Cache-Control", "no-store, private");
+      res.status(201).json({ ticket });
+    } catch {
+      res.status(503).json({ error: "Tiket sesi suara sementara tidak dapat dibuat." });
+    }
   });
 
   // =========================================================
@@ -1495,14 +1659,19 @@ async function startServer(): Promise<void> {
   // =========================================================
   // GEMINI SERVER ROUTES (SEARCH GROUNDING & TTS)
   // =========================================================
-  app.post("/api/ai/search", requireOwner, async (req, res) => {
+  app.post(
+    "/api/ai/search",
+    requireCanonicalOwner,
+    rateLimitOwnerRequests(aiSearchRateLimiter, "Batas pencarian AI tercapai. Coba lagi setelah satu menit."),
+    async (req, res) => {
     try {
       const query = String(req.body?.query ?? "").trim();
-      if (!query) {
-        res.status(400).json({ error: "Pertanyaan riset keuangan wajib diisi." });
+      if (!query || query.length > 500) {
+        res.status(400).json({ error: "Pertanyaan riset wajib diisi (maksimal 500 karakter)." });
         return;
       }
       const result = await runFinancialSearch(query);
+      res.setHeader("Cache-Control", "no-store");
       res.json(result);
     } catch (err) {
       const classified = classifyGeminiError(err);
@@ -1513,15 +1682,20 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.post("/api/ai/tts", requireOwner, async (req, res) => {
+  app.post(
+    "/api/ai/tts",
+    requireCanonicalOwner,
+    rateLimitOwnerRequests(aiTtsRateLimiter, "Batas pembacaan suara AI tercapai. Coba lagi setelah satu menit."),
+    async (req, res) => {
     try {
       const text = String(req.body?.text ?? "").trim();
-      if (!text) {
-        res.status(400).json({ error: "Teks untuk dibacakan tidak boleh kosong." });
+      const style = req.body?.style ? String(req.body.style).trim() : undefined;
+      if (!text || text.length > 2500 || (style && style.length > 200)) {
+        res.status(400).json({ error: "Teks wajib diisi (maksimal 2.500 karakter) dan gaya maksimal 200 karakter." });
         return;
       }
-      const style = req.body?.style ? String(req.body.style) : undefined;
       const result = await synthesizeIndonesianTTS(text, style);
+      res.setHeader("Cache-Control", "no-store");
       res.json(result);
     } catch (err) {
       const classified = classifyGeminiError(err);
@@ -1532,32 +1706,23 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.post("/api/ai/scan-receipt", requireOwner, async (req, res) => {
+  app.post(
+    "/api/ai/scan-receipt",
+    requireCanonicalOwner,
+    rateLimitOwnerRequests(aiReceiptRateLimiter, "Batas pemindaian struk AI tercapai. Coba lagi setelah satu menit."),
+    async (req, res) => {
     try {
-      const imageBase64 = String(req.body?.imageBase64 ?? "");
-      const mimeType = String(req.body?.mimeType ?? "image/jpeg");
-      if (!imageBase64.trim()) {
-        res.status(400).json({ error: "Foto struk wajib diunggah sebelum dianalisis." });
+      const imageBase64 = String(req.body?.imageBase64 ?? "").trim();
+      const mimeType = String(req.body?.mimeType ?? "image/jpeg").trim().toLowerCase();
+      const allowedMimes = new Set(["image/jpeg", "image/png", "image/webp", "image/heic"]);
+      if (!imageBase64 || imageBase64.length > 5_500_000 || !allowedMimes.has(mimeType)) {
+        res.status(400).json({ error: "Foto struk wajib valid, maksimal 4 MB, dengan format JPEG, PNG, WebP, atau HEIC." });
         return;
       }
 
-      const providedAccounts = Array.isArray(req.body?.accounts)
-        ? (req.body.accounts as Account[])
-        : null;
-      let accounts = providedAccounts ?? [];
-      if (accounts.length === 0) {
-        const token = extractToken(req);
-        const authedSupabase = token ? createAuthedSupabaseClient(token) : null;
-        if (authedSupabase) {
-          const { data } = await authedSupabase.from("accounts").select("*");
-          accounts = (data ?? []) as Account[];
-        }
-        if (accounts.length === 0) {
-          accounts = loadVault().accounts;
-        }
-      }
-
+      const accounts = await getTrustedOwnerAccounts(extractToken(req));
       const result = await scanReceiptToDraft(imageBase64, mimeType, accounts);
+      res.setHeader("Cache-Control", "no-store");
       res.json(result);
     } catch (err) {
       const classified = classifyGeminiError(err);
@@ -1568,30 +1733,24 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.post("/api/ai/advisor", requireOwner, async (req, res) => {
+  app.post(
+    "/api/ai/advisor",
+    requireCanonicalOwner,
+    rateLimitOwnerRequests(aiAdvisorRateLimiter, "Batas konsultasi AI tercapai. Coba lagi setelah satu menit."),
+    async (req, res) => {
     try {
       const question = String(req.body?.question ?? "").trim();
-      const contextBrief = String(req.body?.contextBrief ?? "").trim();
-      const missingIndicators = Array.isArray(req.body?.missingIndicators)
-        ? req.body.missingIndicators.map((x: unknown) => String(x))
-        : [];
       if (!question || question.length > 600) {
         res.status(400).json({
-          error: "Pertanyaan konsultasi wajib diisi (maks 600 karakter).",
+          error: "Pertanyaan konsultasi wajib diisi (maksimal 600 karakter).",
         });
         return;
       }
-      if (!contextBrief) {
-        res.status(400).json({
-          error: "Konteks finansial terverifikasi belum tersedia untuk dianalisis.",
-        });
-        return;
-      }
-      const result = await runFinancialAdvisor(
-        question,
-        contextBrief,
-        missingIndicators
-      );
+      // Never trust caller-supplied context or missing-data claims. Build the prompt
+      // from the canonical Owner's authenticated database rows on the server.
+      const contextBrief = await buildTrustedOwnerAiContext(extractToken(req));
+      const result = await runFinancialAdvisor(question, contextBrief, []);
+      res.setHeader("Cache-Control", "no-store");
       res.json(result);
     } catch (err) {
       const classified = classifyGeminiError(err);
@@ -2797,29 +2956,73 @@ async function startServer(): Promise<void> {
   const distDir = path.resolve(process.cwd(), "dist");
   const isProd = process.env.NODE_ENV === "production" && fs.existsSync(distDir);
 
+  const rejectWebSocketUpgrade = (
+    socket: import("node:stream").Duplex,
+    status: 400 | 401 | 403 | 503,
+    reason: string
+  ) => {
+    if (socket.destroyed) return;
+    const body = reason;
+    socket.end(
+      `HTTP/1.1 ${status} ${status === 400 ? "Bad Request" : status === 401 ? "Unauthorized" : status === 403 ? "Forbidden" : "Service Unavailable"}\r\nConnection: close\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: ${Buffer.byteLength(body)}\r\n\r\n${body}`
+    );
+  };
+
   httpServer.on("upgrade", (req, socket, head) => {
+    let url: URL;
     try {
       const host = req.headers.host || `127.0.0.1:${PORT}`;
-      const url = new URL(req.url ?? "/", `http://${host}`);
-      if (url.pathname === "/ws/live") {
-        wss.handleUpgrade(req, socket, head, (ws) => {
-          const tokenFromQuery = url.searchParams.get("token") ?? undefined;
-          let tokenFromCookie: string | undefined;
-          const cookieHeader = req.headers.cookie;
-          if (cookieHeader) {
-            for (const part of cookieHeader.split(";")) {
-              const [k, ...rest] = part.trim().split("=");
-              if (k === "ego_session") {
-                tokenFromCookie = decodeURIComponent(rest.join("="));
-              }
-            }
-          }
-          void attachLiveVoiceSession(ws, tokenFromQuery || tokenFromCookie);
-        });
-      }
+      url = new URL(req.url ?? "/", `http://${host}`);
     } catch {
       socket.destroy();
+      return;
     }
+    if (url.pathname !== "/ws/live") return;
+
+    const requestHost = String(
+      req.headers["x-forwarded-host"] ?? req.headers.host ?? ""
+    ).split(",")[0].trim();
+    if (
+      !isAllowedWebSocketOrigin(
+        req.headers.origin,
+        requestHost,
+        process.env.EGO_WEBSOCKET_ALLOWED_ORIGINS ?? ""
+      )
+    ) {
+      rejectWebSocketUpgrade(socket, 403, "Origin WebSocket tidak diizinkan.");
+      return;
+    }
+
+    if (url.searchParams.has("token")) {
+      rejectWebSocketUpgrade(socket, 400, "Token akses tidak boleh dikirim melalui URL.");
+      return;
+    }
+    const ticket = url.searchParams.get("ticket");
+    if (!ticket) {
+      rejectWebSocketUpgrade(socket, 401, "Tiket sesi suara diperlukan.");
+      return;
+    }
+    const ticketSession = consumeVoiceSessionTicket(ticket);
+    if (!ticketSession) {
+      rejectWebSocketUpgrade(socket, 401, "Tiket sesi suara tidak valid atau sudah digunakan.");
+      return;
+    }
+
+    void verifyOwnerToken(ticketSession.token)
+      .then((verified) => {
+        if (!verified || verified.ownerId !== ticketSession.ownerId) {
+          rejectWebSocketUpgrade(socket, 401, "Sesi Owner tidak valid.");
+          return;
+        }
+        if (socket.destroyed) return;
+        // Authentication and Origin checks complete before the WebSocket upgrade.
+        wss.handleUpgrade(req, socket, head, (ws) => {
+          void attachLiveVoiceSession(ws, ticketSession.token, verified);
+        });
+      })
+      .catch(() => {
+        rejectWebSocketUpgrade(socket, 401, "Verifikasi sesi Owner gagal.");
+      });
   });
 
   let viteServer: { close: () => Promise<void> } | null = null;
