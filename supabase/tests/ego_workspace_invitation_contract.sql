@@ -1,5 +1,3 @@
-\set ON_ERROR_STOP on
-
 -- Disposable EGO-PERSONAL fixture only. No production Auth users or invitations.
 BEGIN;
 
