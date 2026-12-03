@@ -84,4 +84,61 @@ const badLogin = await jsonRequest(authUrl + "/token?grant_type=password", {
 assert(badLogin.response.status >= 400,
   "GoTrue rejects an incorrect password");
 
+
+// A second independent customer must also be able to register without an
+// invitation and receive a separate Personal workspace.
+const emailB = "ego-gotrue-customer-b@example.test";
+const signupB = await jsonRequest(authUrl + "/signup", {
+  email: emailB,
+  password,
+  data: { full_name: "EGO Test Customer B", test_scope: "isolated-ego-personal-auth" },
+});
+assert(
+  signupB.response.status === 200 || signupB.response.status === 201,
+  "GoTrue accepts a second independent personal-account signup without an Owner invitation"
+);
+const userB = signupB.data.user ?? signupB.data;
+assert(
+  typeof userB.id === "string" && userB.id.length > 0 && userB.id !== signupUser.id,
+  "second signup creates a distinct auth identity"
+);
+
+const loginB = await jsonRequest(authUrl + "/token?grant_type=password", {
+  email: emailB,
+  password,
+});
+assert(loginB.response.status === 200, "second personal account can sign in");
+const claimsB = JSON.parse(Buffer.from(loginB.data.access_token.split(".")[1], "base64url").toString("utf8"));
+assert(claimsB.sub === userB.id, "second account JWT belongs to the second user");
+
+for (const [path, expectedOwner, label] of [
+  ["/profiles?select=id", userB.id, "second account receives its own profile"],
+  ["/workspaces?select=id,created_by", userB.id, "second account receives its own Personal workspace"],
+  ["/workspace_members?select=user_id,role,status", userB.id, "second account receives its own workspace membership"],
+]) {
+  const response = await fetch(postgrestUrl + path, {
+    headers: {
+      Authorization: "Bearer " + loginB.data.access_token,
+      Accept: "application/json",
+      ...(apiKey ? { apikey: apiKey } : {}),
+    },
+  });
+  assert(response.status === 200, label + " is readable by its authenticated user");
+  const rows = await response.json();
+  assert(rows.length === 1, label);
+  const rowOwner = rows[0].id ?? rows[0].created_by ?? rows[0].user_id;
+  assert(rowOwner === expectedOwner, label + " is bound to the new auth identity");
+}
+
+const customerBAccounts = await fetch(postgrestUrl + "/accounts?select=id,owner_id", {
+  headers: {
+    Authorization: "Bearer " + loginB.data.access_token,
+    Accept: "application/json",
+    ...(apiKey ? { apikey: apiKey } : {}),
+  },
+});
+assert(customerBAccounts.status === 200, "second account can query its own finance data");
+const customerBRows = await customerBAccounts.json();
+assert(customerBRows.length === 0, "second account cannot see the first account's existing finance rows");
+
 console.log("GoTrue-to-PostgREST EGO-PERSONAL auth integration checks passed.");
