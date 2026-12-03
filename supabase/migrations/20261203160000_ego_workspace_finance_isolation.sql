@@ -387,7 +387,7 @@ AS $function$
   JOIN ego_authz.owner_identity AS identity
     ON identity.owner_id=link.owner_id
    AND identity.singleton IS TRUE
-  WHERE link.owner_id=auth.uid()
+  WHERE identity.singleton IS TRUE
 $function$;
 ALTER FUNCTION ego_authz.current_owner_finance_workspace_id() OWNER TO postgres;
 REVOKE ALL ON FUNCTION ego_authz.current_owner_finance_workspace_id() FROM PUBLIC,anon;
@@ -748,6 +748,7 @@ CREATE POLICY ego_workspace_finance_read ON public.accounts
   FOR SELECT TO authenticated
   USING (
     workspace_id IS NOT NULL
+    AND workspace_id=(SELECT ego_authz.current_owner_finance_workspace_id())
     AND EXISTS (
       SELECT 1
       FROM public.workspace_members AS membership
