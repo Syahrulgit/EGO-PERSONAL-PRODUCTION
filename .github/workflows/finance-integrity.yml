@@ -226,6 +226,18 @@ jobs:
         env:
           PGPASSWORD: ego_test_only
         run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/tests/ego_personal_ai_command_contract.sql
+      - name: Enforce same-account finance references in isolated fixture
+        env:
+          PGPASSWORD: ego_test_only
+        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261204000200_enforce_personal_finance_reference_ownership.sql
+      - name: Verify cross-account finance references are rejected
+        env:
+          PGPASSWORD: ego_test_only
+        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/tests/ego_personal_reference_ownership_contract.sql
+      - name: Roll back personal finance reference guards in isolated fixture
+        env:
+          PGPASSWORD: ego_test_only
+        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f docs/ego-personal-reference-ownership-rollback.sql
       - name: Roll back personal AI command queue in isolated fixture
         env:
           PGPASSWORD: ego_test_only
@@ -387,6 +399,30 @@ jobs:
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/ego_personal_ai_command_contract.sql
+      - name: Enforce same-account finance references only in disposable local stack
+        env:
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGUSER: postgres
+          PGDATABASE: postgres
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261204000200_enforce_personal_finance_reference_ownership.sql
+      - name: Verify cross-account finance references on local stack
+        env:
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGUSER: postgres
+          PGDATABASE: postgres
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/ego_personal_reference_ownership_contract.sql
+      - name: Roll back personal finance reference guards only in disposable local stack
+        env:
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGUSER: postgres
+          PGDATABASE: postgres
+        run: psql -v ON_ERROR_STOP=1 -f docs/ego-personal-reference-ownership-rollback.sql
       - name: Roll back personal AI command queue only in disposable local stack
         env:
           PGPASSWORD: postgres
