@@ -222,6 +222,22 @@ async function requireCanonicalOwner(
   next();
 }
 
+// File-backed vault routes are a local-mode fallback only. In Supabase mode,
+// all finance reads/writes must go through Supabase with the caller's JWT and RLS.
+async function requireLocalVaultOwner(
+  req: express.Request,
+  res: express.Response,
+  next: express.NextFunction
+): Promise<void> {
+  if (isServerSupabaseConfigured()) {
+    res.status(410).json({
+      error: "Endpoint vault lokal dinonaktifkan pada mode Supabase. Gunakan jalur data Supabase yang dilindungi RLS.",
+    });
+    return;
+  }
+  await requireCanonicalOwner(req, res, next);
+}
+
 function rateLimitOwnerRequests(
   limiter: ReturnType<typeof createPersistentLoginRateLimiter>,
   message: string
@@ -897,7 +913,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.delete("/api/auth/owner", requireOwner, (req, res) => {
+  app.delete("/api/auth/owner", requireCanonicalOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const clientKey = `${ownerId}:${req.ip || "local-owner"}`;
@@ -1138,7 +1154,7 @@ async function startServer(): Promise<void> {
   // =========================================================
   // VAULT DATA & MUTATION ROUTES (OWNER-ONLY)
   // =========================================================
-  app.get("/api/vault/snapshot", requireOwner, (_req, res) => {
+  app.get("/api/vault/snapshot", requireLocalVaultOwner, (_req, res) => {
     const db = loadVault();
     const accountBalances = computeAccountBalances(db.accounts, db.transactions);
     res.json({
@@ -1191,7 +1207,7 @@ async function startServer(): Promise<void> {
     });
   });
 
-  app.post("/api/accounts", requireOwner, (req, res) => {
+  app.post("/api/accounts", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const ownerConfirmed = req.body?.owner_confirmed === true;
@@ -1227,7 +1243,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.patch("/api/accounts/:id/archive", requireOwner, (req, res) => {
+  app.patch("/api/accounts/:id/archive", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     if (typeof req.body?.is_active !== "boolean") {
       res.status(400).json({ error: "Status aktif akun wajib berupa boolean." });
@@ -1244,7 +1260,7 @@ async function startServer(): Promise<void> {
     res.json(acc);
   });
 
-  app.post("/api/transactions", requireOwner, (req, res) => {
+  app.post("/api/transactions", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const db = loadVault();
@@ -1324,7 +1340,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.patch("/api/transactions/:id/cancel", requireOwner, (req, res) => {
+  app.patch("/api/transactions/:id/cancel", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     const db = loadVault();
     const tx = db.transactions.find((t) => t.id === req.params.id && t.owner_id === ownerId);
@@ -1341,7 +1357,7 @@ async function startServer(): Promise<void> {
     res.json(tx);
   });
 
-  app.post("/api/assets", requireOwner, (req, res) => {
+  app.post("/api/assets", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const ownerConfirmed = req.body?.owner_confirmed === true;
@@ -1385,7 +1401,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.patch("/api/assets/:id", requireOwner, (req, res) => {
+  app.patch("/api/assets/:id", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     if (req.body?.owner_confirmed !== true) {
       res.status(400).json({
@@ -1413,7 +1429,7 @@ async function startServer(): Promise<void> {
     res.json(asset);
   });
 
-  app.post("/api/debts", requireOwner, (req, res) => {
+  app.post("/api/debts", requireLocalVaultOwner, (req, res) => {
     withVaultMutationLock(() => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
@@ -1481,7 +1497,7 @@ async function startServer(): Promise<void> {
     });
   });
 
-  app.patch("/api/debts/:id", requireOwner, (req, res) => {
+  app.patch("/api/debts/:id", requireLocalVaultOwner, (req, res) => {
     withVaultMutationLock(() => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
@@ -1568,7 +1584,7 @@ async function startServer(): Promise<void> {
     });
   });
 
-  app.post("/api/debts/:id/pay", requireOwner, (req, res) => {
+  app.post("/api/debts/:id/pay", requireLocalVaultOwner, (req, res) => {
     withVaultMutationLock(() => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
@@ -1685,7 +1701,7 @@ async function startServer(): Promise<void> {
   // =========================================================
   // OWNER CONTROL QUEUE ROUTES (/owner)
   // =========================================================
-  app.post("/api/commands", requireOwner, (req, res) => {
+  app.post("/api/commands", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     const commandText = String(req.body?.command_text ?? "").trim();
     if (commandText.length < 1 || commandText.length > 500) {
@@ -1738,7 +1754,7 @@ async function startServer(): Promise<void> {
     res.status(201).json(cmd);
   });
 
-  app.post("/api/commands/:id/approve", requireOwner, (req, res) => {
+  app.post("/api/commands/:id/approve", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const db = loadVault();
@@ -1847,7 +1863,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.post("/api/commands/:id/reject", requireOwner, (req, res) => {
+  app.post("/api/commands/:id/reject", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     const db = loadVault();
     const cmd = db.owner_commands.find(
@@ -1869,7 +1885,7 @@ async function startServer(): Promise<void> {
   // =========================================================
   // SETTINGS & PREFERENCES
   // =========================================================
-  app.patch("/api/preferences", requireOwner, (req, res) => {
+  app.patch("/api/preferences", requireLocalVaultOwner, (req, res) => {
     const db = loadVault();
     const dateFormat = req.body?.date_format as OwnerPreferences["date_format"] | undefined;
     const expenseLimit = req.body?.expense_alert_limit;
@@ -2001,7 +2017,7 @@ async function startServer(): Promise<void> {
   // =========================================================
   // RECURRING BILLS & REMINDERS ROUTES (/rencana)
   // =========================================================
-  app.post("/api/recurring", requireOwner, (req, res) => {
+  app.post("/api/recurring", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const title = String(req.body?.title ?? "").trim();
@@ -2049,7 +2065,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.patch("/api/recurring/:id", requireOwner, (req, res) => {
+  app.patch("/api/recurring/:id", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     const db = loadVault();
     const bill = db.recurring_bills.find(
@@ -2066,7 +2082,7 @@ async function startServer(): Promise<void> {
     res.json(bill);
   });
 
-  app.post("/api/recurring/:id/queue", requireOwner, (req, res) => {
+  app.post("/api/recurring/:id/queue", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     const db = loadVault();
     const bill = db.recurring_bills.find(
@@ -2123,7 +2139,7 @@ async function startServer(): Promise<void> {
     res.status(201).json({ command: cmd, bill });
   });
 
-  app.delete("/api/recurring/:id", requireOwner, (req, res) => {
+  app.delete("/api/recurring/:id", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     const db = loadVault();
     const before = db.recurring_bills.length;
@@ -2141,7 +2157,7 @@ async function startServer(): Promise<void> {
   // =========================================================
   // SAVINGS GOALS & EMERGENCY FUND ROUTES (/rencana)
   // =========================================================
-  app.post("/api/goals", requireOwner, (req, res) => {
+  app.post("/api/goals", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const title = String(req.body?.title ?? "").trim();
@@ -2188,7 +2204,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.patch("/api/goals/:id", requireOwner, (req, res) => {
+  app.patch("/api/goals/:id", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     const db = loadVault();
     const goal = db.savings_goals.find(
@@ -2225,7 +2241,7 @@ async function startServer(): Promise<void> {
     res.json(goal);
   });
 
-  app.delete("/api/goals/:id", requireOwner, (req, res) => {
+  app.delete("/api/goals/:id", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     const db = loadVault();
     const before = db.savings_goals.length;
@@ -2243,7 +2259,7 @@ async function startServer(): Promise<void> {
   // =========================================================
   // FINANCIAL REMINDERS ROUTES (/pengingat)
   // =========================================================
-  app.post("/api/reminders", requireOwner, (req, res) => {
+  app.post("/api/reminders", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const title = String(req.body?.title ?? "").trim();
@@ -2332,7 +2348,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.patch("/api/reminders/:id", requireOwner, (req, res) => {
+  app.patch("/api/reminders/:id", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const db = loadVault();
@@ -2482,7 +2498,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.post("/api/reminders/mark-all-read", requireOwner, (req, res) => {
+  app.post("/api/reminders/mark-all-read", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     const db = loadVault();
     db.financial_reminders ??= [];
@@ -2517,7 +2533,7 @@ async function startServer(): Promise<void> {
     res.json({ ok: true, updated });
   });
 
-  app.post("/api/reminders/:id/log-trigger", requireOwner, (req, res) => {
+  app.post("/api/reminders/:id/log-trigger", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     const notificationKey = String(req.body?.notification_key ?? "").trim();
     const triggerOffset =
@@ -2566,7 +2582,7 @@ async function startServer(): Promise<void> {
     res.json({ reminder, deduped: false });
   });
 
-  app.post("/api/reminders/:id/queue-draft", requireOwner, (req, res) => {
+  app.post("/api/reminders/:id/queue-draft", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     if (req.body?.owner_confirmed !== true) {
       res.status(400).json({
@@ -2667,7 +2683,7 @@ async function startServer(): Promise<void> {
     res.status(201).json({ command: cmd, reminder });
   });
 
-  app.post("/api/reminders/sync-sources", requireOwner, (req, res) => {
+  app.post("/api/reminders/sync-sources", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     const db = loadVault();
     db.financial_reminders ??= [];
@@ -2691,7 +2707,7 @@ async function startServer(): Promise<void> {
     res.json({ createdCount: created.length, created });
   });
 
-  app.delete("/api/reminders/:id", requireOwner, (req, res) => {
+  app.delete("/api/reminders/:id", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     const db = loadVault();
     db.financial_reminders ??= [];
@@ -2710,7 +2726,7 @@ async function startServer(): Promise<void> {
   // =========================================================
   // SMART BUDGET MONITOR ROUTES (OWNER-ONLY)
   // =========================================================
-  app.post("/api/budgets", requireOwner, (req, res) => {
+  app.post("/api/budgets", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const category = String(req.body?.category ?? "").trim();
@@ -2792,7 +2808,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.patch("/api/budgets/:id", requireOwner, (req, res) => {
+  app.patch("/api/budgets/:id", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const db = loadVault();
@@ -2920,7 +2936,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.post("/api/budgets/:id/log-alert", requireOwner, (req, res) => {
+  app.post("/api/budgets/:id/log-alert", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     const periodMonth = String(req.body?.period_month ?? "").trim();
     const thresholdLevel = Number(req.body?.threshold_level ?? 0) as BudgetThresholdLevel;
@@ -2984,7 +3000,7 @@ async function startServer(): Promise<void> {
     res.json({ budget, log: logEntry, deduped: false });
   });
 
-  app.post("/api/budgets/copy-month", requireOwner, (req, res) => {
+  app.post("/api/budgets/copy-month", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     if (req.body?.owner_confirmed !== true) {
       res.status(400).json({
@@ -3060,7 +3076,7 @@ async function startServer(): Promise<void> {
     res.json({ copiedCount: created.length, created });
   });
 
-  app.delete("/api/budgets/:id", requireOwner, (req, res) => {
+  app.delete("/api/budgets/:id", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     const db = loadVault();
     db.category_budgets ??= [];
@@ -3079,7 +3095,7 @@ async function startServer(): Promise<void> {
   // =========================================================
   // WHAT-IF SCENARIOS & FINANCIAL HEALTH SCORE ROUTES
   // =========================================================
-  app.post("/api/whatif-scenarios", requireOwner, (req, res) => {
+  app.post("/api/whatif-scenarios", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const params = req.body?.params as WhatIfScenarioParams | undefined;
@@ -3124,7 +3140,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.delete("/api/whatif-scenarios/:id", requireOwner, (req, res) => {
+  app.delete("/api/whatif-scenarios/:id", requireLocalVaultOwner, (req, res) => {
     const ownerId = (req as express.Request & { ownerId: string }).ownerId;
     const db = loadVault();
     db.whatif_scenarios ??= [];
@@ -3140,7 +3156,7 @@ async function startServer(): Promise<void> {
     res.json({ ok: true });
   });
 
-  app.post("/api/health-scores", requireOwner, (req, res) => {
+  app.post("/api/health-scores", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const totalScore =
