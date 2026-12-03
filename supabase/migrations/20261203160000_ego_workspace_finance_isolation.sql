@@ -700,6 +700,35 @@ BEGIN
   FROM ego_authz.owner_finance_workspace AS link
   WHERE link.owner_id=v_owner_id AND link.workspace_id=p_workspace_id;
 
+  -- Force every new workspace relationship to validate before this RPC succeeds.
+  SET CONSTRAINTS
+    accounts_workspace_id_fkey,
+    assets_workspace_id_fkey,
+    budget_alert_logs_workspace_id_fkey,
+    category_budgets_workspace_id_fkey,
+    debt_payment_logs_workspace_id_fkey,
+    debts_workspace_id_fkey,
+    financial_health_scores_workspace_id_fkey,
+    financial_reminder_logs_workspace_id_fkey,
+    financial_reminders_workspace_id_fkey,
+    recurring_bills_workspace_id_fkey,
+    savings_goals_workspace_id_fkey,
+    transactions_workspace_id_fkey,
+    whatif_scenarios_workspace_id_fkey,
+    transactions_source_account_workspace_fkey,
+    transactions_destination_account_workspace_fkey,
+    debt_payment_logs_debt_workspace_fkey,
+    debt_payment_logs_transaction_workspace_fkey,
+    financial_reminder_logs_reminder_workspace_fkey,
+    financial_reminders_account_workspace_fkey,
+    financial_reminders_goal_workspace_fkey,
+    financial_reminders_debt_workspace_fkey,
+    financial_reminders_bill_workspace_fkey,
+    recurring_bills_account_workspace_fkey,
+    savings_goals_account_workspace_fkey,
+    budget_alert_logs_budget_workspace_fkey
+  IMMEDIATE;
+
   RETURN jsonb_build_object(
     'workspace_id',p_workspace_id,
     'workspace_name',v_workspace_name,
