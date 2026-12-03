@@ -1,4 +1,4 @@
-import { Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Outlet, useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { useEffect, useSyncExternalStore } from "react";
 import { AppShellFrame } from "../../components/ego/app-shell";
@@ -18,7 +18,6 @@ import { useAuthStatus } from "../../lib/queries";
 
 export function AuthenticatedLayout() {
   const navigate = useNavigate();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: auth, isLoading } = useAuthStatus();
   const recoveryActive = useSyncExternalStore(
     subscribePasswordRecoveryChange,
