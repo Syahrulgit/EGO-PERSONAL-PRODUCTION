@@ -59,6 +59,7 @@ export function LiveVoicePanel() {
   const [errorNotice, setErrorNotice] = useState<string | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
+  const sessionGenerationRef = useRef(0);
   const inputCtxRef = useRef<AudioContext | null>(null);
   const outputCtxRef = useRef<AudioContext | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -123,6 +124,7 @@ export function LiveVoicePanel() {
   }
 
   function cleanupSession() {
+    sessionGenerationRef.current += 1;
     stopPlaybackQueue();
     processorRef.current?.disconnect();
     processorRef.current = null;
@@ -154,11 +156,16 @@ export function LiveVoicePanel() {
 
   async function startLiveSession() {
     if (status !== "idle") return;
+    const generation = ++sessionGenerationRef.current;
     setErrorNotice(null);
     setStatus("connecting");
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (generation !== sessionGenerationRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       streamRef.current = stream;
 
       const inputCtx = new AudioContext({ sampleRate: 16000 });
@@ -168,6 +175,7 @@ export function LiveVoicePanel() {
       nextStartTimeRef.current = outputCtx.currentTime;
 
       const token = await getActiveBearerToken();
+      if (generation !== sessionGenerationRef.current) return;
       const ticketHeaders = new Headers({
         "X-Requested-With": "EGO-Vault-SPA",
         Accept: "application/json",
@@ -183,6 +191,7 @@ export function LiveVoicePanel() {
         ticket?: string;
         error?: string;
       };
+      if (generation !== sessionGenerationRef.current) return;
       if (!ticketResponse.ok || !ticketPayload.ticket) {
         throw new Error(ticketPayload.error || "Gagal membuat tiket sesi suara yang aman.");
       }
@@ -193,6 +202,10 @@ export function LiveVoicePanel() {
       wsRef.current = ws;
 
       ws.onopen = () => {
+        if (generation !== sessionGenerationRef.current) {
+          ws.close();
+          return;
+        }
         const source = inputCtx.createMediaStreamSource(stream);
         const processor = inputCtx.createScriptProcessor(4096, 1, 1);
         processorRef.current = processor;
@@ -209,6 +222,7 @@ export function LiveVoicePanel() {
       };
 
       ws.onmessage = (event) => {
+        if (generation !== sessionGenerationRef.current) return;
         let msg: {
           status?: string;
           audio?: string;
@@ -259,6 +273,7 @@ export function LiveVoicePanel() {
       };
 
       ws.onerror = () => {
+        if (generation !== sessionGenerationRef.current) return;
         const msg = "Koneksi suara EGO Live terputus.";
         toast.error(msg);
         setErrorNotice(msg);
@@ -266,12 +281,17 @@ export function LiveVoicePanel() {
       };
 
       ws.onclose = () => {
-        if (wsRef.current === ws && statusRef.current !== "idle") {
+        if (
+          generation === sessionGenerationRef.current &&
+          wsRef.current === ws &&
+          statusRef.current !== "idle"
+        ) {
           setErrorNotice((prev) => prev ?? "Sesi suara EGO Live berakhir atau terputus.");
           cleanupSession();
         }
       };
     } catch (err) {
+      if (generation !== sessionGenerationRef.current) return;
       const msg =
         err instanceof Error
           ? err.message
