@@ -188,21 +188,6 @@ function verifyMutationOrigin(
   res.status(403).json({ error: "Asal permintaan tidak diizinkan." });
 }
 
-async function requireOwner(
-  req: express.Request,
-  res: express.Response,
-  next: express.NextFunction
-): Promise<void> {
-  const token = extractToken(req);
-  const verified = await verifyOwnerToken(token);
-  if (!verified) {
-    res.status(401).json({ error: "Autentikasi Owner diperlukan." });
-    return;
-  }
-  (req as express.Request & { ownerId: string }).ownerId = verified.ownerId;
-  next();
-}
-
 async function requireCanonicalOwner(
   req: express.Request,
   res: express.Response,
@@ -855,7 +840,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.patch("/api/auth/profile", requireOwner, (req, res) => {
+  app.patch("/api/auth/profile", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const clientKey = `${ownerId}:${req.ip || "local-owner"}`;
@@ -974,7 +959,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.post("/api/auth/change-password", requireOwner, (req, res) => {
+  app.post("/api/auth/change-password", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const clientKey = `${ownerId}:${req.ip || "local-owner"}`;
@@ -1024,7 +1009,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.post("/api/auth/pin/setup", requireOwner, (req, res) => {
+  app.post("/api/auth/pin/setup", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const clientKey = `${ownerId}:${req.ip || "local-owner"}`;
@@ -1069,7 +1054,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.post("/api/auth/pin/verify", requireOwner, (req, res) => {
+  app.post("/api/auth/pin/verify", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const clientKey = `${ownerId}:${req.ip || "local-owner"}`;
@@ -1109,7 +1094,7 @@ async function startServer(): Promise<void> {
     }
   });
 
-  app.post("/api/auth/pin/disable", requireOwner, (req, res) => {
+  app.post("/api/auth/pin/disable", requireLocalVaultOwner, (req, res) => {
     try {
       const ownerId = (req as express.Request & { ownerId: string }).ownerId;
       const clientKey = `${ownerId}:${req.ip || "local-owner"}`;
