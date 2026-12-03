@@ -602,9 +602,10 @@ const createDraftProposalTool: FunctionDeclaration = {
 
 export async function attachLiveVoiceSession(
   clientWs: WebSocket,
-  sessionToken: string | undefined
+  sessionToken: string | undefined,
+  preverifiedOwner?: { ownerId: string; mode: "supabase" | "local" } | null
 ): Promise<void> {
-  const verified = await verifyOwnerToken(sessionToken);
+  const verified = preverifiedOwner ?? await verifyOwnerToken(sessionToken);
   if (!verified) {
     clientWs.send(
       JSON.stringify({
@@ -823,8 +824,32 @@ export async function attachLiveVoiceSession(
     }
   });
 
+  let revalidationInFlight = false;
+  const revalidationTimer = setInterval(() => {
+    if (closed || revalidationInFlight) return;
+    revalidationInFlight = true;
+    void verifyOwnerToken(sessionToken)
+      .then((current) => {
+        if (!current || current.ownerId !== ownerId) {
+          if (clientWs.readyState === 1) {
+            clientWs.close(1008, "Sesi Owner tidak valid atau telah berakhir.");
+          }
+        }
+      })
+      .catch(() => {
+        if (clientWs.readyState === 1) {
+          clientWs.close(1008, "Verifikasi ulang sesi Owner gagal.");
+        }
+      })
+      .finally(() => {
+        revalidationInFlight = false;
+      });
+  }, 30_000);
+  revalidationTimer.unref?.();
+
   clientWs.on("close", () => {
     closed = true;
+    clearInterval(revalidationTimer);
     try {
       session?.close();
     } catch {
