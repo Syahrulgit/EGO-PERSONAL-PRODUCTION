@@ -8,11 +8,13 @@ SET ROLE authenticated;
 SELECT pg_catalog.set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',TRUE);
 SELECT public.owner_create_organization_workspace('EGO Test Organization') AS workspace_id \\gset
 SELECT public.owner_create_workspace_invitation(
-  :'workspace_id'::uuid,
+  current_setting('ego.test_workspace_id')::uuid,
   ' Finance.Invitee@Example.Invalid ',
   'finance',
   now()+interval '1 hour'
 ) AS invitation_id \\gset
+SELECT pg_catalog.set_config('ego.test_workspace_id', :'workspace_id', TRUE);
+SELECT pg_catalog.set_config('ego.test_invitation_id', :'invitation_id', TRUE);
 
 DO $owner_contract$
 DECLARE
@@ -31,10 +33,10 @@ BEGIN
   IF v_personal_count<>1 OR v_workspace_count<>2 THEN
     RAISE EXCEPTION 'Owner Personal workspace was converted or unexpected workspace created';
   END IF;
-  IF (SELECT count(*) FROM public.owner_list_workspace_members(:'workspace_id'::uuid))<>1 THEN
+  IF (SELECT count(*) FROM public.owner_list_workspace_members(current_setting('ego.test_workspace_id')::uuid))<>1 THEN
     RAISE EXCEPTION 'Owner workspace member list does not include the canonical Owner';
   END IF;
-  IF (SELECT count(*) FROM public.owner_list_workspace_invitations(:'workspace_id'::uuid))<>1 THEN
+  IF (SELECT count(*) FROM public.owner_list_workspace_invitations(current_setting('ego.test_workspace_id')::uuid))<>1 THEN
     RAISE EXCEPTION 'Owner workspace invitation list did not include the new invitation';
   END IF;
 END
@@ -45,7 +47,7 @@ DO $owner_negative$
 BEGIN
   BEGIN
     PERFORM public.owner_create_workspace_invitation(
-      :'workspace_id'::uuid,'owner.role@example.invalid','owner',now()+interval '1 hour'
+      current_setting('ego.test_workspace_id')::uuid,'owner.role@example.invalid','owner',now()+interval '1 hour'
     );
     RAISE EXCEPTION 'TEST FAILURE: Owner role was assignable';
   EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
@@ -53,7 +55,7 @@ BEGIN
 
   BEGIN
     PERFORM public.owner_create_workspace_invitation(
-      :'workspace_id'::uuid,'finance.invitee@example.invalid','viewer',now()+interval '1 hour'
+      current_setting('ego.test_workspace_id')::uuid,'finance.invitee@example.invalid','viewer',now()+interval '1 hour'
     );
     RAISE EXCEPTION 'TEST FAILURE: duplicate normalized pending email was accepted';
   EXCEPTION WHEN unique_violation THEN NULL;
@@ -61,7 +63,7 @@ BEGIN
 
   BEGIN
     PERFORM public.owner_create_workspace_invitation(
-      :'workspace_id'::uuid,'expired-create@example.invalid','viewer',now()-interval '1 minute'
+      current_setting('ego.test_workspace_id')::uuid,'expired-create@example.invalid','viewer',now()-interval '1 minute'
     );
     RAISE EXCEPTION 'TEST FAILURE: expired invitation was created';
   EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
@@ -75,7 +77,7 @@ DO $non_owner$
 BEGIN
   BEGIN
     PERFORM public.owner_create_workspace_invitation(
-      :'workspace_id'::uuid,'intruder.invitee@example.invalid','viewer',now()+interval '1 hour'
+      current_setting('ego.test_workspace_id')::uuid,'intruder.invitee@example.invalid','viewer',now()+interval '1 hour'
     );
     RAISE EXCEPTION 'TEST FAILURE: noncanonical user created an invitation';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
@@ -120,11 +122,6 @@ RESET ROLE;
 
 -- Auth creates the invited user. BEFORE INSERT consumes and binds the invitation;
 -- AFTER INSERT creates an invited membership, not a new Personal workspace.
-DO $workspace_count_before$
-BEGIN
-  PERFORM 1;
-END
-$workspace_count_before$;
 INSERT INTO auth.users(id,email,email_confirmed_at,raw_user_meta_data)
 VALUES(
   '33333333-3333-4333-8333-333333333334',
@@ -138,7 +135,7 @@ DECLARE
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.workspace_members
-    WHERE workspace_id=:'workspace_id'::uuid
+    WHERE workspace_id=current_setting('ego.test_workspace_id')::uuid
       AND user_id='33333333-3333-4333-8333-333333333334'
       AND role='finance'
       AND status='invited'
@@ -158,7 +155,7 @@ BEGIN
   END IF;
   IF NOT EXISTS (
     SELECT 1 FROM ego_private.workspace_invitations
-    WHERE id=:'invitation_id'::uuid
+    WHERE id=current_setting('ego.test_invitation_id')::uuid
       AND accepted_at IS NOT NULL
       AND accepted_user_id='33333333-3333-4333-8333-333333333334'
       AND revoked_at IS NULL
@@ -180,14 +177,14 @@ DO $member_access$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.workspace_members
-    WHERE workspace_id=:'workspace_id'::uuid
+    WHERE workspace_id=current_setting('ego.test_workspace_id')::uuid
       AND user_id=auth.uid()
       AND role='finance'
       AND status='active'
   ) THEN
     RAISE EXCEPTION 'Confirmed invitee membership did not become active';
   END IF;
-  IF (SELECT count(*) FROM public.workspaces WHERE id=:'workspace_id'::uuid)<>1 THEN
+  IF (SELECT count(*) FROM public.workspaces WHERE id=current_setting('ego.test_workspace_id')::uuid)<>1 THEN
     RAISE EXCEPTION 'Active member cannot read the explicitly joined workspace';
   END IF;
   IF (SELECT count(*) FROM public.accounts WHERE owner_id='11111111-1111-4111-8111-111111111111')<>0 THEN
@@ -195,7 +192,7 @@ BEGIN
   END IF;
   BEGIN
     INSERT INTO public.workspace_members(workspace_id,user_id,role,status)
-    VALUES(:'workspace_id'::uuid,auth.uid(),'owner','active');
+    VALUES(current_setting('ego.test_workspace_id')::uuid,auth.uid(),'owner','active');
     RAISE EXCEPTION 'TEST FAILURE: member directly inserted their own Owner membership';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
@@ -208,7 +205,7 @@ RESET ROLE;
 SET ROLE authenticated;
 SELECT pg_catalog.set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',TRUE);
 SELECT public.owner_remove_workspace_member(
-  :'workspace_id'::uuid,
+  current_setting('ego.test_workspace_id')::uuid,
   '33333333-3333-4333-8333-333333333334'
 );
 RESET ROLE;
@@ -217,12 +214,12 @@ SET ROLE authenticated;
 SELECT pg_catalog.set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333334',TRUE);
 DO $member_revocation$
 BEGIN
-  IF (SELECT count(*) FROM public.workspaces WHERE id=:'workspace_id'::uuid)<>0 THEN
+  IF (SELECT count(*) FROM public.workspaces WHERE id=current_setting('ego.test_workspace_id')::uuid)<>0 THEN
     RAISE EXCEPTION 'Removed member can still see the workspace';
   END IF;
   BEGIN
     INSERT INTO public.workspace_members(workspace_id,user_id,role,status)
-    VALUES(:'workspace_id'::uuid,auth.uid(),'finance','active');
+    VALUES(current_setting('ego.test_workspace_id')::uuid,auth.uid(),'finance','active');
     RAISE EXCEPTION 'TEST FAILURE: removed member rejoined themselves';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
@@ -234,7 +231,7 @@ RESET ROLE;
 SET ROLE authenticated;
 SELECT pg_catalog.set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',TRUE);
 SELECT public.owner_create_workspace_invitation(
-  :'workspace_id'::uuid,
+  current_setting('ego.test_workspace_id')::uuid,
   'revoked.invitee@example.invalid',
   'viewer',
   now()+interval '1 hour'
@@ -263,7 +260,7 @@ VALUES('historical.invitee@example.invalid','11111111-1111-4111-8111-11111111111
        'viewer',now()+interval '1 hour');
 INSERT INTO ego_private.workspace_invitations(email,invited_by,role,expires_at,workspace_id)
 VALUES('expired.invitee@example.invalid','11111111-1111-4111-8111-111111111111',
-       'viewer',now()-interval '1 minute',:'workspace_id'::uuid);
+       'viewer',now()-interval '1 minute',current_setting('ego.test_workspace_id')::uuid);
 
 DO $historical_and_expired$
 BEGIN
