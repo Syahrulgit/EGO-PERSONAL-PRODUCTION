@@ -234,7 +234,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
   const totalNotifications =
     pendingCommands.length + reminderAlertsCount + budgetSummary.attentionCount;
 
-  const ownerName = auth?.owner?.full_name?.trim() || "Owner Utama";
+  const ownerName = auth?.owner?.full_name?.trim() || "Pengguna EGO";
   const isMenuRouteActive =
     pathname.startsWith("/anggaran") ||
     pathname.startsWith("/analitik") ||
