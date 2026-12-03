@@ -55,6 +55,7 @@ import {
   normalizeReminderOffsets,
 } from "./src/lib/reminders";
 import {
+  createAdminSupabaseClient,
   createAuthedSupabaseClient,
   getPublicSupabaseConfig,
   isServerSupabaseConfigured,
@@ -118,6 +119,7 @@ const aiSearchRateLimiter = createPersistentLoginRateLimiter("ai-search", 20, 60
 const aiTtsRateLimiter = createPersistentLoginRateLimiter("ai-tts", 20, 60 * 1000);
 const aiReceiptRateLimiter = createPersistentLoginRateLimiter("ai-receipt", 6, 60 * 1000);
 const aiAdvisorRateLimiter = createPersistentLoginRateLimiter("ai-advisor", 10, 60 * 1000);
+const ownerInviteRateLimiter = createPersistentLoginRateLimiter("owner-invite", 5, 60 * 60 * 1000);
 
 function extractToken(req: express.Request): string | undefined {
   return extractSessionTokenFromHeaders({
@@ -381,6 +383,230 @@ async function startServer(): Promise<void> {
       res.status(503).json({ error: "Tiket sesi suara sementara tidak dapat dibuat." });
     }
   });
+
+  const isUuid = (value: string) =>
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+
+  app.get("/api/owner/workspaces", requireCanonicalOwner, async (req, res) => {
+    const token = extractToken(req);
+    const client = token ? createAuthedSupabaseClient(token) : null;
+    if (!client) {
+      res.status(503).json({ error: "Workspace hanya tersedia saat koneksi Supabase aktif." });
+      return;
+    }
+    const ownerId = (req as express.Request & { ownerId?: string }).ownerId;
+    const { data, error } = await client
+      .from("workspaces")
+      .select("id,name,workspace_type,created_at")
+      .eq("created_by", ownerId)
+      .order("created_at", { ascending: true });
+    if (error) {
+      res.status(500).json({ error: "Daftar workspace tidak dapat dimuat." });
+      return;
+    }
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ workspaces: data ?? [] });
+  });
+
+  app.post("/api/owner/workspaces", requireCanonicalOwner, async (req, res) => {
+    const name = String(req.body?.name ?? "").trim();
+    if (name.length < 2 || name.length > 80) {
+      res.status(400).json({ error: "Nama organisasi harus 2-80 karakter." });
+      return;
+    }
+    const token = extractToken(req);
+    const client = token ? createAuthedSupabaseClient(token) : null;
+    if (!client) {
+      res.status(503).json({ error: "Koneksi Supabase Owner tidak tersedia." });
+      return;
+    }
+    const { data, error } = await client.rpc("owner_create_organization_workspace", {
+      p_name: name,
+    });
+    if (error || typeof data !== "string") {
+      res.status(400).json({ error: error?.message ?? "Workspace organisasi gagal dibuat." });
+      return;
+    }
+    res.setHeader("Cache-Control", "no-store");
+    res.status(201).json({ workspaceId: data, name, workspaceType: "organization" });
+  });
+
+  app.get("/api/owner/workspaces/:workspaceId/members", requireCanonicalOwner, async (req, res) => {
+    const workspaceId = String(req.params.workspaceId ?? "");
+    if (!isUuid(workspaceId)) {
+      res.status(400).json({ error: "ID workspace tidak valid." });
+      return;
+    }
+    const token = extractToken(req);
+    const client = token ? createAuthedSupabaseClient(token) : null;
+    if (!client) {
+      res.status(503).json({ error: "Koneksi Supabase Owner tidak tersedia." });
+      return;
+    }
+    const { data, error } = await client.rpc("owner_list_workspace_members", {
+      p_workspace_id: workspaceId,
+    });
+    if (error) {
+      res.status(400).json({ error: error.message });
+      return;
+    }
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ members: data ?? [] });
+  });
+
+  app.get("/api/owner/workspaces/:workspaceId/invitations", requireCanonicalOwner, async (req, res) => {
+    const workspaceId = String(req.params.workspaceId ?? "");
+    if (!isUuid(workspaceId)) {
+      res.status(400).json({ error: "ID workspace tidak valid." });
+      return;
+    }
+    const token = extractToken(req);
+    const client = token ? createAuthedSupabaseClient(token) : null;
+    if (!client) {
+      res.status(503).json({ error: "Koneksi Supabase Owner tidak tersedia." });
+      return;
+    }
+    const { data, error } = await client.rpc("owner_list_workspace_invitations", {
+      p_workspace_id: workspaceId,
+    });
+    if (error) {
+      res.status(400).json({ error: error.message });
+      return;
+    }
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ invitations: data ?? [] });
+  });
+
+  app.post(
+    "/api/owner/workspace-invitations",
+    requireCanonicalOwner,
+    rateLimitOwnerRequests(ownerInviteRateLimiter, "Batas undangan tercapai: maksimal 5 undangan per jam."),
+    async (req, res) => {
+      const email = String(req.body?.email ?? "").trim().toLowerCase();
+      const workspaceId = String(req.body?.workspaceId ?? "");
+      const role = String(req.body?.role ?? "");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+        res.status(400).json({ error: "Alamat email undangan tidak valid." });
+        return;
+      }
+      if (!isUuid(workspaceId) || !["finance", "viewer", "member"].includes(role)) {
+        res.status(400).json({ error: "Workspace atau peran undangan tidak valid." });
+        return;
+      }
+
+      const token = extractToken(req);
+      const client = token ? createAuthedSupabaseClient(token) : null;
+      const admin = createAdminSupabaseClient();
+      if (!client) {
+        res.status(503).json({ error: "Koneksi Supabase Owner tidak tersedia." });
+        return;
+      }
+      if (!admin) {
+        res.status(503).json({
+          error: "Undangan email belum aktif. Kunci Supabase Auth Admin belum dikonfigurasi di server.",
+        });
+        return;
+      }
+
+      const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+      const { data: invitationId, error: createError } = await client.rpc(
+        "owner_create_workspace_invitation",
+        {
+          p_workspace_id: workspaceId,
+          p_email: email,
+          p_role: role,
+          p_expires_at: expiresAt,
+        }
+      );
+      if (createError || typeof invitationId !== "string") {
+        res.status(400).json({ error: createError?.message ?? "Undangan tidak dapat dibuat." });
+        return;
+      }
+
+      const { data: inviteData, error: inviteError } =
+        await admin.auth.admin.inviteUserByEmail(email);
+      if (inviteError) {
+        const { data: revokedUserId } = await client.rpc(
+          "owner_revoke_workspace_invitation",
+          { p_invitation_id: invitationId }
+        );
+        const userId = inviteData.user?.id ?? revokedUserId;
+        if (typeof userId === "string") {
+          await admin.auth.admin.deleteUser(userId);
+        }
+        res.status(502).json({ error: "Supabase gagal mengirim undangan. Undangan sementara telah dicabut." });
+        return;
+      }
+
+      res.setHeader("Cache-Control", "no-store");
+      res.status(201).json({
+        invitationId,
+        email,
+        role,
+        workspaceId,
+        expiresAt,
+        status: inviteData.user?.email_confirmed_at ? "active" : "invited",
+      });
+    }
+  );
+
+  app.delete("/api/owner/workspace-invitations/:invitationId", requireCanonicalOwner, async (req, res) => {
+    const invitationId = String(req.params.invitationId ?? "");
+    if (!isUuid(invitationId)) {
+      res.status(400).json({ error: "ID undangan tidak valid." });
+      return;
+    }
+    const token = extractToken(req);
+    const client = token ? createAuthedSupabaseClient(token) : null;
+    const admin = createAdminSupabaseClient();
+    if (!client || !admin) {
+      res.status(503).json({ error: "Koneksi Supabase Auth Admin tidak tersedia." });
+      return;
+    }
+    const { data: userId, error } = await client.rpc("owner_revoke_workspace_invitation", {
+      p_invitation_id: invitationId,
+    });
+    if (error) {
+      res.status(400).json({ error: error.message });
+      return;
+    }
+    if (typeof userId === "string") {
+      const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
+      if (deleteError) {
+        res.status(502).json({ error: "Undangan dicabut, tetapi akun undangan belum dapat dihapus. Akun tetap tanpa akses workspace." });
+        return;
+      }
+    }
+    res.status(204).end();
+  });
+
+  app.delete(
+    "/api/owner/workspaces/:workspaceId/members/:userId",
+    requireCanonicalOwner,
+    async (req, res) => {
+      const workspaceId = String(req.params.workspaceId ?? "");
+      const userId = String(req.params.userId ?? "");
+      if (!isUuid(workspaceId) || !isUuid(userId)) {
+        res.status(400).json({ error: "ID workspace atau anggota tidak valid." });
+        return;
+      }
+      const token = extractToken(req);
+      const client = token ? createAuthedSupabaseClient(token) : null;
+      if (!client) {
+        res.status(503).json({ error: "Koneksi Supabase Owner tidak tersedia." });
+        return;
+      }
+      const { error } = await client.rpc("owner_remove_workspace_member", {
+        p_workspace_id: workspaceId,
+        p_user_id: userId,
+      });
+      if (error) {
+        res.status(400).json({ error: error.message });
+        return;
+      }
+      res.status(204).end();
+    }
+  );
 
   // =========================================================
   // AUTH ROUTES (SINGLE-OWNER GUARD)
