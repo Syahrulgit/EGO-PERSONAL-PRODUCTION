@@ -1194,7 +1194,7 @@ export function OwnerControlPage() {
                     Kirim undangan
                   </button>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Maksimal 5 undangan per jam. Tautan berlaku 1 jam.
+                    Maksimal 2 undangan per jam. Kuota email Auth Supabase berlaku untuk seluruh project; tanpa SMTP khusus, hanya alamat anggota organisasi Supabase yang dapat menerima. Tautan berlaku 1 jam.
                   </p>
                 </form>
               </div>
