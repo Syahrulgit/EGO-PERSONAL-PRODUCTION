@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchAllPages } from "./paginated-fetch";
+import { CANONICAL_EGO_OWNER_ID } from "./owner-identity";
 import { identityScopedQueryKey } from "./private-query-keys";
 import { advanceDueDate, computeAccountBalances, roundCurrency, todayISO } from "./finance";
 import { fromDatabaseAccountType, toDatabaseAccountType } from "./account-types";
@@ -139,7 +140,7 @@ async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   return data;
 }
 
-export const CANONICAL_EGO_OWNER_ID = "a20acd2c-ffdf-4d58-a52e-7247447c9b16";
+export { CANONICAL_EGO_OWNER_ID } from "./owner-identity";
 
 export interface AuthStatusResponse {
   hasOwner: boolean;
