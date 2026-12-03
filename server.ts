@@ -2810,7 +2810,7 @@ async function startServer(): Promise<void> {
   const isProd = process.env.NODE_ENV === "production" && fs.existsSync(distDir);
 
   const rejectWebSocketUpgrade = (
-    socket: import("node:net").Socket,
+    socket: import("node:stream").Duplex,
     status: 400 | 401 | 403 | 503,
     reason: string
   ) => {
