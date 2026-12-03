@@ -225,6 +225,18 @@ jobs:
         env:
           PGPASSWORD: ego_test_only
         run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/tests/ego_workspace_invitation_contract.sql
+      - name: Apply workspace finance isolation only to isolated fixture
+        env:
+          PGPASSWORD: ego_test_only
+        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261203160000_ego_workspace_finance_isolation.sql
+      - name: Verify explicit finance sharing, RLS and cross-workspace integrity
+        env:
+          PGPASSWORD: ego_test_only
+        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/tests/ego_workspace_finance_isolation_contract.sql
+      - name: Roll back workspace finance isolation in isolated fixture
+        env:
+          PGPASSWORD: ego_test_only
+        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f docs/ego-workspace-finance-isolation-rollback.sql
       - name: Roll back canonical Owner authorization in isolated fixture
         env:
           PGPASSWORD: ego_test_only
@@ -374,6 +386,30 @@ jobs:
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/ego_workspace_invitation_contract.sql
+      - name: Apply workspace finance isolation only to disposable local stack
+        env:
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGUSER: postgres
+          PGDATABASE: postgres
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261203160000_ego_workspace_finance_isolation.sql
+      - name: Verify explicit finance sharing, RLS and cross-workspace integrity on local stack
+        env:
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGUSER: postgres
+          PGDATABASE: postgres
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/ego_workspace_finance_isolation_contract.sql
+      - name: Roll back workspace finance isolation only in disposable local stack
+        env:
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: 54322
+          PGUSER: postgres
+          PGDATABASE: postgres
+        run: psql -v ON_ERROR_STOP=1 -f docs/ego-workspace-finance-isolation-rollback.sql
       - name: Roll back canonical Owner authorization only in disposable local stack
         env:
           PGPASSWORD: postgres
