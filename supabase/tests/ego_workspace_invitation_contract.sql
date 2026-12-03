@@ -156,6 +156,19 @@ RESET ROLE;
 
 -- Auth creates the invited user. BEFORE INSERT consumes and binds the invitation;
 -- AFTER INSERT creates an invited membership, not a new Personal workspace.
+DO $trigger_inventory$
+DECLARE
+  v_triggers text;
+BEGIN
+  SELECT string_agg(tg.tgname || ' => ' || pg_get_triggerdef(tg.oid), ' | ')
+    INTO v_triggers
+  FROM pg_trigger AS tg
+  WHERE tg.tgrelid='auth.users'::regclass AND NOT tg.tgisinternal;
+  RAISE NOTICE 'Auth user triggers before invitation: %', v_triggers;
+  RAISE NOTICE 'Canonical Owner fixture ID: %',
+    (SELECT owner_id FROM ego_authz.owner_identity WHERE singleton IS TRUE);
+END
+$trigger_inventory$;
 INSERT INTO auth.users(id,email,email_confirmed_at,raw_user_meta_data)
 VALUES(
   '33333333-3333-4333-8333-333333333334',
@@ -184,8 +197,12 @@ BEGIN
     RAISE EXCEPTION 'Invitee received Owner membership';
   END IF;
   SELECT count(*) INTO v_count FROM public.workspaces WHERE workspace_type='personal';
+  RAISE NOTICE 'Personal workspaces after invite: %; workspace rows: %',
+    v_count,
+    (SELECT string_agg(workspace_type || ':' || created_by::text, ',')
+     FROM public.workspaces);
   IF v_count<>1 THEN
-    RAISE EXCEPTION 'Invitee creation provisioned another Personal workspace';
+    RAISE EXCEPTION 'Invitee creation provisioned another Personal workspace (count=%)',v_count;
   END IF;
   IF NOT EXISTS (
     SELECT 1
