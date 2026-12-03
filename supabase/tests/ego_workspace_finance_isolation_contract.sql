@@ -252,6 +252,29 @@ VALUES(
 -- foreign keys reject cross-workspace references.
 SELECT public.owner_create_organization_workspace('Other isolated workspace') AS other_workspace_id \gset
 SELECT pg_catalog.set_config('ego.test_other_workspace_id', :'other_workspace_id', TRUE);
+DO $one_time_link$
+DECLARE v_preview jsonb;
+BEGIN
+  v_preview:=public.owner_preview_finance_workspace_share(current_setting('ego.test_other_workspace_id')::uuid);
+  IF (v_preview->>'can_link')::boolean IS NOT FALSE THEN
+    RAISE EXCEPTION 'Owner preview allowed switching the linked finance workspace';
+  END IF;
+  BEGIN
+    PERFORM public.owner_link_finance_data_to_workspace(
+      current_setting('ego.test_other_workspace_id')::uuid,TRUE,'BAGIKAN DATA KEUANGAN'
+    );
+    RAISE EXCEPTION 'TEST FAILURE: Owner switched finance workspace without migration';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    PERFORM public.owner_link_finance_data_to_workspace(
+      current_setting('ego.test_workspace_id')::uuid,FALSE,'BAGIKAN DATA KEUANGAN'
+    );
+    RAISE EXCEPTION 'TEST FAILURE: finance share accepted without explicit confirmation';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END
+$one_time_link$;
 RESET ROLE;
 INSERT INTO public.accounts(id,owner_id,workspace_id,account_name,account_type,opening_balance)
 VALUES(
@@ -325,6 +348,12 @@ BEGIN
       current_setting('ego.test_workspace_id')::uuid,TRUE,'BAGIKAN DATA KEUANGAN'
     );
     RAISE EXCEPTION 'TEST FAILURE: finance member called Owner link RPC';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM 1 FROM ego_authz.owner_finance_workspace;
+    RAISE EXCEPTION 'TEST FAILURE: finance member read private finance workspace link';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 END
