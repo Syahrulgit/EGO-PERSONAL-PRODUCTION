@@ -212,7 +212,7 @@ async function requireCanonicalOwner(
     res.status(401).json({ error: "Autentikasi Owner diperlukan." });
     return;
   }
-  if (verified.ownerId !== CANONICAL_EGO_OWNER_ID) {
+  if (verified.mode === "supabase" && verified.ownerId !== CANONICAL_EGO_OWNER_ID) {
     res.status(403).json({ error: "Fitur AI pribadi hanya tersedia untuk Owner utama." });
     return;
   }
@@ -262,7 +262,10 @@ async function getTrustedOwnerAccounts(token: string | undefined): Promise<Accou
     if (!client) throw new Error("Sesi Supabase Owner tidak tersedia.");
     const { data, error } = await client.from("accounts").select("*").eq("is_active", true);
     if (error) throw new Error(`Akun Owner tidak dapat diverifikasi: ${error.message}`);
-    return (data ?? []) as Account[];
+    return ((data ?? []) as Array<Account & { account_type: string }>).map((account) => ({
+      ...account,
+      account_type: fromDatabaseAccountType(account.account_type),
+    }));
   }
   return loadVault().accounts.filter((account) => account.is_active);
 }
