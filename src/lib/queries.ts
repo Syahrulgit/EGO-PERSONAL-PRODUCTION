@@ -2710,6 +2710,7 @@ export interface OwnerWorkspaceInvitationRecord {
   email: string;
   role: "finance" | "viewer" | "member";
   workspace_id: string;
+  accepted_user_id: string | null;
   expires_at: string;
   accepted_at: string | null;
   revoked_at: string | null;
@@ -2778,7 +2779,7 @@ export function useCreateWorkspaceInvitation() {
         "/api/owner/workspace-invitations",
         { method: "POST", body: JSON.stringify(input) }
       ),
-    onSuccess: (_result, input) => {
+    onSuccess: () => {
       void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaceInvitations });
       void qc.invalidateQueries({ queryKey: egoKeys.ownerWorkspaceMembers });
     },
