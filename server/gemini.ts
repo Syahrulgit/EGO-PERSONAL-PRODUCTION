@@ -616,6 +616,7 @@ export async function attachLiveVoiceSession(
     return;
   }
   const ownerId = verified.ownerId;
+  let ai: GoogleGenAI;
   let session: Awaited<ReturnType<typeof ai.live.connect>> | null = null;
   let closed = false;
 
@@ -629,7 +630,6 @@ export async function attachLiveVoiceSession(
     }
   });
 
-  let ai: GoogleGenAI;
   try {
     ai = getAIClient();
   } catch (err) {
