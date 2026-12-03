@@ -170,11 +170,51 @@ CREATE TABLE public.owner_commands (
   parsed_draft jsonb
 );
 
+-- Minimal personal-reference tables for cross-account integrity contracts.
+CREATE TABLE public.category_budgets (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id)
+);
+CREATE TABLE public.budget_alert_logs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id),
+  budget_id uuid REFERENCES public.category_budgets(id) ON DELETE SET NULL
+);
+CREATE TABLE public.recurring_bills (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id),
+  account_id uuid REFERENCES public.accounts(id) ON DELETE SET NULL
+);
+CREATE TABLE public.savings_goals (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id),
+  linked_account_id uuid REFERENCES public.accounts(id) ON DELETE SET NULL
+);
+CREATE TABLE public.financial_reminders (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id),
+  linked_account_id uuid REFERENCES public.accounts(id) ON DELETE SET NULL,
+  linked_goal_id uuid REFERENCES public.savings_goals(id) ON DELETE SET NULL,
+  linked_debt_id uuid REFERENCES public.debts(id) ON DELETE SET NULL,
+  linked_bill_id uuid REFERENCES public.recurring_bills(id) ON DELETE SET NULL
+);
+CREATE TABLE public.financial_reminder_logs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id),
+  reminder_id uuid REFERENCES public.financial_reminders(id) ON DELETE SET NULL
+);
+
 ALTER TABLE public.accounts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.debts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.debt_payment_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.owner_commands ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.category_budgets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.budget_alert_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.recurring_bills ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.savings_goals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.financial_reminders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.financial_reminder_logs ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY accounts_owner ON public.accounts
   FOR ALL TO authenticated USING (owner_id = auth.uid()) WITH CHECK (owner_id = auth.uid());
@@ -186,12 +226,27 @@ CREATE POLICY debt_logs_owner ON public.debt_payment_logs
   FOR ALL TO authenticated USING (owner_id = auth.uid()) WITH CHECK (owner_id = auth.uid());
 CREATE POLICY owner_commands_owner ON public.owner_commands
   FOR ALL TO authenticated USING (owner_id = auth.uid()) WITH CHECK (owner_id = auth.uid());
+CREATE POLICY category_budgets_owner ON public.category_budgets
+  FOR ALL TO authenticated USING (owner_id = auth.uid()) WITH CHECK (owner_id = auth.uid());
+CREATE POLICY budget_alert_logs_owner ON public.budget_alert_logs
+  FOR ALL TO authenticated USING (owner_id = auth.uid()) WITH CHECK (owner_id = auth.uid());
+CREATE POLICY recurring_bills_owner ON public.recurring_bills
+  FOR ALL TO authenticated USING (owner_id = auth.uid()) WITH CHECK (owner_id = auth.uid());
+CREATE POLICY savings_goals_owner ON public.savings_goals
+  FOR ALL TO authenticated USING (owner_id = auth.uid()) WITH CHECK (owner_id = auth.uid());
+CREATE POLICY financial_reminders_owner ON public.financial_reminders
+  FOR ALL TO authenticated USING (owner_id = auth.uid()) WITH CHECK (owner_id = auth.uid());
+CREATE POLICY financial_reminder_logs_owner ON public.financial_reminder_logs
+  FOR ALL TO authenticated USING (owner_id = auth.uid()) WITH CHECK (owner_id = auth.uid());
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT USAGE ON SCHEMA auth TO authenticated;
 GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.accounts, public.debts, public.transactions,
   public.debt_payment_logs, public.owner_commands TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.category_budgets, public.budget_alert_logs,
+  public.recurring_bills, public.savings_goals, public.financial_reminders,
+  public.financial_reminder_logs TO authenticated;
 GRANT DELETE ON public.debt_payment_logs TO authenticated;
 
 -- Model the live PERSONAL column-only grants separately from table grants.
@@ -244,6 +299,20 @@ INSERT INTO public.debts (id, owner_id, creditor, original_amount, outstanding_b
   ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','11111111-1111-4111-8111-111111111111','Test creditor',100.00,100.00,'active'),
   ('ffffffff-ffff-4fff-8fff-ffffffffffff','11111111-1111-4111-8111-111111111111','Concurrent creditor',50.00,50.00,'active'),
   ('99999999-9999-4999-8999-999999999999','22222222-2222-4222-8222-222222222222','Other owner debt',100.00,100.00,'active');
+
+INSERT INTO public.category_budgets (id,owner_id) VALUES
+  ('a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1','11111111-1111-4111-8111-111111111111'),
+  ('b2b2b2b2-b2b2-42b2-82b2-b2b2b2b2b2b2','22222222-2222-4222-8222-222222222222');
+INSERT INTO public.recurring_bills (id,owner_id,account_id) VALUES
+  ('c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1','11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  ('d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2','22222222-2222-4222-8222-222222222222','cccccccc-cccc-4ccc-8ccc-cccccccccccc');
+INSERT INTO public.savings_goals (id,owner_id,linked_account_id) VALUES
+  ('e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1','11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  ('f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2','22222222-2222-4222-8222-222222222222','cccccccc-cccc-4ccc-8ccc-cccccccccccc');
+INSERT INTO public.financial_reminders
+  (id,owner_id,linked_account_id,linked_goal_id,linked_debt_id,linked_bill_id) VALUES
+  ('a2a2a2a2-a2a2-42a2-82a2-a2a2a2a2a2a2','11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1e1','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1'),
+  ('b3b3b3b3-b3b3-43b3-83b3-b3b3b3b3b3b3','22222222-2222-4222-8222-222222222222','cccccccc-cccc-4ccc-8ccc-cccccccccccc','f2f2f2f2-f2f2-42f2-82f2-f2f2f2f2f2f2','99999999-9999-4999-8999-999999999999','d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2');
 
 INSERT INTO public.owner_commands (id, owner_id, command_text, status, parsed_draft) VALUES
   ('12121212-1212-4121-8121-121212121212','11111111-1111-4111-8111-111111111111',
