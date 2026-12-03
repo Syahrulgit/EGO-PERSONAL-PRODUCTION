@@ -66,7 +66,8 @@ BEGIN
   ) THEN
     ALTER TABLE ego_private.workspace_invitations
       ADD CONSTRAINT workspace_invitations_accepted_user_id_fkey
-      FOREIGN KEY (accepted_user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
+      FOREIGN KEY (accepted_user_id) REFERENCES auth.users(id)
+      ON DELETE SET NULL DEFERRABLE INITIALLY DEFERRED;
   END IF;
 END
 $constraints$;
