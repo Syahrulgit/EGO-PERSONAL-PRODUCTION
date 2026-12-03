@@ -59,24 +59,14 @@ BEGIN
       FOREIGN KEY (workspace_id) REFERENCES public.workspaces(id) ON DELETE CASCADE;
   END IF;
 
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_constraint
-    WHERE conrelid='ego_private.workspace_invitations'::regclass
-      AND conname='workspace_invitations_accepted_user_id_fkey'
-  ) THEN
-    ALTER TABLE ego_private.workspace_invitations
-      ADD CONSTRAINT workspace_invitations_accepted_user_id_fkey
-      FOREIGN KEY (accepted_user_id) REFERENCES auth.users(id)
-      ON DELETE SET NULL DEFERRABLE INITIALLY DEFERRED;
-  END IF;
 END
 $constraints$;
 
--- The BEFORE INSERT Auth guard binds accepted_user_id before auth.users contains
--- the new row. Defer this FK until the same Auth transaction has inserted it.
+-- accepted_user_id is assigned by the BEFORE INSERT Auth guard, before the
+-- referenced auth.users row exists. Keep this binding trigger-enforced rather
+-- than using an immediate FK that rejects the atomic Auth insert.
 ALTER TABLE ego_private.workspace_invitations
-  ALTER CONSTRAINT workspace_invitations_accepted_user_id_fkey
-  DEFERRABLE INITIALLY DEFERRED;
+  DROP CONSTRAINT IF EXISTS workspace_invitations_accepted_user_id_fkey;
 
 CREATE UNIQUE INDEX IF NOT EXISTS workspace_invitations_one_pending_email
   ON ego_private.workspace_invitations (lower(email))
