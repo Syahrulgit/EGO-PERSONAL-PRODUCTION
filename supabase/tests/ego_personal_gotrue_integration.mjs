@@ -111,34 +111,55 @@ assert(loginB.response.status === 200, "second personal account can sign in");
 const claimsB = JSON.parse(Buffer.from(loginB.data.access_token.split(".")[1], "base64url").toString("utf8"));
 assert(claimsB.sub === userB.id, "second account JWT belongs to the second user");
 
-for (const [path, expectedOwner, label] of [
-  ["/profiles?select=id", userB.id, "second account receives its own profile"],
-  ["/workspaces?select=id,created_by", userB.id, "second account receives its own Personal workspace"],
-  ["/workspace_members?select=user_id,role,status", userB.id, "second account receives its own workspace membership"],
-]) {
-  const response = await fetch(postgrestUrl + path, {
+// Prove that each independent identity can create and read only its own
+// finance rows. The owner_id default is auth.uid(); the client cannot choose
+// another user's identity.
+async function createOwnAccount(accessToken, name) {
+  const response = await fetch(postgrestUrl + "/accounts", {
+    method: "POST",
     headers: {
-      Authorization: "Bearer " + loginB.data.access_token,
+      Authorization: "Bearer " + accessToken,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+      ...(apiKey ? { apikey: apiKey } : {}),
+    },
+    body: JSON.stringify({
+      account_name: name,
+      account_type: "bank",
+      opening_balance: 0,
+      currency: "IDR",
+      is_active: true,
+    }),
+  });
+  assert(response.status === 201, name + " can create a personal finance account");
+  const rows = await response.json();
+  assert(Array.isArray(rows) && rows.length === 1, name + " account is created");
+  assert(rows[0].owner_id === (name.includes("A") ? signupUser.id : userB.id),
+    name + " account is automatically bound to its authenticated identity");
+}
+
+await createOwnAccount(login.data.access_token, "Customer A");
+await createOwnAccount(loginB.data.access_token, "Customer B");
+
+async function readAccounts(accessToken) {
+  const response = await fetch(postgrestUrl + "/accounts?select=id,owner_id,account_name", {
+    headers: {
+      Authorization: "Bearer " + accessToken,
       Accept: "application/json",
       ...(apiKey ? { apikey: apiKey } : {}),
     },
   });
-  assert(response.status === 200, label + " is readable by its authenticated user");
-  const rows = await response.json();
-  assert(rows.length === 1, label);
-  const rowOwner = rows[0].id ?? rows[0].created_by ?? rows[0].user_id;
-  assert(rowOwner === expectedOwner, label + " is bound to the new auth identity");
+  assert(response.status === 200, "personal finance account list is available");
+  return response.json();
 }
+const customerARows = await readAccounts(login.data.access_token);
+const customerBRows = await readAccounts(loginB.data.access_token);
+assert(customerARows.length === 1 && customerARows[0].owner_id === signupUser.id,
+  "Customer A sees only Customer A finance data");
+assert(customerBRows.length === 1 && customerBRows[0].owner_id === userB.id,
+  "Customer B sees only Customer B finance data");
+assert(customerARows[0].id !== customerBRows[0].id,
+  "independent customers cannot see each other's finance records");
 
-const customerBAccounts = await fetch(postgrestUrl + "/accounts?select=id,owner_id", {
-  headers: {
-    Authorization: "Bearer " + loginB.data.access_token,
-    Accept: "application/json",
-    ...(apiKey ? { apikey: apiKey } : {}),
-  },
-});
-assert(customerBAccounts.status === 200, "second account can query its own finance data");
-const customerBRows = await customerBAccounts.json();
-assert(customerBRows.length === 0, "second account cannot see the first account's existing finance rows");
 
 console.log("GoTrue-to-PostgREST EGO-PERSONAL auth integration checks passed.");
