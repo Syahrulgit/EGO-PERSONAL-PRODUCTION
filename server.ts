@@ -526,13 +526,24 @@ async function startServer(): Promise<void> {
       const { data: inviteData, error: inviteError } =
         await admin.auth.admin.inviteUserByEmail(email);
       if (inviteError) {
-        const { data: revokedUserId } = await client.rpc(
+        const { data: revokedUserId, error: revokeError } = await client.rpc(
           "owner_revoke_workspace_invitation",
           { p_invitation_id: invitationId }
         );
-        const userId = revokedUserId;
-        if (typeof userId === "string") {
-          await admin.auth.admin.deleteUser(userId);
+        if (revokeError) {
+          res.status(502).json({
+            error: "Supabase gagal mengirim email dan pembersihan undangan belum terverifikasi. Periksa status undangan sebelum mencoba ulang.",
+          });
+          return;
+        }
+        if (typeof revokedUserId === "string") {
+          const { error: deleteError } = await admin.auth.admin.deleteUser(revokedUserId);
+          if (deleteError) {
+            res.status(502).json({
+              error: "Undangan sudah dicabut; akun sementara belum terhapus, tetapi tidak dapat memperoleh akses workspace.",
+            });
+            return;
+          }
         }
         res.status(502).json({ error: "Supabase gagal mengirim undangan. Undangan sementara telah dicabut." });
         return;
