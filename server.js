@@ -2233,11 +2233,25 @@ function verifyMutationOrigin(req, res, next) {
   }
   res.status(403).json({ error: "Asal permintaan tidak diizinkan." });
 }
+async function requireAuthenticatedUser(req, res, next) {
+  const token = extractToken(req);
+  const verified = await verifyOwnerToken(token);
+  if (!verified) {
+    res.status(401).json({ error: "Autentikasi diperlukan." });
+    return;
+  }
+  req.ownerId = verified.ownerId;
+  next();
+}
 async function requireOwner(req, res, next) {
   const token = extractToken(req);
   const verified = await verifyOwnerToken(token);
   if (!verified) {
-    res.status(401).json({ error: "Autentikasi Owner diperlukan." });
+    res.status(401).json({ error: "Autentikasi diperlukan." });
+    return;
+  }
+  if (verified.mode !== "local") {
+    res.status(403).json({ error: "Endpoint penyimpanan lokal tidak tersedia untuk akun Supabase." });
     return;
   }
   req.ownerId = verified.ownerId;
@@ -3315,7 +3329,7 @@ async function startServer() {
     saveVault(db);
     res.json(db.preferences);
   });
-  app.post("/api/ai/search", requireOwner, async (req, res) => {
+  app.post("/api/ai/search", requireAuthenticatedUser, async (req, res) => {
     try {
       const query = String(req.body?.query ?? "").trim();
       if (!query) {
@@ -3332,7 +3346,7 @@ async function startServer() {
       });
     }
   });
-  app.post("/api/ai/tts", requireOwner, async (req, res) => {
+  app.post("/api/ai/tts", requireAuthenticatedUser, async (req, res) => {
     try {
       const text = String(req.body?.text ?? "").trim();
       if (!text) {
@@ -3350,7 +3364,7 @@ async function startServer() {
       });
     }
   });
-  app.post("/api/ai/scan-receipt", requireOwner, async (req, res) => {
+  app.post("/api/ai/scan-receipt", requireAuthenticatedUser, async (req, res) => {
     try {
       const imageBase64 = String(req.body?.imageBase64 ?? "");
       const mimeType = String(req.body?.mimeType ?? "image/jpeg");
@@ -3361,9 +3375,12 @@ async function startServer() {
       // In Supabase mode, always use accounts fetched with the caller's JWT.
       // Never fall back to the shared local vault when a customer has no accounts.
       const token = extractToken(req);
-      const authedSupabase = token ? createAuthedSupabaseClient(token) : null;
       let accounts = [];
-      if (authedSupabase) {
+      if (isServerSupabaseConfigured()) {
+        const authedSupabase = token ? createAuthedSupabaseClient(token) : null;
+        if (!authedSupabase) {
+          throw new Error("Sesi Supabase tidak tersedia untuk pemindaian struk.");
+        }
         const { data, error } = await authedSupabase.from("accounts").select("*");
         if (error) {
           throw new Error("Gagal memuat daftar akun pribadi untuk pemindaian struk.");
@@ -3383,7 +3400,7 @@ async function startServer() {
       });
     }
   });
-  app.post("/api/ai/advisor", requireOwner, async (req, res) => {
+  app.post("/api/ai/advisor", requireAuthenticatedUser, async (req, res) => {
     try {
       const question = String(req.body?.question ?? "").trim();
       const contextBrief = String(req.body?.contextBrief ?? "").trim();
