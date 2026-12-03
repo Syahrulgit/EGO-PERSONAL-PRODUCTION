@@ -167,6 +167,42 @@ export function createAuthedSupabaseClient(token: string): SupabaseClient | null
   });
 }
 
+/**
+ * Server-only Supabase Auth Admin client. Never expose this key through the
+ * public config endpoint or a browser bundle.
+ */
+export function createAdminSupabaseClient(): SupabaseClient | null {
+  const creds = getSupabaseCredentials();
+  if (!creds) return null;
+
+  const candidates = [
+    process.env.SUPABASE_SECRET_KEY,
+    process.env.SUPABASE_SERVICE_ROLE_KEY,
+  ];
+  const adminKey = candidates.map((value) => (value ?? "").trim()).find((value) => {
+    if (value.startsWith("sb_secret_")) return value.length >= 24;
+    const parts = value.split(".");
+    if (parts.length !== 3 || parts.some((part) => !part)) return false;
+    try {
+      const payload = JSON.parse(
+        Buffer.from(parts[1], "base64url").toString("utf8")
+      ) as { role?: unknown };
+      return payload?.role === "service_role";
+    } catch {
+      return false;
+    }
+  });
+  if (!adminKey) return null;
+
+  return createClient(creds.url, adminKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+}
+
 export async function verifyOwnerToken(
   token: string | undefined
 ): Promise<{ ownerId: string; mode: "supabase" | "local" } | null> {
