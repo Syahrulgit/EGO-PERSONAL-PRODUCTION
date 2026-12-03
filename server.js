@@ -3358,18 +3358,20 @@ async function startServer() {
         res.status(400).json({ error: "Foto struk wajib diunggah sebelum dianalisis." });
         return;
       }
-      const providedAccounts = Array.isArray(req.body?.accounts) ? req.body.accounts : null;
-      let accounts = providedAccounts ?? [];
-      if (accounts.length === 0) {
-        const token = extractToken(req);
-        const authedSupabase = token ? createAuthedSupabaseClient(token) : null;
-        if (authedSupabase) {
-          const { data } = await authedSupabase.from("accounts").select("*");
-          accounts = data ?? [];
+      // In Supabase mode, always use accounts fetched with the caller's JWT.
+      // Never fall back to the shared local vault when a customer has no accounts.
+      const token = extractToken(req);
+      const authedSupabase = token ? createAuthedSupabaseClient(token) : null;
+      let accounts = [];
+      if (authedSupabase) {
+        const { data, error } = await authedSupabase.from("accounts").select("*");
+        if (error) {
+          throw new Error("Gagal memuat daftar akun pribadi untuk pemindaian struk.");
         }
-        if (accounts.length === 0) {
-          accounts = loadVault().accounts;
-        }
+        accounts = data ?? [];
+      } else {
+        const providedAccounts = Array.isArray(req.body?.accounts) ? req.body.accounts : null;
+        accounts = providedAccounts ?? loadVault().accounts;
       }
       const result = await scanReceiptToDraft(imageBase64, mimeType, accounts);
       res.json(result);
