@@ -735,12 +735,12 @@ DROP POLICY IF EXISTS ego_workspace_finance_read ON public.accounts;
 CREATE POLICY ego_canonical_owner_finance_all ON public.accounts
   FOR ALL TO authenticated
   USING (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   )
   WITH CHECK (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   );
@@ -751,7 +751,7 @@ CREATE POLICY ego_workspace_finance_read ON public.accounts
     AND EXISTS (
       SELECT 1
       FROM public.workspace_members AS membership
-      WHERE membership.workspace_id=public.accounts.workspace_id
+      WHERE membership.workspace_id=accounts.workspace_id
         AND membership.user_id=(SELECT auth.uid())
         AND membership.status='active'
         AND membership.role IN ('finance','viewer')
@@ -765,12 +765,12 @@ DROP POLICY IF EXISTS ego_workspace_finance_read ON public.assets;
 CREATE POLICY ego_canonical_owner_finance_all ON public.assets
   FOR ALL TO authenticated
   USING (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   )
   WITH CHECK (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   );
@@ -781,7 +781,7 @@ CREATE POLICY ego_workspace_finance_read ON public.assets
     AND EXISTS (
       SELECT 1
       FROM public.workspace_members AS membership
-      WHERE membership.workspace_id=public.assets.workspace_id
+      WHERE membership.workspace_id=assets.workspace_id
         AND membership.user_id=(SELECT auth.uid())
         AND membership.status='active'
         AND membership.role IN ('finance','viewer')
@@ -795,12 +795,12 @@ DROP POLICY IF EXISTS ego_workspace_finance_read ON public.budget_alert_logs;
 CREATE POLICY ego_canonical_owner_finance_all ON public.budget_alert_logs
   FOR ALL TO authenticated
   USING (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   )
   WITH CHECK (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   );
@@ -811,7 +811,7 @@ CREATE POLICY ego_workspace_finance_read ON public.budget_alert_logs
     AND EXISTS (
       SELECT 1
       FROM public.workspace_members AS membership
-      WHERE membership.workspace_id=public.budget_alert_logs.workspace_id
+      WHERE membership.workspace_id=budget_alert_logs.workspace_id
         AND membership.user_id=(SELECT auth.uid())
         AND membership.status='active'
         AND membership.role IN ('finance','viewer')
@@ -825,12 +825,12 @@ DROP POLICY IF EXISTS ego_workspace_finance_read ON public.category_budgets;
 CREATE POLICY ego_canonical_owner_finance_all ON public.category_budgets
   FOR ALL TO authenticated
   USING (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   )
   WITH CHECK (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   );
@@ -841,7 +841,7 @@ CREATE POLICY ego_workspace_finance_read ON public.category_budgets
     AND EXISTS (
       SELECT 1
       FROM public.workspace_members AS membership
-      WHERE membership.workspace_id=public.category_budgets.workspace_id
+      WHERE membership.workspace_id=category_budgets.workspace_id
         AND membership.user_id=(SELECT auth.uid())
         AND membership.status='active'
         AND membership.role IN ('finance','viewer')
@@ -855,12 +855,12 @@ DROP POLICY IF EXISTS ego_workspace_finance_read ON public.debt_payment_logs;
 CREATE POLICY ego_canonical_owner_finance_all ON public.debt_payment_logs
   FOR ALL TO authenticated
   USING (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   )
   WITH CHECK (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   );
@@ -871,7 +871,7 @@ CREATE POLICY ego_workspace_finance_read ON public.debt_payment_logs
     AND EXISTS (
       SELECT 1
       FROM public.workspace_members AS membership
-      WHERE membership.workspace_id=public.debt_payment_logs.workspace_id
+      WHERE membership.workspace_id=debt_payment_logs.workspace_id
         AND membership.user_id=(SELECT auth.uid())
         AND membership.status='active'
         AND membership.role IN ('finance','viewer')
@@ -885,12 +885,12 @@ DROP POLICY IF EXISTS ego_workspace_finance_read ON public.debts;
 CREATE POLICY ego_canonical_owner_finance_all ON public.debts
   FOR ALL TO authenticated
   USING (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   )
   WITH CHECK (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   );
@@ -901,7 +901,7 @@ CREATE POLICY ego_workspace_finance_read ON public.debts
     AND EXISTS (
       SELECT 1
       FROM public.workspace_members AS membership
-      WHERE membership.workspace_id=public.debts.workspace_id
+      WHERE membership.workspace_id=debts.workspace_id
         AND membership.user_id=(SELECT auth.uid())
         AND membership.status='active'
         AND membership.role IN ('finance','viewer')
@@ -915,12 +915,12 @@ DROP POLICY IF EXISTS ego_workspace_finance_read ON public.financial_health_scor
 CREATE POLICY ego_canonical_owner_finance_all ON public.financial_health_scores
   FOR ALL TO authenticated
   USING (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   )
   WITH CHECK (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   );
@@ -931,7 +931,7 @@ CREATE POLICY ego_workspace_finance_read ON public.financial_health_scores
     AND EXISTS (
       SELECT 1
       FROM public.workspace_members AS membership
-      WHERE membership.workspace_id=public.financial_health_scores.workspace_id
+      WHERE membership.workspace_id=financial_health_scores.workspace_id
         AND membership.user_id=(SELECT auth.uid())
         AND membership.status='active'
         AND membership.role IN ('finance','viewer')
@@ -945,12 +945,12 @@ DROP POLICY IF EXISTS ego_workspace_finance_read ON public.financial_reminder_lo
 CREATE POLICY ego_canonical_owner_finance_all ON public.financial_reminder_logs
   FOR ALL TO authenticated
   USING (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   )
   WITH CHECK (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   );
@@ -961,7 +961,7 @@ CREATE POLICY ego_workspace_finance_read ON public.financial_reminder_logs
     AND EXISTS (
       SELECT 1
       FROM public.workspace_members AS membership
-      WHERE membership.workspace_id=public.financial_reminder_logs.workspace_id
+      WHERE membership.workspace_id=financial_reminder_logs.workspace_id
         AND membership.user_id=(SELECT auth.uid())
         AND membership.status='active'
         AND membership.role IN ('finance','viewer')
@@ -975,12 +975,12 @@ DROP POLICY IF EXISTS ego_workspace_finance_read ON public.financial_reminders;
 CREATE POLICY ego_canonical_owner_finance_all ON public.financial_reminders
   FOR ALL TO authenticated
   USING (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   )
   WITH CHECK (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   );
@@ -991,7 +991,7 @@ CREATE POLICY ego_workspace_finance_read ON public.financial_reminders
     AND EXISTS (
       SELECT 1
       FROM public.workspace_members AS membership
-      WHERE membership.workspace_id=public.financial_reminders.workspace_id
+      WHERE membership.workspace_id=financial_reminders.workspace_id
         AND membership.user_id=(SELECT auth.uid())
         AND membership.status='active'
         AND membership.role IN ('finance','viewer')
@@ -1005,12 +1005,12 @@ DROP POLICY IF EXISTS ego_workspace_finance_read ON public.recurring_bills;
 CREATE POLICY ego_canonical_owner_finance_all ON public.recurring_bills
   FOR ALL TO authenticated
   USING (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   )
   WITH CHECK (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   );
@@ -1021,7 +1021,7 @@ CREATE POLICY ego_workspace_finance_read ON public.recurring_bills
     AND EXISTS (
       SELECT 1
       FROM public.workspace_members AS membership
-      WHERE membership.workspace_id=public.recurring_bills.workspace_id
+      WHERE membership.workspace_id=recurring_bills.workspace_id
         AND membership.user_id=(SELECT auth.uid())
         AND membership.status='active'
         AND membership.role IN ('finance','viewer')
@@ -1035,12 +1035,12 @@ DROP POLICY IF EXISTS ego_workspace_finance_read ON public.savings_goals;
 CREATE POLICY ego_canonical_owner_finance_all ON public.savings_goals
   FOR ALL TO authenticated
   USING (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   )
   WITH CHECK (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   );
@@ -1051,7 +1051,7 @@ CREATE POLICY ego_workspace_finance_read ON public.savings_goals
     AND EXISTS (
       SELECT 1
       FROM public.workspace_members AS membership
-      WHERE membership.workspace_id=public.savings_goals.workspace_id
+      WHERE membership.workspace_id=savings_goals.workspace_id
         AND membership.user_id=(SELECT auth.uid())
         AND membership.status='active'
         AND membership.role IN ('finance','viewer')
@@ -1065,12 +1065,12 @@ DROP POLICY IF EXISTS ego_workspace_finance_read ON public.transactions;
 CREATE POLICY ego_canonical_owner_finance_all ON public.transactions
   FOR ALL TO authenticated
   USING (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   )
   WITH CHECK (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   );
@@ -1081,7 +1081,7 @@ CREATE POLICY ego_workspace_finance_read ON public.transactions
     AND EXISTS (
       SELECT 1
       FROM public.workspace_members AS membership
-      WHERE membership.workspace_id=public.transactions.workspace_id
+      WHERE membership.workspace_id=transactions.workspace_id
         AND membership.user_id=(SELECT auth.uid())
         AND membership.status='active'
         AND membership.role IN ('finance','viewer')
@@ -1095,12 +1095,12 @@ DROP POLICY IF EXISTS ego_workspace_finance_read ON public.whatif_scenarios;
 CREATE POLICY ego_canonical_owner_finance_all ON public.whatif_scenarios
   FOR ALL TO authenticated
   USING (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   )
   WITH CHECK (
-    ego_authz.is_canonical_owner()
+    (SELECT ego_authz.is_canonical_owner())
     AND owner_id=(SELECT auth.uid())
     AND workspace_id IS NOT DISTINCT FROM ego_authz.current_owner_finance_workspace_id()
   );
@@ -1111,7 +1111,7 @@ CREATE POLICY ego_workspace_finance_read ON public.whatif_scenarios
     AND EXISTS (
       SELECT 1
       FROM public.workspace_members AS membership
-      WHERE membership.workspace_id=public.whatif_scenarios.workspace_id
+      WHERE membership.workspace_id=whatif_scenarios.workspace_id
         AND membership.user_id=(SELECT auth.uid())
         AND membership.status='active'
         AND membership.role IN ('finance','viewer')
