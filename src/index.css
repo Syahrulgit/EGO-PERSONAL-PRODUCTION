@@ -898,3 +898,110 @@ html.dark #acc-name::placeholder {
     transform: none !important;
   }
 }
+
+
+/* Dashboard visual pass D — recent transactions and transaction-detail entry points. */
+.ego-dashboard section[aria-label="Transaksi Terbaru"] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgba(148, 163, 184, 0.36);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.045), transparent 46%),
+    #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 12px 30px rgba(16, 24, 39, 0.055);
+}
+.dark .ego-dashboard section[aria-label="Transaksi Terbaru"] {
+  border-color: rgba(71, 85, 105, 0.62);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.065), transparent 48%),
+    linear-gradient(150deg, #172337 0%, #101827 78%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 14px 32px rgba(0, 0, 0, 0.18);
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > ul {
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.62);
+}
+.dark .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul {
+  border-color: rgba(71, 85, 105, 0.46);
+  background: rgba(11, 17, 30, 0.28);
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li + li {
+  border-color: rgba(148, 163, 184, 0.26);
+}
+.dark .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li + li {
+  border-color: rgba(71, 85, 105, 0.48);
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button {
+  min-height: 68px;
+  padding-inline: 0.85rem;
+  border-radius: 0.75rem;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button:hover {
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.055), rgba(212, 175, 55, 0.015));
+  box-shadow: inset 3px 0 0 rgba(212, 175, 55, 0.58);
+}
+.dark .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button:hover {
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.09), rgba(212, 175, 55, 0.025));
+  box-shadow: inset 3px 0 0 rgba(212, 175, 55, 0.72);
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button:focus-visible,
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > div > a:focus-visible,
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > div > div > button:focus-visible,
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > div > div > a:focus-visible {
+  outline: 2px solid #D4AF37;
+  outline-offset: 2px;
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button > div:first-child > span {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 3px 10px rgba(16, 24, 39, 0.045);
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button > div:last-child > p:first-child {
+  letter-spacing: -0.012em;
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > div.rounded-2xl.border-dashed {
+  border-color: rgba(148, 163, 184, 0.52);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.055), transparent 64%),
+    #F8FAFC;
+}
+.dark .ego-dashboard section[aria-label="Transaksi Terbaru"] > div.rounded-2xl.border-dashed {
+  border-color: rgba(71, 85, 105, 0.62);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.065), transparent 64%),
+    #162032;
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > div.mt-4 {
+  border-color: rgba(212, 175, 55, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52);
+}
+@media (max-width: 380px) {
+  .ego-dashboard section[aria-label="Transaksi Terbaru"] {
+    padding: 1rem;
+  }
+  .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button {
+    gap: 0.5rem;
+    padding-inline: 0.5rem;
+  }
+  .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button > div:first-child {
+    gap: 0.55rem;
+  }
+  .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button > div:first-child > span {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button > div:last-child > p:first-child {
+    font-size: 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button {
+    transition: none !important;
+  }
+}
