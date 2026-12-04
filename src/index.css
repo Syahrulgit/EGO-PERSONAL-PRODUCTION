@@ -570,8 +570,18 @@ html.dark #acc-name::placeholder {
   background: #ff4dde;
   box-shadow: 11px 0 #ff4dde, 0 0 7px #ff4dde, 11px 0 7px #ff4dde;
 }
-.ego-robo-3d[data-webgl="unsupported"] .ego-robo-3d__fallback {
+.ego-robo-3d[data-webgl="unsupported"] .ego-robo-3d__fallback,
+.ego-robo-3d[data-webgl="compact"] .ego-robo-3d__fallback,
+.ego-robo-3d[data-webgl="busy"] .ego-robo-3d__fallback {
   display: flex;
+}
+.ego-robo-3d[data-robo-mode="happy"] .ego-robo-3d__fallback-eyes {
+  background: #14b8a6;
+  box-shadow: 11px 0 #14b8a6, 0 0 7px #14b8a6, 11px 0 7px #14b8a6;
+}
+.ego-robo-3d[data-robo-mode="alert"] .ego-robo-3d__fallback-eyes {
+  background: #ef4444;
+  box-shadow: 11px 0 #ef4444, 0 0 7px #ef4444, 11px 0 7px #ef4444;
 }
 @media (prefers-reduced-motion: reduce) {
   .ego-companion__orbit,
