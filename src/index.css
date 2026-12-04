@@ -4,14 +4,66 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* EGO approved brand palette */
   --color-ego-navy: #101827;
   --color-ego-gold: #D4AF37;
+  --color-ego-gold-highlight: #E6C768;
   --color-ego-magenta: #FF4DDE;
   --color-ego-emerald: #14B8A6;
   --color-ego-coral: #EF4444;
-  /* Legacy token aliases preserved for compatibility across secondary pages */
+  --color-ego-white: #FFFFFF;
+
+  /* Legacy aliases retained until every consumer is migrated and verified. */
   --color-ego-blue: #D4AF37;
   --color-ego-cyan: #FF4DDE;
+}
+
+/*
+ * EGO Visual Design System — semantic foundations.
+ * These tokens establish shared surfaces and hierarchy without changing
+ * existing component styling in this foundation-only phase.
+ */
+:root {
+  color-scheme: light;
+  --ego-color-brand: #101827;
+  --ego-color-accent: #D4AF37;
+  --ego-color-accent-highlight: #E6C768;
+  --ego-color-interactive: #FF4DDE;
+  --ego-color-positive: #14B8A6;
+  --ego-color-danger: #EF4444;
+
+  --ego-color-canvas: #F6F7FB;
+  --ego-color-surface: #FFFFFF;
+  --ego-color-surface-raised: #FFFFFF;
+  --ego-color-surface-muted: #EEF1F6;
+  --ego-color-text: #101827;
+  --ego-color-text-muted: #64748B;
+  --ego-color-border: #E2E8F0;
+  --ego-color-focus-ring: rgba(212, 175, 55, 0.42);
+
+  --ego-radius-control: 0.75rem;
+  --ego-radius-card: 1.25rem;
+  --ego-radius-panel: 1.5rem;
+  --ego-shadow-card: 0 8px 24px rgba(16, 24, 39, 0.06);
+  --ego-shadow-elevated: 0 20px 44px rgba(16, 24, 39, 0.14);
+  --ego-motion-fast: 140ms;
+  --ego-motion-standard: 220ms;
+  --ego-motion-emphasized: 360ms;
+}
+
+.dark {
+  color-scheme: dark;
+  --ego-color-canvas: #0B111E;
+  --ego-color-surface: #101827;
+  --ego-color-surface-raised: #152136;
+  --ego-color-surface-muted: #1B2638;
+  --ego-color-text: #F8FAFC;
+  --ego-color-text-muted: #A7B2C4;
+  --ego-color-border: rgba(212, 175, 55, 0.18);
+  --ego-color-focus-ring: rgba(230, 199, 104, 0.5);
+  --ego-shadow-card: 0 8px 28px rgba(0, 0, 0, 0.2);
+  --ego-shadow-elevated: 0 20px 48px rgba(0, 0, 0, 0.32);
 }
 
 @keyframes ego-breathe {
@@ -530,67 +582,6 @@ html.dark #acc-name::placeholder {
   position: relative;
   z-index: 1;
 }
-
-
-/* Procedural 3D Robo EGO: keep a simple local fallback if WebGL is unavailable. */
-.ego-robo-3d {
-  overflow: hidden;
-  isolation: isolate;
-  contain: layout paint;
-}
-.ego-robo-3d canvas {
-  position: relative;
-  z-index: 1;
-}
-.ego-robo-3d__fallback {
-  position: absolute;
-  inset: 15%;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(212, 175, 55, .75);
-  border-radius: 38% 38% 32% 32%;
-  background: linear-gradient(145deg, #263753, #080f1c 78%);
-  box-shadow: inset 0 1px 5px rgba(255,255,255,.16), 0 0 12px rgba(212,175,55,.12);
-}
-.ego-robo-3d__fallback-head {
-  position: absolute;
-  inset: 32% 13%;
-  border: 1px solid rgba(212,175,55,.55);
-  border-radius: 8px;
-  background: #050a13;
-}
-.ego-robo-3d__fallback-eyes {
-  position: absolute;
-  top: 45%;
-  left: 31%;
-  width: 8%;
-  height: 8%;
-  border-radius: 50%;
-  background: #ff4dde;
-  box-shadow: 11px 0 #ff4dde, 0 0 7px #ff4dde, 11px 0 7px #ff4dde;
-}
-.ego-robo-3d[data-webgl="unsupported"] .ego-robo-3d__fallback,
-.ego-robo-3d[data-webgl="compact"] .ego-robo-3d__fallback,
-.ego-robo-3d[data-webgl="busy"] .ego-robo-3d__fallback {
-  display: flex;
-}
-.ego-robo-3d[data-robo-mode="happy"] .ego-robo-3d__fallback-eyes {
-  background: #14b8a6;
-  box-shadow: 11px 0 #14b8a6, 0 0 7px #14b8a6, 11px 0 7px #14b8a6;
-}
-.ego-robo-3d[data-robo-mode="alert"] .ego-robo-3d__fallback-eyes {
-  background: #ef4444;
-  box-shadow: 11px 0 #ef4444, 0 0 7px #ef4444, 11px 0 7px #ef4444;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ego-companion__orbit,
-  .ego-companion__core,
-  .ego-companion__spark {
-    animation: none !important;
-  }
-}
-
 
 /* SVG-only Robo greeting: a finite three-beat wave, respecting reduced motion. */
 .ego-robo-arm-wave {
