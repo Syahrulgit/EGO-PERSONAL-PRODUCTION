@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseNaturalCommand } from "./command-parser";
+import { isLikelyTransactionCommand, parseNaturalCommand } from "./command-parser";
 import type { Account } from "../types/ego";
 
 const mockAccounts: Account[] = [
@@ -106,4 +106,16 @@ test("does not guess an account from its general account type", () => {
   assert.equal(draft.source_account_id, null);
   assert.equal(draft.confidence, "medium");
   assert.ok(draft.warnings.some((warning) => warning.includes("Akun sumber dana")));
+});
+
+test("routes explicit transaction commands with an amount to the local parser", () => {
+  assert.equal(isLikelyTransactionCommand("bayar kopi 25rb pakai gopay"), true);
+  assert.equal(isLikelyTransactionCommand("terima gaji Rp3.500.000 ke BCA"), true);
+  assert.equal(isLikelyTransactionCommand("transfer 500k dari BCA ke GoPay"), true);
+});
+
+test("does not route ordinary financial questions to the transaction parser", () => {
+  assert.equal(isLikelyTransactionCommand("berapa saldo saya sekarang?"), false);
+  assert.equal(isLikelyTransactionCommand("bagaimana cara mengatur anggaran bulanan?"), false);
+  assert.equal(isLikelyTransactionCommand("saya makan siang tadi"), false);
 });
