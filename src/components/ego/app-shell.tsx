@@ -809,10 +809,11 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                       ? ownerTab === (item.label === "Antrean Saya" ? "control" : "ai")
                       : pathname.startsWith(item.to)
                   );
+                  const groupAccentClass = group.title === "ASET & KEWAJIBAN" ? "text-[#14B8A6] dark:text-[#5EEAD4]" : group.title === "AKTIVITAS" ? "text-[#60A5FA] dark:text-[#93C5FD]" : group.title === "SISTEM & OWNER" ? "text-[#FF4DDE] dark:text-[#FF9EEA]" : "text-[#9A7411] dark:text-[#E6C768]";
                   return (
                     <details key={group.title} open={groupActive} className="mb-2 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70 dark:border-[#263449] dark:bg-[#162032]/70">
                       <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 [&::-webkit-details-marker]:hidden">
-                        <span className="text-[10px] font-extrabold tracking-[0.15em] text-[#9A7411] dark:text-[#E6C768]">{group.title}</span>
+                        <span className={`text-[10px] font-extrabold tracking-[0.15em] ${groupAccentClass}`}>{group.title}</span>
                         <span className="flex items-center gap-2 text-[10px] text-slate-400">{group.items.length.toString().padStart(2, "0")} <span className="text-sm">⌄</span></span>
                       </summary>
                       <div className="grid grid-cols-3 gap-1.5 px-2 pb-2">
@@ -829,7 +830,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                               className={`ego-nav-item relative flex min-h-[62px] flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border p-1.5 text-center transition-all active:scale-[0.97] ${active ? isAiItem ? "border-[#FF4DDE]/55 bg-[#FF4DDE]/10 dark:bg-[#FF4DDE]/15" : item.tone === "emerald" ? "border-[#14B8A6]/55 bg-[#14B8A6]/10 dark:bg-[#14B8A6]/15" : item.tone === "blue" ? "border-[#60A5FA]/55 bg-[#60A5FA]/10 dark:bg-[#60A5FA]/15" : "border-[#D4AF37]/55 bg-[#D4AF37]/10 dark:bg-[#D4AF37]/15" : "border-slate-200 bg-white dark:border-[#263449] dark:bg-[#101827]"}`}>
                               {item.label === "EGO" ? <span className="flex h-8 w-8 shrink-0 items-center justify-center"><EgoCompanion size="sm" mode="idle" className="scale-[0.82]" /></span> : <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${toneClass}`}><Icon className="h-4 w-4" aria-hidden="true" /></span>}
                               <span className={`w-full text-center text-[9px] font-bold leading-tight ${active ? isAiItem ? "text-[#C026A5] dark:text-[#FF9EEA]" : item.tone === "emerald" ? "text-[#0F766E] dark:text-[#5EEAD4]" : item.tone === "blue" ? "text-[#1D4ED8] dark:text-[#93C5FD]" : "text-[#85620A] dark:text-[#E6C768]" : "text-[#101827] dark:text-slate-100"}`}>{item.label}</span>
-                              {item.badge > 0 ? <span className={`absolute ${item.label === "Tagihan" ? "left-1/2 -translate-x-1/2" : "right-1.5"} top-1.5 rounded-md px-1.5 py-0.5 font-mono text-[9px] font-bold tabular-nums ${isAiItem ? "bg-[#FF4DDE] text-white" : "bg-[#101827] text-[#E6C768] dark:bg-[#D4AF37] dark:text-[#101827]"}`}>{item.badge}</span> : null}
+                              {item.badge > 0 ? <span className={`absolute ${item.label === "Tagihan" ? "left-1/2 -translate-x-1/2" : "right-1.5"} top-1.5 rounded-md px-1.5 py-0.5 font-mono text-[9px] font-bold tabular-nums ${isAiItem ? "bg-[#FF4DDE] text-white" : item.tone === "emerald" ? "bg-[#14B8A6] text-[#101827]" : item.tone === "blue" ? "bg-[#60A5FA] text-[#101827]" : "bg-[#D4AF37] text-[#101827]"}`}>{item.badge}</span> : null}
                             </Link>
                           );
                         })}
