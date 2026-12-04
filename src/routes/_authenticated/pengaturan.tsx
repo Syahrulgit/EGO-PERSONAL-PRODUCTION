@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { CompactDisclosure } from "../../components/ego/compact-disclosure";
 import { useNavigate } from "@tanstack/react-router";
 import {
   AlertTriangle,
@@ -777,7 +778,8 @@ export function PengaturanPage() {
 
           {/* Diagnostik & Supabase */}
           <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <CompactDisclosure title="Diagnostik & kesiapan cloud" description="Status koneksi, pemeriksaan perangkat, dan sinkronisasi manual.">
+<div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold text-[#101827] dark:text-white">
                 Status Diagnostik &amp; Kesiapan Cloud
               </h2>
@@ -794,6 +796,7 @@ export function PengaturanPage() {
                 <span>Sinkronkan Ulang</span>
               </button>
             </div>
+</CompactDisclosure>
 
             <ul className="mt-4 divide-y divide-slate-200/80 dark:divide-[#1E293B]">
               {diagnostics.map((item) => (
