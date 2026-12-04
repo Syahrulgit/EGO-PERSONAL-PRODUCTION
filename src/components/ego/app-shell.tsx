@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
 import {
   Activity,
   ArrowLeft,
@@ -11,6 +11,7 @@ import {
   CalendarClock,
   CreditCard,
   FlaskConical,
+  FileText,
   Home,
   Lock,
   LogOut,
@@ -117,6 +118,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
   const { openTransactionSheet } = useTransactionSheet();
   const logout = useLogoutOwner();
   const navigate = useNavigate();
+  const shouldReduceMotion = useReducedMotion();
 
   const [meta, setMeta] = useState<ShellMeta>({
     title: "EGO Personal AI",
@@ -281,6 +283,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
 
   return (
     <AppShellContext.Provider value={contextValue}>
+      <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[var(--ego-color-canvas)] text-[var(--ego-color-text)] transition-colors duration-200">
         {/* Persistent Desktop Sidebar — Midnight Navy Luxury Rail */}
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/10 bg-[#101827] text-slate-100 md:flex">
@@ -310,7 +313,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
               <Home className="h-4 w-4 text-[#D4AF37]" aria-hidden="true" />Beranda
             </Link>
             {([
-              { title: "KEUANGAN", tone: "gold", items: SIDEBAR_ITEMS.filter((item) => ["/anggaran", "/analitik", "/simulasi"].includes(item.to)) },
+              { title: "KEUANGAN", tone: "gold", items: SIDEBAR_ITEMS.filter((item) => ["/anggaran", "/analitik", "/simulasi", "/laporan"].includes(item.to)) },
               { title: "ASET & KEWAJIBAN", tone: "emerald", items: SIDEBAR_ITEMS.filter((item) => ["/akun", "/aset", "/utang", "/rencana", "/pengingat"].includes(item.to)) },
               { title: "AKTIVITAS", tone: "blue", items: [
                 ...SIDEBAR_ITEMS.filter((item) => item.to === "/transaksi"),
@@ -502,8 +505,8 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
               key={pathname}
               initial={{
                 opacity: 0,
-                x: routeMotion.direction * 26,
-                scale: 0.988,
+                x: shouldReduceMotion ? 0 : routeMotion.direction * 26,
+                scale: shouldReduceMotion ? 1 : 0.988,
               }}
               animate={{
                 opacity: 1,
@@ -511,7 +514,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                 scale: 1,
               }}
               transition={{
-                duration: 0.48,
+                duration: shouldReduceMotion ? 0 : 0.48,
                 ease: EGO_EASE,
               }}
               className={`ego-page-content relative z-10 ${
@@ -724,7 +727,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.18, ease: EGO_EASE }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: EGO_EASE }}
               className="fixed inset-0 z-40 bg-[#101827]/70 backdrop-blur-xs dark:bg-black/80 md:hidden"
               onClick={() => setMobileMenuOpen(false)}
             >
@@ -733,10 +736,10 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Menu Tambahan EGO"
-                initial={{ opacity: 0, y: 36 }}
+                initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 36 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 28 }}
-                transition={{ duration: 0.22, ease: EGO_EASE }}
+                exit={{ opacity: 0, y: shouldReduceMotion ? 0 : 28 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: EGO_EASE }}
                 className="absolute inset-x-0 bottom-16 max-h-[82vh] overflow-y-auto rounded-t-3xl border-t border-[#D4AF37]/25 bg-white p-5 pb-6 shadow-2xl dark:border-white/10 dark:bg-[#101827]"
                 onClick={(e) => e.stopPropagation()}
               >
@@ -780,6 +783,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                     { to: "/anggaran", label: "Anggaran", icon: PieChart, badge: budgetSummary.attentionCount, tone: "gold" },
                     { to: "/analitik", label: "Pusat Analisis", icon: Activity, badge: 0, tone: "gold" },
                     { to: "/simulasi", label: "Simulasi Keuangan", icon: FlaskConical, badge: 0, tone: "gold" },
+                    { to: "/laporan", label: "Laporan", icon: FileText, badge: 0, tone: "gold" },
                     
                   ]},
                   { title: "ASET & KEWAJIBAN", items: [
@@ -1011,6 +1015,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
 
         <OfflineIndicator />
       </div>
+      </MotionConfig>
     </AppShellContext.Provider>
   );
 }
