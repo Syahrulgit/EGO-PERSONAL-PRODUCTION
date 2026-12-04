@@ -12,7 +12,6 @@ import { AppShell } from "../../components/ego/app-shell";
 import { CashflowChart } from "../../components/ego/cashflow-chart";
 import { CategoryBreakdown } from "../../components/ego/category-breakdown";
 import {
-  EgoAnimatedBar,
   EgoCountUp,
   EgoStaggerSection,
 } from "../../components/ego/ego-motion";
@@ -78,14 +77,6 @@ export function LaporanPage() {
     (netWorth.totalAccountBalance / grossWealth) * 100
   );
   const assetShare = Math.max(0, 100 - cashShare);
-  const debtShare =
-    netWorth.totalDebtBalance > 0
-      ? Math.min(
-          100,
-          Math.round((netWorth.totalDebtBalance / grossWealth) * 100)
-        )
-      : 0;
-
   function handleExportCsv() {
     if (!vault) return;
     const csv = transactionsToCsv(vault.transactions, vault.accounts);
@@ -247,9 +238,6 @@ export function LaporanPage() {
                     {formatIDR(netWorth.totalDebtBalance)}
                   </p>
                 </div>
-              </div>
-              <div className="sr-only">
-                <EgoAnimatedBar percentage={debtShare} barClassName="bg-[#EF4444]" />
               </div>
             </section>
           </EgoStaggerSection>
