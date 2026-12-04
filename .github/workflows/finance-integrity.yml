@@ -297,11 +297,11 @@ jobs:
           content = path.read_text()
           api_port, db_port = sys.argv[1:]
           for section, port in (("api", api_port), ("db", db_port)):
-              pattern = rf"(?ms)(^\\[{section}\\]\\n)(.*?)(?=^\\[|\\Z)"
+              pattern = rf"(?ms)(^\[{section}\]\n)(.*?)(?=^\[|\Z)"
               match = re.search(pattern, content)
               if not match:
                   raise SystemExit(f"Missing [{section}] section in supabase/config.toml")
-              body = re.sub(r"(?m)^port\\s*=\\s*\\d+\\s*$", f"port = {port}", match.group(2), count=1)
+              body = re.sub(r"(?m)^port\s*=\s*\d+\s*$", f"port = {port}", match.group(2), count=1)
               content = content[:match.start(2)] + body + content[match.end(2):]
           path.write_text(content)
           PY
