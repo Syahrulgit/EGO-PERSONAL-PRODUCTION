@@ -49,7 +49,6 @@ export function EgoRobo3D({
         alpha: true,
         antialias: false,
         powerPreference: "low-power",
-        failIfMajorPerformanceCaveat: true,
       });
     } catch {
       host.dataset.webgl = "unsupported";
