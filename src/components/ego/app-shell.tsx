@@ -104,6 +104,7 @@ interface ShellMeta {
 interface AppShellContextValue {
   setMeta: (meta: ShellMeta) => void;
   desktopActionHost: HTMLDivElement | null;
+  leadingActionHost: HTMLDivElement | null;
 }
 
 const AppShellContext = createContext<AppShellContextValue | null>(null);
@@ -123,6 +124,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
     subtitle: undefined,
   });
   const [desktopActionHost, setDesktopActionHost] = useState<HTMLDivElement | null>(null);
+  const [leadingActionHost, setLeadingActionHost] = useState<HTMLDivElement | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
 
@@ -188,8 +190,9 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
     () => ({
       setMeta,
       desktopActionHost,
+      leadingActionHost,
     }),
-    [desktopActionHost]
+    [desktopActionHost, leadingActionHost]
   );
 
   const pendingCommands = vault?.owner_commands.filter((c) => c.status === "pending") ?? [];
@@ -477,7 +480,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                     <EgoLogoMark size="sm" />
                   </Link>
                 )}
-                {pathname === "/" && leadingAction ? <div className="shrink-0">{leadingAction}</div> : null}
+                <div ref={setLeadingActionHost} className="shrink-0" />
                 <div className="min-w-0">
                   <h1 className="truncate text-base font-bold tracking-tight text-[#101827] dark:text-white sm:text-xl">
                     {meta.title}
@@ -1131,6 +1134,9 @@ export function AppShell({ title, subtitle, leadingAction, action, children }: A
 
   return (
     <>
+      {leadingAction && ctx.leadingActionHost
+        ? createPortal(leadingAction, ctx.leadingActionHost)
+        : null}
       {action && ctx.desktopActionHost
         ? createPortal(action, ctx.desktopActionHost)
         : null}
