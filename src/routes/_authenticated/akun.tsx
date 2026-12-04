@@ -252,7 +252,7 @@ export function AkunPage() {
                   key={groupType}
                   title={`${accountTypeLabel(groupType)} (${items.length})`}
                   description="Buka untuk melihat saldo dan tindakan akun."
-                  defaultOpen={groupType === "bank"}
+                  defaultOpen={groupType === (grouped.bank.length > 0 ? "bank" : grouped.ewallet.length > 0 ? "ewallet" : "cash")}
                 >
 
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
