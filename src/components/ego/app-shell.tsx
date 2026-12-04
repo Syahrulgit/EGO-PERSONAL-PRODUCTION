@@ -104,6 +104,8 @@ interface ShellMeta {
 interface AppShellContextValue {
   setMeta: (meta: ShellMeta) => void;
   desktopActionHost: HTMLDivElement | null;
+  openNotifications: () => void;
+  totalNotifications: number;
 }
 
 const AppShellContext = createContext<AppShellContextValue | null>(null);
@@ -188,8 +190,10 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
     () => ({
       setMeta,
       desktopActionHost,
+      openNotifications: () => setNotifOpen(true),
+      totalNotifications,
     }),
-    [desktopActionHost]
+    [desktopActionHost, totalNotifications]
   );
 
   const pendingCommands = vault?.owner_commands.filter((c) => c.status === "pending") ?? [];
@@ -492,29 +496,31 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
               <div className="relative z-10 flex shrink-0 items-center gap-2">
                 <div ref={setDesktopActionHost} className="hidden sm:block" />
 
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    triggerSignatureFeedback(e.currentTarget, "notif", {
-                      clientX: e.clientX,
-                      clientY: e.clientY,
-                    });
-                    setNotifOpen(true);
-                  }}
-                  aria-label={
-                    totalNotifications > 0
-                      ? `Notifikasi (${totalNotifications} item)`
-                      : "Notifikasi"
-                  }
-                  className="ego-pressable ego-icon-notif relative z-10 flex h-10 w-10 translate-y-1 touch-manipulation items-center justify-center self-center rounded-xl border border-slate-200 bg-white text-[#101827] transition-colors hover:border-[#D4AF37]/50 hover:bg-[#D4AF37]/10 dark:border-[#1E293B] dark:bg-[#162032] dark:text-slate-200 dark:hover:border-[#D4AF37]/50 dark:hover:text-white"
-                >
-                  <Bell className="h-4 w-4" aria-hidden="true" />
-                  {totalNotifications > 0 ? (
-                    <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#EF4444] px-1 font-mono text-[10px] font-bold text-white shadow-xs">
-                      {totalNotifications}
-                    </span>
-                  ) : null}
-                </button>
+                {pathname !== "/" ? (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      triggerSignatureFeedback(e.currentTarget, "notif", {
+                        clientX: e.clientX,
+                        clientY: e.clientY,
+                      });
+                      setNotifOpen(true);
+                    }}
+                    aria-label={
+                      totalNotifications > 0
+                        ? `Notifikasi (${totalNotifications} item)`
+                        : "Notifikasi"
+                    }
+                    className="ego-pressable ego-icon-notif relative z-10 flex h-10 w-10 touch-manipulation items-center justify-center self-center rounded-xl border border-slate-200 bg-white text-[#101827] transition-colors hover:border-[#D4AF37]/50 hover:bg-[#D4AF37]/10 dark:border-[#1E293B] dark:bg-[#162032] dark:text-slate-200 dark:hover:border-[#D4AF37]/50 dark:hover:text-white"
+                  >
+                    <Bell className="h-4 w-4" aria-hidden="true" />
+                    {totalNotifications > 0 ? (
+                      <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#EF4444] px-1 font-mono text-[10px] font-bold text-white shadow-xs">
+                        {totalNotifications}
+                      </span>
+                    ) : null}
+                  </button>
+                ) : null}
 
                 <Link
                   to="/owner"
@@ -1108,6 +1114,37 @@ interface AppShellProps {
  * `AppShellFrame` rendered in `_authenticated/route.tsx`, keeping the sidebar, header,
  * and mobile bottom bar continuously mounted across all 13 routes.
  */
+export function DashboardNotificationButton() {
+  const ctx = useContext(AppShellContext);
+  if (!ctx) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        triggerSignatureFeedback(e.currentTarget, "notif", {
+          clientX: e.clientX,
+          clientY: e.clientY,
+        });
+        ctx.openNotifications();
+      }}
+      aria-label={
+        ctx.totalNotifications > 0
+          ? `Notifikasi (${ctx.totalNotifications} item)`
+          : "Notifikasi"
+      }
+      className="ego-pressable ego-icon-notif relative inline-flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-xl border border-slate-200 bg-white text-[#101827] transition-colors hover:border-[#D4AF37]/50 hover:bg-[#D4AF37]/10 dark:border-[#1E293B] dark:bg-[#162032] dark:text-slate-200 dark:hover:border-[#D4AF37]/50 dark:hover:text-white"
+    >
+      <Bell className="h-4 w-4" aria-hidden="true" />
+      {ctx.totalNotifications > 0 ? (
+        <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#EF4444] px-1 font-mono text-[10px] font-bold text-white shadow-xs">
+          {ctx.totalNotifications}
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
 export function AppShell({ title, subtitle, action, children }: AppShellProps) {
   const ctx = useContext(AppShellContext);
 
