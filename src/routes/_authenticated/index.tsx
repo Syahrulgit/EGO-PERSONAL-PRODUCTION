@@ -300,7 +300,7 @@ export function DashboardPage() {
           <TtsButton
             text={summarySpeechText}
             label="Bacakan Ringkasan"
-            compact
+            iconOnly
           />
           <div className="flex items-center gap-2">
             <button
