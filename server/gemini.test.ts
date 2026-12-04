@@ -20,7 +20,7 @@ test("classifyGeminiError maps 429 RESOURCE_EXHAUSTED raw JSON into clean Indone
   assert.equal(classified.message.includes("Kuota"), true);
 });
 
-test("withGeminiRetryAndFallback retries primary and switches to fallback model on 429", async () => {
+test("withGeminiRetryAndFallback switches to fallback immediately on 429", async () => {
   const calls: string[] = [];
   const result = await withGeminiRetryAndFallback(
     ["gemini-4-hydrogen", "gemini-3.1-flash-lite"],
@@ -35,11 +35,23 @@ test("withGeminiRetryAndFallback retries primary and switches to fallback model 
   );
 
   assert.equal(result, "ok-from-gemini-3.1-flash-lite");
-  assert.deepEqual(calls, [
-    "gemini-4-hydrogen",
-    "gemini-4-hydrogen",
-    "gemini-3.1-flash-lite",
-  ]);
+  assert.deepEqual(calls, ["gemini-4-hydrogen", "gemini-3.1-flash-lite"]);
+});
+
+test("withGeminiRetryAndFallback retries one time on transient server error", async () => {
+  const calls: string[] = [];
+  const result = await withGeminiRetryAndFallback(
+    ["gemini-4-hydrogen", "gemini-3.1-flash-lite"],
+    async (model) => {
+      calls.push(model);
+      if (calls.length === 1) throw new Error("temporary upstream failure");
+      return `ok-from-${model}`;
+    },
+    1
+  );
+
+  assert.equal(result, "ok-from-gemini-4-hydrogen");
+  assert.deepEqual(calls, ["gemini-4-hydrogen", "gemini-4-hydrogen"]);
 });
 
 test("withGeminiRetryAndFallback fails immediately without fallback on AUTH_ERROR", async () => {
