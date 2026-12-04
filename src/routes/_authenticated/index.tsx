@@ -466,6 +466,7 @@ export function DashboardPage() {
               <div className="flex min-w-0 items-center gap-3">
                 <button
                   type="button"
+                  id="ego-robo-control"
                   onClick={(e) => {
                     triggerSignatureFeedback(e.currentTarget, "ai", e);
                     setRoboBriefOpen((v) => !v);
@@ -540,14 +541,9 @@ export function DashboardPage() {
                         </p>
                       </div>
                     </div>
-                    <Link
-                      to="/owner"
-                      search={{ tab: "ai" }}
-                      className="ego-pressable inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl bg-[#FF4DDE]/20 px-3 py-1.5 text-[11px] font-bold text-[#FF9EEA] ring-1 ring-[#FF4DDE]/45 transition-colors hover:bg-[#FF4DDE]/30 whitespace-nowrap"
-                    >
-                      <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Buka Konsultan Robo AI</span>
-                    </Link>
+                    <span className="shrink-0 rounded-lg border border-[#14B8A6]/30 bg-[#14B8A6]/10 px-2.5 py-1.5 text-[10px] font-semibold text-[#5EEAD4]">
+                      Robo AI aktif
+                    </span>
                   </div>
                 </motion.div>
               ) : null}
@@ -557,21 +553,18 @@ export function DashboardPage() {
           {/* C. Quick Actions — Thumb-zone friendly on iPhone */}
           <section aria-label="Aksi Cepat">
             <div className="grid grid-cols-4 gap-2.5">
-              <button
-                type="button"
-                onClick={(event) => triggerQuickAction(event.currentTarget, "expense")}
-                className="group flex min-h-[76px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-1.5 py-2.5 text-center transition-all duration-150 hover:border-[#D4AF37]/60 hover:shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:hover:border-[#D4AF37]/50"
+              <Link
+                to="/owner"
+                className="group flex min-h-[76px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#FF4DDE]/30 bg-white px-1.5 py-2.5 text-center transition-all hover:border-[#FF4DDE]/60 hover:shadow-xs dark:border-[#FF4DDE]/25 dark:bg-[#101827] dark:hover:border-[#FF4DDE]/55"
+                aria-label="Buka EGO Robo AI"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#E6C768] to-[#D4AF37] text-[#101827] shadow-2xs">
-                  <Plus
-                    className="h-4 w-4 stroke-[2.5] transition-transform duration-150 group-active:rotate-12 motion-reduce:transition-none motion-reduce:group-active:rotate-0"
-                    aria-hidden="true"
-                  />
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FF4DDE]/12 ring-1 ring-[#FF4DDE]/25 transition-transform duration-150 group-active:scale-105 motion-reduce:transition-none motion-reduce:group-active:scale-100">
+                  <EgoRoboAvatar size="sm" mode="idle" />
                 </span>
                 <span className="text-[11px] font-bold leading-tight text-[#101827] dark:text-white">
-                  Catat Transaksi
+                  EGO Robo AI
                 </span>
-              </button>
+              </Link>
 
               <button
                 type="button"
@@ -697,29 +690,43 @@ export function DashboardPage() {
                 </div>
 
                 <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
-                  <Link
-                    to="/aset"
-                    className="ego-main-card ego-main-card--summary rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-[#D4AF37]/60 dark:border-[#1E293B] dark:bg-[#162032] dark:hover:border-[#D4AF37]/50"
-                  >
-                    <span className="ego-main-card__robo" aria-hidden="true">
+                  <div className="ego-main-card ego-main-card--summary relative rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-[#D4AF37]/60 dark:border-[#1E293B] dark:bg-[#162032] dark:hover:border-[#D4AF37]/50">
+                    <button
+                      type="button"
+                      className="ego-main-card__robo z-20 cursor-pointer border-0 bg-transparent p-0"
+                      aria-label="Tampilkan briefing aktif EGO Robo AI"
+                      aria-expanded={roboBriefOpen}
+                      onClick={() => {
+                        setRoboBriefOpen(true);
+                        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                        window.setTimeout(() => {
+                          document.getElementById("ego-robo-control")?.scrollIntoView({
+                            behavior: reduceMotion ? "auto" : "smooth",
+                            block: "center",
+                          });
+                        }, 80);
+                      }}
+                    >
                       <EgoRoboAvatar size="lg" mode="idle" />
-                    </span>
-                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                      <span>Total Aset</span>
-                      <Briefcase
-                        className="h-4 w-4 text-[#B8901F] dark:text-[#D4AF37]"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <p className="mt-2 font-mono text-base font-bold tabular-nums text-[#101827] dark:text-white">
-                      {balanceHidden
-                        ? "••••••"
-                        : formatIDR(netWorth.totalAssetValue)}
-                    </p>
-                    <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                      {assets.length} instrumen tercatat
-                    </p>
-                  </Link>
+                    </button>
+                    <Link to="/aset" className="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37]">
+                      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                        <span>Total Aset</span>
+                        <Briefcase
+                          className="h-4 w-4 text-[#B8901F] dark:text-[#D4AF37]"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <p className="mt-2 font-mono text-base font-bold tabular-nums text-[#101827] dark:text-white">
+                        {balanceHidden
+                          ? "••••••"
+                          : formatIDR(netWorth.totalAssetValue)}
+                      </p>
+                      <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                        {assets.length} instrumen tercatat
+                      </p>
+                    </Link>
+                  </div>
 
                   <Link
                     to="/utang"
