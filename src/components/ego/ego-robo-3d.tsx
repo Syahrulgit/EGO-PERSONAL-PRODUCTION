@@ -162,6 +162,7 @@ export function EgoRobo3D({
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let raf = 0;
+    let isIntersecting = true;
     let isActive = document.visibilityState === "visible";
     const render = () => {
       frame += 1;
@@ -178,12 +179,13 @@ export function EgoRobo3D({
     render();
 
     const syncActivity = () => {
-      isActive = document.visibilityState === "visible" && host.isConnected;
+      isActive = isIntersecting && document.visibilityState === "visible" && host.isConnected;
       window.cancelAnimationFrame(raf);
       if (isActive && !reduceMotion.matches) raf = window.requestAnimationFrame(render);
     };
     const visibilityObserver = new IntersectionObserver((entries) => {
-      isActive = document.visibilityState === "visible" && Boolean(entries[0]?.isIntersecting);
+      isIntersecting = Boolean(entries[0]?.isIntersecting);
+      isActive = isIntersecting && document.visibilityState === "visible";
       window.cancelAnimationFrame(raf);
       if (isActive && !reduceMotion.matches) raf = window.requestAnimationFrame(render);
     }, { threshold: 0.01 });
