@@ -849,7 +849,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                     {
                       title: "ASISTEN & SISTEM",
                       items: [
-                        { to: "/owner", search: { tab: "ai" as const }, label: "Robo AI", icon: Bot, badge: 0, tone: "ai" },
+                        { to: "/owner", search: { tab: "ai" as const }, label: "EGO", icon: Bot, badge: 0, tone: "ai" },
                         { to: "/owner", search: { tab: "control" as const }, label: "Antrean Saya", icon: ShieldCheck, badge: pendingCommands.length, tone: "ai" },
                         ...(isCanonicalOwner
                           ? [{ to: "/pengguna" as const, label: "Pengguna", icon: Users, badge: pendingCustomersCount, tone: "gold" as const }]
