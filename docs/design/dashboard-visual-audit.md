@@ -1,6 +1,6 @@
 # Dashboard Visual Audit & Implementation Specification
 
-Status: Audited; implementation scope prepared
+Status: Dashboard visual passes A–D implemented on isolated feature branch; automated validation and device QA tracked separately
 Branch: `feat/ego-visual-design-system-foundation`
 Target route: `/` — `src/routes/_authenticated/index.tsx`
 Audited source revision: `3e1ff212f1391d9666c7e8410e493f8c0ada3d31`
@@ -39,14 +39,14 @@ Source size at audit: 1,626 lines; 219 `dark:` utility occurrences; 332 literal 
 
 ## Acceptance checklist
 
-- [ ] All Dashboard sections and actions remain present.
-- [ ] No finance calculations, queries, mutation handlers, or transaction workflows change.
-- [ ] Robo EGO placements remain exactly as currently intended; no duplicate render is introduced.
-- [ ] Light mode keeps supporting cards predominantly light; Dark mode uses the approved layered Navy surfaces.
-- [ ] No clipping or horizontal overflow at narrow mobile widths.
-- [ ] Desktop layout remains balanced and readable.
-- [ ] Reduced-motion preference disables decorative movement.
-- [ ] TypeScript, lint/build, and CI pass.
+- [x] All audited Dashboard sections and actions remain present in the source review.
+- [x] Visual-pass commits modify CSS only; no finance calculations, queries, mutation handlers, or transaction workflows were edited.
+- [x] Source review confirms the hero companion and interactive briefing companion are separate intended placements; the quick-action Robo icon is a separate navigation shortcut.
+- [x] CSS defines light supporting-card surfaces and layered Navy dark-mode surfaces.
+- [ ] No clipping or horizontal overflow at narrow mobile widths (requires actual device/browser QA).
+- [ ] Desktop layout remains balanced and readable (requires actual browser QA).
+- [x] New decorative transitions respect reduced-motion; existing Robo motion has its own reduced-motion handling.
+- [ ] TypeScript, lint/build, and CI pass for the latest Pass D commit.
 - [ ] Actual iPhone/Android/desktop visual QA is completed before merge.
 
 ## Guardrails
