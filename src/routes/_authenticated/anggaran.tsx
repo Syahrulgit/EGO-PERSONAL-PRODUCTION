@@ -609,6 +609,7 @@ export function AnggaranPage() {
         ) : activeTab === "pantauan" ? (
           <EgoStaggerSection index={1} className="space-y-6">
             {/* Usage Chart Card */}
+            <CompactDisclosure title="Grafik penggunaan anggaran" description="Buka grafik kategori bila ingin membandingkan pemakaian terhadap batas bulanan.">
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -622,6 +623,7 @@ export function AnggaranPage() {
               </div>
               <BudgetUsageChart items={summary.activeItems} />
             </section>
+            </CompactDisclosure>
 
             {/* Filter & Search Bar */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

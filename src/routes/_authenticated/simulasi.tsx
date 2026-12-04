@@ -15,6 +15,7 @@ import {
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "../../components/ego/app-shell";
+import { CompactDisclosure } from "../../components/ego/compact-disclosure";
 import { EgoCountUp, EgoStaggerSection } from "../../components/ego/ego-motion";
 import { GoalSimulatorPanel } from "../../components/ego/goal-simulator-panel";
 import { MoneyInput } from "../../components/ego/money-input";
@@ -714,6 +715,7 @@ export function SimulasiPage() {
                   </div>
                 </div>
 
+                <CompactDisclosure title="Perbandingan dan rekomendasi" description="Lihat skenario konservatif, normal, optimistis, dampak anggaran, dan rekomendasi keputusan.">
                 {/* Conservative vs Normal vs Optimistic Comparison */}
                 <div>
                   <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -782,6 +784,7 @@ export function SimulasiPage() {
                     </ul>
                   </div>
                 </div>
+                </CompactDisclosure>
               </section>
             </div>
             </EgoStaggerSection>
