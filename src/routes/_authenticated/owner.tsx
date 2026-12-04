@@ -501,10 +501,9 @@ export function OwnerControlPage() {
         </EgoStaggerSection>
 
         {/* EGO AI Tools */}
-        {showAiTools ? (
+        {showAiTools && (
           <EgoStaggerSection index={1} className="space-y-6">
-            {viewMode === "ai" ? (
-            <>
+            {viewMode === "ai" && (
             {/* EGO AI Core + Robo AI Interactive Console */}
             <section
               aria-label="EGO AI Core Konsultan Keuangan"
@@ -690,13 +689,11 @@ export function OwnerControlPage() {
                 </div>
               ) : null}
             </section>
-            </>
-            ) : null}
+            )}
 
-            {viewMode === "input" || viewMode === "tools" ? (
+            {(viewMode === "input" || viewMode === "tools") && (
             <div className={`grid gap-6 ${viewMode === "input" ? "lg:grid-cols-12" : "lg:grid-cols-1"}`}>
-              {viewMode === "input" ? (
-              <>
+              {viewMode === "input" && (
               {/* Natural Language Input */}
               <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6 lg:col-span-7">
                 <div className="flex items-center gap-2.5">
@@ -765,8 +762,7 @@ export function OwnerControlPage() {
                   </div>
                 </form>
               </section>
-              </>
-              ) : null}
+              )}
 
               {/* Right Column: Live Voice + Google Search Grounding */}
               <div className={`space-y-6 ${viewMode === "input" ? "lg:col-span-5" : "lg:col-span-12"}`}>
@@ -869,13 +865,13 @@ export function OwnerControlPage() {
                 ) : null}
               </div>
             </div>
-            ) : null}
+            )}
 
             {viewMode === "tools" ? <ReceiptScanner accounts={accounts} /> : null}
           </EgoStaggerSection>
-        ) : null}
+        )}
 
-        {/* Antrean Saya Queue & History */}
+        {/* Antrean Saya Queue & History */
         {showControlQueue ? (
           <EgoStaggerSection index={showAiTools ? 2 : 1} className="space-y-6">
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
