@@ -778,7 +778,7 @@ export function PengaturanPage() {
 
           {/* Diagnostik & Supabase */}
           <CompactDisclosure title="Diagnostik & kesiapan cloud" description="Status koneksi, pemeriksaan perangkat, dan sinkronisasi manual.">
-<div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
+<div className="space-y-4">
             
 <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold text-[#101827] dark:text-white">
@@ -845,7 +845,7 @@ export function PengaturanPage() {
 
           {/* Instalasi Ponsel PWA */}
           <CompactDisclosure title="Instalasi aplikasi di ponsel" description="Panduan dan kontrol pemasangan EGO ke layar utama.">
-<div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
+<div className="space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#D4AF37]/15 text-[#9A7411] dark:text-[#E6C768]">
                 <Smartphone className="h-4 w-4" aria-hidden="true" />
@@ -938,7 +938,7 @@ export function PengaturanPage() {
 
           {/* Ekspor & Cadangan Brankas */}
           <CompactDisclosure title="Ekspor & cadangan brankas" description="Unduh CSV/JSON atau validasi dan pulihkan cadangan saat diperlukan.">
-<div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
+<div className="space-y-4">
             <h2 className="text-base font-bold text-[#101827] dark:text-white">
               Ekspor &amp; Cadangan Data Brankas
             </h2>
