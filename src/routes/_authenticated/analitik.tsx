@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { CompactDisclosure } from "../../components/ego/compact-disclosure";
 import {
   Activity,
   AlertTriangle,
@@ -425,7 +426,8 @@ export function AnalitikPage() {
 
           {/* MODUL 3: CASHFLOW FORECAST ENGINE */}
           <EgoStaggerSection index={1}>
-          <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
+          <CompactDisclosure title="Detail proyeksi arus kas" description="Horizon proyeksi, asumsi, dan rincian estimasi arus kas.">
+<section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D4AF37]/15 text-[#9A7411] dark:text-[#E6C768]">
@@ -660,6 +662,7 @@ export function AnalitikPage() {
               </div>
             </div>
           </section>
+</CompactDisclosure>
           </EgoStaggerSection>
         </div>
       )}
