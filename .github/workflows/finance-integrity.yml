@@ -281,9 +281,11 @@ jobs:
         shell: bash
         run: |
           python3 <<'PY'
+          import os
           import pathlib
           import re
           import socket
+          import tomllib
 
           # Ask the OS for distinct ephemeral ports rather than relying on
           # fixed ports that may already be occupied by runner services.
@@ -316,7 +318,8 @@ jobs:
               )
               if count != 1:
                   raise SystemExit(f"Missing {key} in [{section}] section")
-              content = content[:match.start(2)] + body + content[match.end(2):]
+              # Keep the newline before the next TOML section header.
+              content = content[:match.start(2)] + body.rstrip("\n") + "\n" + content[match.end(2):]
 
           set_port("api", "port", ports["api"])
           set_port("db", "port", ports["db"])
@@ -324,9 +327,12 @@ jobs:
           set_port("local_smtp", "port", ports["mail_ui"])
           set_port("local_smtp", "smtp_port", ports["smtp"])
           set_port("local_smtp", "pop3_port", ports["pop3"])
+
+          # Fail here with a clear message if the generated config is invalid.
+          tomllib.loads(content)
           path.write_text(content)
 
-          with open("$GITHUB_ENV", "a", encoding="utf-8") as env:
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
               env.write(f"EGO_LOCAL_API_PORT={ports['api']}\n")
               env.write(f"EGO_LOCAL_DB_PORT={ports['db']}\n")
 
