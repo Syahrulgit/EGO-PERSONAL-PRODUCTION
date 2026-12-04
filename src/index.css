@@ -597,3 +597,78 @@ html.dark #acc-name::placeholder {
 @media (prefers-reduced-motion: reduce) {
   .ego-robo-arm-wave { animation: none !important; }
 }
+
+
+/* Dashboard visual pass A — premium hierarchy without changing finance behavior. */
+.ego-dashboard > section[aria-label="Kartu Saldo Utama"] {
+  position: relative;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 18px 42px rgba(16, 24, 39, 0.16),
+    0 3px 10px rgba(16, 24, 39, 0.08);
+}
+.ego-dashboard .ego-card-hero__companion {
+  opacity: 0.34;
+  filter: drop-shadow(0 10px 24px rgba(212, 175, 55, 0.12));
+}
+.ego-dashboard .ego-card-hero__companion .ego-companion {
+  width: 144px;
+  height: 144px;
+}
+@media (min-width: 640px) {
+  .ego-dashboard .ego-card-hero__companion {
+    opacity: 0.42;
+  }
+  .ego-dashboard .ego-card-hero__companion .ego-companion {
+    width: 204px;
+    height: 204px;
+  }
+}
+
+/* Quick actions: clearer individual surfaces and stronger tap affordance. */
+.ego-dashboard section[aria-label="Aksi Cepat"] > .grid > a,
+.ego-dashboard section[aria-label="Aksi Cepat"] > .grid > button {
+  min-height: 82px;
+  border-radius: 1.1rem;
+  box-shadow: 0 3px 12px rgba(16, 24, 39, 0.045);
+}
+.ego-dashboard section[aria-label="Aksi Cepat"] > .grid > a:hover,
+.ego-dashboard section[aria-label="Aksi Cepat"] > .grid > button:hover {
+  box-shadow: 0 9px 22px rgba(16, 24, 39, 0.09);
+  transform: translateY(-2px);
+}
+.dark .ego-dashboard section[aria-label="Aksi Cepat"] > .grid > a,
+.dark .ego-dashboard section[aria-label="Aksi Cepat"] > .grid > button {
+  background: linear-gradient(155deg, #172337 0%, #101827 78%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 5px 16px rgba(0, 0, 0, 0.16);
+}
+
+/* Expandable analytics panel and supporting cards receive layered, not flat, depth. */
+.ego-dashboard > details,
+.ego-dashboard details > div > section[aria-label="Ringkasan Finansial"],
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div,
+.ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"],
+.ego-dashboard section[aria-label="Transaksi Terbaru"] {
+  box-shadow: 0 7px 22px rgba(16, 24, 39, 0.045);
+}
+.dark .ego-dashboard > details,
+.dark .ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div,
+.dark .ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"],
+.dark .ego-dashboard section[aria-label="Transaksi Terbaru"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 10px 26px rgba(0, 0, 0, 0.14);
+}
+.ego-dashboard .ego-main-card--summary {
+  min-height: 112px;
+  box-shadow: 0 4px 14px rgba(16, 24, 39, 0.035);
+}
+.ego-dashboard .ego-main-card--summary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(16, 24, 39, 0.085);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ego-dashboard section[aria-label="Aksi Cepat"] > .grid > a:hover,
+  .ego-dashboard section[aria-label="Aksi Cepat"] > .grid > button:hover,
+  .ego-dashboard .ego-main-card--summary:hover {
+    transform: none;
+  }
+}
