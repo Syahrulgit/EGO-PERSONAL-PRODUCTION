@@ -258,6 +258,24 @@ function extractAccountHints(text: string, accounts: Account[]): {
   return { sourceHint, destHint };
 }
 
+export function isLikelyTransactionCommand(commandText: string): boolean {
+  const trimmed = commandText.trim();
+  if (!trimmed || extractAmountFromCommand(trimmed) === null) return false;
+
+  const lower = trimmed.toLowerCase();
+  const hasTransferIntent =
+    /\\bdari\\s+.+\\s+ke\\s+/i.test(lower) ||
+    TRANSFER_KEYWORDS.some((keyword) => lower.includes(keyword));
+  const hasIncomeIntent = INCOME_KEYWORDS.some((keyword) =>
+    new RegExp(`\\\\b${keyword}\\\\b`, "i").test(lower)
+  );
+  const hasExpenseIntent = EXPENSE_KEYWORDS.some((keyword) =>
+    new RegExp(`\\\\b${keyword}\\\\b`, "i").test(lower)
+  );
+
+  return hasTransferIntent || hasIncomeIntent || hasExpenseIntent;
+}
+
 export function parseNaturalCommand(
   commandText: string,
   accounts: Account[] = []
