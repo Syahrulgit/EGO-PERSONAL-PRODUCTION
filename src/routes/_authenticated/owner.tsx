@@ -457,7 +457,7 @@ export function OwnerControlPage() {
           <div
             role="tablist"
             aria-label="Pilih panel EGO AI atau antrean pribadi"
-            className="inline-flex items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 dark:border-[#1E293B] dark:bg-[#101827]"
+            className="grid w-full grid-cols-2 items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 dark:border-[#1E293B] dark:bg-[#101827] sm:inline-flex sm:w-auto sm:grid-cols-none"
           >
             {(
               [
