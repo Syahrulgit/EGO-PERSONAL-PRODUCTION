@@ -672,3 +672,92 @@ html.dark #acc-name::placeholder {
     transform: none;
   }
 }
+
+
+/* Dashboard visual pass B — chart and KPI hierarchy; presentation only. */
+.ego-dashboard section[aria-label="Arus Kas Bulanan"],
+.ego-dashboard section[aria-label="Kategori Bulan Ini"] {
+  position: relative;
+  isolation: isolate;
+  border-color: rgba(148, 163, 184, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 10px 28px rgba(16, 24, 39, 0.055);
+  background-image: linear-gradient(145deg, rgba(212, 175, 55, 0.025), transparent 42%);
+}
+.dark .ego-dashboard section[aria-label="Arus Kas Bulanan"],
+.dark .ego-dashboard section[aria-label="Kategori Bulan Ini"] {
+  border-color: rgba(71, 85, 105, 0.58);
+  background-image:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.055), transparent 48%),
+    linear-gradient(155deg, #121E30 0%, #101827 72%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 14px 32px rgba(0, 0, 0, 0.18);
+}
+.ego-dashboard section[aria-label="Arus Kas Bulanan"] h2,
+.ego-dashboard section[aria-label="Kategori Bulan Ini"] h2 {
+  letter-spacing: -0.018em;
+}
+.ego-dashboard section[aria-label="Arus Kas Bulanan"] > div[role="group"],
+.ego-dashboard section[aria-label="Kategori Bulan Ini"] > div[role="group"] {
+  box-shadow: inset 0 1px 2px rgba(16, 24, 39, 0.055);
+}
+.ego-dashboard section[aria-label="Arus Kas Bulanan"] [role="status"] {
+  border-color: rgba(212, 175, 55, 0.24);
+  background-image: linear-gradient(100deg, rgba(212, 175, 55, 0.075), transparent 68%);
+}
+.dark .ego-dashboard section[aria-label="Arus Kas Bulanan"] [role="status"] {
+  border-color: rgba(212, 175, 55, 0.22);
+  background-color: rgba(11, 17, 30, 0.82);
+}
+.ego-dashboard section[aria-label="Arus Kas Bulanan"] svg[role="img"] {
+  overflow: visible;
+}
+.ego-dashboard section[aria-label="Arus Kas Bulanan"] svg[role="img"] g[role="button"]:focus-visible {
+  outline: none;
+}
+.ego-dashboard section[aria-label="Arus Kas Bulanan"] svg[role="img"] g[role="button"]:focus-visible > rect:first-child {
+  stroke: #D4AF37;
+  stroke-width: 2;
+}
+.ego-dashboard section[aria-label="Ringkasan Finansial"] > div:last-child > a,
+.ego-dashboard section[aria-label="Ringkasan Finansial"] > div:last-child > div {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.76),
+    0 5px 16px rgba(16, 24, 39, 0.045);
+}
+.dark .ego-dashboard section[aria-label="Ringkasan Finansial"] > div:last-child > a,
+.dark .ego-dashboard section[aria-label="Ringkasan Finansial"] > div:last-child > div {
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.025), transparent 62%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 8px 20px rgba(0, 0, 0, 0.14);
+}
+.ego-dashboard section[aria-label="Ringkasan Finansial"] .ego-main-card--summary {
+  border-color: rgba(148, 163, 184, 0.34);
+}
+.dark .ego-dashboard section[aria-label="Ringkasan Finansial"] .ego-main-card--summary {
+  border-color: rgba(71, 85, 105, 0.58);
+}
+.ego-dashboard section[aria-label="Ringkasan Finansial"] .ego-main-card--summary:focus-visible,
+.ego-dashboard section[aria-label="Arus Kas Bulanan"] button:focus-visible,
+.ego-dashboard section[aria-label="Kategori Bulan Ini"] button:focus-visible {
+  outline: 2px solid #D4AF37;
+  outline-offset: 3px;
+}
+.ego-dashboard section[aria-label="Kategori Bulan Ini"] ul > li {
+  border-color: rgba(148, 163, 184, 0.22);
+}
+.dark .ego-dashboard section[aria-label="Kategori Bulan Ini"] ul > li {
+  border-color: rgba(71, 85, 105, 0.38);
+}
+.ego-dashboard section[aria-label="Kategori Bulan Ini"] ul button:hover {
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ego-dashboard section[aria-label="Ringkasan Finansial"] > div:last-child > a,
+  .ego-dashboard section[aria-label="Ringkasan Finansial"] > div:last-child > div {
+    transition: none !important;
+  }
+}
