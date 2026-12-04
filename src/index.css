@@ -644,7 +644,7 @@ html.dark #acc-name::placeholder {
 }
 
 /* Expandable analytics panel and supporting cards receive layered, not flat, depth. */
-.ego-dashboard > details,
+.ego-dashboard details,
 .ego-dashboard details > div > section[aria-label="Ringkasan Finansial"],
 .ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div,
 .ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"],
