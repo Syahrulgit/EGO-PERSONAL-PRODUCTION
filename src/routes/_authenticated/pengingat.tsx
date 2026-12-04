@@ -27,6 +27,7 @@ import {
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "../../components/ego/app-shell";
+import { CompactDisclosure } from "../../components/ego/compact-disclosure";
 import { ApprovalCheck } from "../../components/ego/approval-check";
 import {
   EgoCountUp,
@@ -986,7 +987,8 @@ export function PengingatPage() {
         </EgoStaggerSection>
 
         {/* PWA & iOS Notification Capabilities Card (Honest, Zero-Cost) */}
-        <section
+        <CompactDisclosure title="Pengaturan notifikasi perangkat" description="Status dukungan perangkat, izin notifikasi, dan uji notifikasi.">
+<section
           aria-label="Sistem Notifikasi & Dukungan Perangkat"
           className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none"
         >
@@ -1063,6 +1065,7 @@ export function PengingatPage() {
             <span>{capabilities.iosExplanation}</span>
           </div>
         </section>
+</CompactDisclosure>
       </div>
 
       {/* Create / Edit Financial Reminder Modal */}
