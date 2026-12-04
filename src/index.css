@@ -440,7 +440,7 @@ html.dark #acc-name::placeholder {
 .dark .ego-main-card--summary .ego-main-card__robo {
   opacity: 0.27;
 }
-.ego-main-card--summary .ego-main-card__robo svg {
+.ego-main-card--summary .ego-main-card__robo .ego-robo-3d {
   width: 92px;
   height: 92px;
 }
@@ -449,7 +449,7 @@ html.dark #acc-name::placeholder {
     left: 65%;
     top: 54%;
   }
-  .ego-main-card--summary .ego-main-card__robo svg {
+  .ego-main-card--summary .ego-main-card__robo .ego-robo-3d {
     width: 88px;
     height: 88px;
   }
