@@ -307,97 +307,39 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
             </button>
           </div>
 
-          <nav
-            aria-label="Navigasi Utama"
-            className="flex-1 space-y-1 overflow-y-auto px-3.5 py-2"
-          >
-            {SIDEBAR_ITEMS.filter((item) => !item.ownerOnly || isCanonicalOwner).map((item) => {
-              const active =
-                item.to === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.to);
-              const isAiRoute = item.to === "/owner";
-              const Icon = item.icon;
+          <nav aria-label="Navigasi Utama" className="flex-1 space-y-2 overflow-y-auto px-3.5 py-3">
+            <Link to="/" aria-current={pathname === "/" ? "page" : undefined} className={`flex min-h-[40px] items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-semibold ${pathname === "/" ? "bg-[#D4AF37]/14 text-[#E6C768]" : "text-slate-300 hover:bg-white/[0.06] hover:text-white"}`}>
+              <Home className="h-4 w-4 text-[#D4AF37]" aria-hidden="true" />Beranda
+            </Link>
+            {([
+              { title: "KEUANGAN", items: SIDEBAR_ITEMS.filter((item) => ["/anggaran", "/analitik", "/simulasi", "/laporan"].includes(item.to)) },
+              { title: "ASET & KEWAJIBAN", items: SIDEBAR_ITEMS.filter((item) => ["/akun", "/aset", "/utang", "/rencana", "/pengingat"].includes(item.to)) },
+              { title: "AKTIVITAS", items: SIDEBAR_ITEMS.filter((item) => item.to === "/transaksi") },
+              { title: "SISTEM & OWNER", items: SIDEBAR_ITEMS.filter((item) => ["/owner", "/pengguna", "/pengaturan"].includes(item.to) && (!item.ownerOnly || isCanonicalOwner)) },
+            ]).map((group) => {
+              const groupActive = group.items.some((item) => pathname.startsWith(item.to));
               return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  aria-current={active ? "page" : undefined}
-                  onClick={(e) => {
-                    triggerSignatureFeedback(
-                      e.currentTarget,
-                      isAiRoute ? "ai" : "nav",
-                      { clientX: e.clientX, clientY: e.clientY }
-                    );
-                  }}
-                  className={`ego-nav-item ${isAiRoute ? "ego-icon-ai" : "ego-icon-nav"} relative flex min-h-[40px] items-center justify-between rounded-xl px-3.5 py-2 text-sm font-medium whitespace-nowrap ${
-                    active
-                      ? isAiRoute
-                        ? "text-[#FF9EEA]"
-                        : "font-semibold text-[#E6C768]"
-                      : "text-slate-300/85 hover:bg-white/[0.06] hover:text-white"
-                  }`}
-                >
-                  {active ? (
-                    <motion.span
-                      layoutId="ego-desktop-nav-active"
-                      transition={{ duration: 0.22, ease: EGO_EASE }}
-                      className={`pointer-events-none absolute inset-0 rounded-xl ${
-                        isAiRoute
-                          ? "bg-[#FF4DDE]/14 ring-1 ring-[#FF4DDE]/35"
-                          : "bg-[#D4AF37]/14 ring-1 ring-[#D4AF37]/30"
-                      }`}
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                  {active ? (
-                    <motion.span
-                      layoutId="ego-desktop-nav-rail"
-                      transition={{ duration: 0.22, ease: EGO_EASE }}
-                      className={`pointer-events-none absolute top-2 bottom-2 left-0 w-1 rounded-r-full ${
-                        isAiRoute ? "bg-[#FF4DDE]" : "bg-[#D4AF37]"
-                      }`}
-                      aria-hidden="true"
-                    />
-                  ) : null}
-
-                  <span className="relative z-10 flex items-center gap-3">
-                    <Icon
-                      className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
-                        active
-                          ? isAiRoute
-                            ? "text-[#FF4DDE]"
-                            : "text-[#D4AF37]"
-                          : isAiRoute
-                            ? "text-[#FF4DDE]/80"
-                            : "text-slate-400"
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span>{item.label}</span>
-                  </span>
-                  {item.to === "/owner" && pendingCommands.length > 0 ? (
-                    <span className="relative z-10 rounded-md border border-[#FF4DDE]/35 bg-[#FF4DDE]/15 px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#FF9EEA] tabular-nums">
-                      {pendingCommands.length}
-                    </span>
-                  ) : item.to === "/pengingat" && reminderAlertsCount > 0 ? (
-                    <span className="relative z-10 rounded-md bg-[#D4AF37]/20 px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#E6C768] tabular-nums">
-                      {reminderAlertsCount}
-                    </span>
-                  ) : item.to === "/anggaran" && budgetSummary.attentionCount > 0 ? (
-                    <span className="relative z-10 rounded-md bg-[#EF4444]/20 px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#FCA5A5] tabular-nums">
-                      {budgetSummary.attentionCount}
-                    </span>
-                  ) : item.to === "/rencana" && dueBills.length > 0 ? (
-                    <span className="relative z-10 rounded-md bg-[#D4AF37]/20 px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#E6C768] tabular-nums">
-                      {dueBills.length}
-                    </span>
-                  ) : item.to === "/pengguna" && pendingCustomersCount > 0 ? (
-                    <span className="relative z-10 rounded-md bg-[#D4AF37]/20 px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#E6C768] tabular-nums">
-                      {pendingCustomersCount}
-                    </span>
-                  ) : null}
-                </Link>
+                <details key={group.title} open={groupActive} className="group/nav rounded-xl">
+                  <summary className="flex min-h-[38px] cursor-pointer list-none items-center justify-between rounded-xl px-3 text-[10px] font-extrabold tracking-[0.14em] text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-[#E6C768] [&::-webkit-details-marker]:hidden">
+                    {group.title}<span className="text-xs">⌄</span>
+                  </summary>
+                  <div className="mt-1 space-y-0.5">
+                    {group.items.map((item) => {
+                      const active = pathname.startsWith(item.to);
+                      const isAiRoute = item.to === "/owner";
+                      const Icon = item.icon;
+                      const badge = item.to === "/owner" ? pendingCommands.length : item.to === "/pengingat" ? reminderAlertsCount : item.to === "/anggaran" ? budgetSummary.attentionCount : item.to === "/rencana" ? dueBills.length : item.to === "/pengguna" ? pendingCustomersCount : 0;
+                      return (
+                        <Link key={item.to} to={item.to} aria-current={active ? "page" : undefined}
+                          onClick={(e) => triggerSignatureFeedback(e.currentTarget, isAiRoute ? "ai" : "nav", { clientX: e.clientX, clientY: e.clientY })}
+                          className={`ego-nav-item relative flex min-h-[38px] items-center justify-between rounded-xl px-3.5 py-2 text-sm font-medium whitespace-nowrap ${active ? isAiRoute ? "bg-[#FF4DDE]/14 text-[#FF9EEA]" : "bg-[#D4AF37]/14 font-semibold text-[#E6C768]" : "text-slate-300/85 hover:bg-white/[0.06] hover:text-white"}`}>
+                          <span className="flex items-center gap-3"><Icon className={`h-4 w-4 shrink-0 ${active ? isAiRoute ? "text-[#FF4DDE]" : "text-[#D4AF37]" : isAiRoute ? "text-[#FF4DDE]/80" : "text-slate-400"}`} aria-hidden="true" />{item.label}</span>
+                          {badge > 0 ? <span className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${isAiRoute ? "bg-[#FF4DDE]/15 text-[#FF9EEA]" : "bg-[#D4AF37]/20 text-[#E6C768]"}`}>{badge}</span> : null}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </details>
               );
             })}
           </nav>
@@ -824,104 +766,59 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                   </div>
                                   </div>
 
-                {(
-                  [
-                    {
-                      title: "KEUANGAN & INSIGHT",
-                                            items: [
-                        { to: "/anggaran", label: "Anggaran", icon: PieChart, badge: budgetSummary.attentionCount, tone: "gold" },
-                        { to: "/analitik", label: "Analitik & Skor", icon: Activity, badge: 0, tone: "blue" },
-                        { to: "/simulasi", label: "What-If", icon: FlaskConical, badge: 0, tone: "violet" },
-                        { to: "/laporan", label: "Laporan", icon: BarChart3, badge: 0, tone: "emerald" },
-                      ],
-                    },
-                    {
-                      title: "ASET & KEWAJIBAN",
-                                            items: [
-                        { to: "/aset", label: "Aset", icon: Briefcase, badge: 0, tone: "emerald" },
-                        { to: "/utang", label: "Utang", icon: CreditCard, badge: 0, tone: "rose" },
-                        { to: "/rencana", search: { tab: "simulator" as const }, label: "Sim. Target", icon: Calculator, badge: 0, tone: "violet" },
-                        { to: "/rencana", search: { tab: "target" as const }, label: "Target", icon: Target, badge: 0, tone: "gold" },
-                        { to: "/rencana", search: { tab: "tagihan" as const }, label: "Tagihan", icon: CalendarClock, badge: dueBills.length, tone: "rose" },
-                        { to: "/pengingat", label: "Pengingat", icon: BellRing, badge: reminderAlertsCount, tone: "gold" },
-                      ],
-                    },
-                    {
-                      title: "ASISTEN & SISTEM",
-                      items: [
-                        { to: "/owner", search: { tab: "ai" as const }, label: "EGO", icon: Bot, badge: 0, tone: "ai" },
-                        { to: "/owner", search: { tab: "control" as const }, label: "Antrean Saya", icon: ShieldCheck, badge: pendingCommands.length, tone: "ai" },
-                        ...(isCanonicalOwner
-                          ? [{ to: "/pengguna" as const, label: "Pengguna", icon: Users, badge: pendingCustomersCount, tone: "gold" as const }]
-                          : []),
-                        { to: "/pengaturan", label: "Pengaturan", icon: Settings, badge: 0, tone: "slate" },
-                      ],
-                    },
-                  ] as const
-                ).map((group) => (
-                  <section key={group.title} className="mb-4">
-                    <div className="mb-2.5 flex items-end justify-between gap-2 px-0.5">
-                      <p className="text-[10px] font-extrabold tracking-[0.16em] text-[#9A7411] dark:text-[#E6C768]">{group.title}</p>
-                      <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">{group.items.length.toString().padStart(2, "0")}</span>
-                    </div>
-                    <div className={`grid ${group.title === "ASET & KEWAJIBAN" ? "grid-cols-3" : "grid-cols-4"} gap-1.5`}>
-                      {group.items.map((item) => {
-                        const Icon = item.icon;
-                        const active = pathname.startsWith(item.to);
-                        const isAiItem = item.tone === "ai";
-                        const toneClass =
-                          item.tone === "gold" ? "border-[#D4AF37]/25 bg-[#D4AF37]/10 text-[#9A7411] dark:text-[#E6C768]" :
-                          item.tone === "blue" ? "border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-300" :
-                          item.tone === "violet" ? "border-violet-500/20 bg-violet-500/10 text-violet-700 dark:text-violet-300" :
-                          item.tone === "emerald" ? "border-[#14B8A6]/25 bg-[#14B8A6]/10 text-[#0F766E] dark:text-[#5EEAD4]" :
-                          item.tone === "rose" ? "border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-300" :
-                          item.tone === "ai" ? "border-[#FF4DDE]/30 bg-[#FF4DDE]/10 text-[#C026A5] dark:text-[#FF9EEA]" :
-                          "border-slate-300/70 bg-slate-200/70 text-slate-600 dark:border-slate-600/40 dark:bg-slate-700/30 dark:text-slate-300";
-                        return (
-                          <Link
-                            key={item.label}
-                            to={item.to}
-                            search={"search" in item ? item.search : undefined}
-                            aria-current={active ? "page" : undefined}
-                            onClick={(e) => {
-                              triggerSignatureFeedback(e.currentTarget, isAiItem ? "ai" : "nav", {
-                                clientX: e.clientX,
-                                clientY: e.clientY,
-                              });
-                              setMobileMenuOpen(false);
-                            }}
-                            className={`ego-nav-item group relative flex h-full min-h-[72px] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border p-1.5 text-center transition-all duration-200 active:scale-[0.97] ${
-                              active
-                                ? isAiItem
-                                  ? "border-[#FF4DDE]/55 bg-[#FF4DDE]/10 shadow-[0_5px_18px_rgba(255,77,222,0.10)] dark:bg-[#FF4DDE]/15"
-                                  : "border-[#D4AF37]/55 bg-[#D4AF37]/10 shadow-[0_5px_18px_rgba(212,175,55,0.10)] dark:bg-[#D4AF37]/15"
-                                : "border-slate-200 bg-white shadow-sm shadow-slate-900/[0.025] hover:-translate-y-0.5 hover:border-[#D4AF37]/35 hover:shadow-md dark:border-[#263449] dark:bg-[#162032]"
-                            }`}
-                          >
-                            {item.label === "EGO" ? (
-                              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-visible">
-                                <EgoCompanion size="sm" mode="idle" className="scale-[0.9]" />
-                              </span>
-                            ) : (
-                              <span className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${toneClass}`}>
-                                <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-                                {active ? <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border-2 border-white bg-[#D4AF37] dark:border-[#162032]" /> : null}
-                              </span>
-                            )}
-                            <span className="w-full min-w-0 flex-none self-center text-center">
-                              <span className={`block line-clamp-2 break-words text-[9px] font-bold leading-tight ${active ? isAiItem ? "text-[#C026A5] dark:text-[#FF9EEA]" : "text-[#85620A] dark:text-[#E6C768]" : "text-[#101827] dark:text-slate-100"}`}>{item.label}</span>
-                            </span>
-                            {item.badge > 0 ? (
-                              <span className={`absolute ${item.label === "Tagihan" ? "left-1/2 -translate-x-1/2" : "right-2"} top-2 rounded-md px-1.5 py-0.5 font-mono text-[9px] font-bold tabular-nums ${isAiItem ? "bg-[#FF4DDE] text-white" : "bg-[#101827] text-[#E6C768] dark:bg-[#D4AF37] dark:text-[#101827]"}`}>
-                                {item.badge}
-                              </span>
-                            ) : null}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </section>
-                ))}
+                {([
+                  { title: "KEUANGAN", items: [
+                    { to: "/anggaran", label: "Anggaran", icon: PieChart, badge: budgetSummary.attentionCount, tone: "gold" },
+                    { to: "/analitik", label: "Analitik", icon: Activity, badge: 0, tone: "blue" },
+                    { to: "/simulasi", label: "What-If", icon: FlaskConical, badge: 0, tone: "violet" },
+                    { to: "/laporan", label: "Laporan", icon: BarChart3, badge: 0, tone: "emerald" },
+                  ]},
+                  { title: "ASET & KEWAJIBAN", items: [
+                    { to: "/akun", label: "Akun", icon: Wallet, badge: 0, tone: "emerald" },
+                    { to: "/aset", label: "Aset", icon: Briefcase, badge: 0, tone: "emerald" },
+                    { to: "/utang", label: "Utang", icon: CreditCard, badge: 0, tone: "rose" },
+                    { to: "/rencana", search: { tab: "simulator" as const }, label: "Sim. Target", icon: Calculator, badge: 0, tone: "violet" },
+                    { to: "/rencana", search: { tab: "target" as const }, label: "Target", icon: Target, badge: 0, tone: "gold" },
+                    { to: "/rencana", search: { tab: "tagihan" as const }, label: "Tagihan", icon: CalendarClock, badge: dueBills.length, tone: "rose" },
+                  ]},
+                  { title: "AKTIVITAS", items: [
+                    { to: "/transaksi", label: "Transaksi", icon: ArrowLeftRight, badge: 0, tone: "blue" },
+                    { to: "/pengingat", label: "Pengingat", icon: BellRing, badge: reminderAlertsCount, tone: "gold" },
+                    { to: "/owner", search: { tab: "control" as const }, label: "Antrean Saya", icon: ShieldCheck, badge: pendingCommands.length, tone: "ai" },
+                  ]},
+                  { title: "SISTEM & OWNER", items: [
+                    { to: "/owner", search: { tab: "ai" as const }, label: "EGO", icon: Bot, badge: 0, tone: "ai" },
+                    ...(isCanonicalOwner ? [{ to: "/pengguna" as const, label: "Pengguna", icon: Users, badge: pendingCustomersCount, tone: "gold" as const }] : []),
+                    { to: "/pengaturan", label: "Pengaturan", icon: Settings, badge: 0, tone: "slate" },
+                  ]},
+                ] as const).map((group) => {
+                  const groupActive = group.items.some((item) => pathname.startsWith(item.to));
+                  return (
+                    <details key={group.title} open={groupActive} className="mb-2 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70 dark:border-[#263449] dark:bg-[#162032]/70">
+                      <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 [&::-webkit-details-marker]:hidden">
+                        <span className="text-[10px] font-extrabold tracking-[0.15em] text-[#9A7411] dark:text-[#E6C768]">{group.title}</span>
+                        <span className="flex items-center gap-2 text-[10px] text-slate-400">{group.items.length.toString().padStart(2, "0")} <span className="text-sm">⌄</span></span>
+                      </summary>
+                      <div className="grid grid-cols-3 gap-1.5 px-2 pb-2">
+                        {group.items.map((item) => {
+                          const Icon = item.icon;
+                          const active = pathname.startsWith(item.to);
+                          const isAiItem = item.tone === "ai";
+                          const toneClass = item.tone === "gold" ? "border-[#D4AF37]/25 bg-[#D4AF37]/10 text-[#9A7411] dark:text-[#E6C768]" : item.tone === "blue" ? "border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-300" : item.tone === "violet" ? "border-violet-500/20 bg-violet-500/10 text-violet-700 dark:text-violet-300" : item.tone === "emerald" ? "border-[#14B8A6]/25 bg-[#14B8A6]/10 text-[#0F766E] dark:text-[#5EEAD4]" : item.tone === "rose" ? "border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-300" : item.tone === "ai" ? "border-[#FF4DDE]/30 bg-[#FF4DDE]/10 text-[#C026A5] dark:text-[#FF9EEA]" : "border-slate-300/70 bg-slate-200/70 text-slate-600 dark:border-slate-600/40 dark:bg-slate-700/30 dark:text-slate-300";
+                          return (
+                            <Link key={item.label} to={item.to} search={"search" in item ? item.search : undefined} aria-current={active ? "page" : undefined}
+                              onClick={(e) => { triggerSignatureFeedback(e.currentTarget, isAiItem ? "ai" : "nav", { clientX: e.clientX, clientY: e.clientY }); setMobileMenuOpen(false); }}
+                              className={`ego-nav-item relative flex min-h-[62px] flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border p-1.5 text-center transition-all active:scale-[0.97] ${active ? isAiItem ? "border-[#FF4DDE]/55 bg-[#FF4DDE]/10 dark:bg-[#FF4DDE]/15" : "border-[#D4AF37]/55 bg-[#D4AF37]/10 dark:bg-[#D4AF37]/15" : "border-slate-200 bg-white dark:border-[#263449] dark:bg-[#101827]"}`}>
+                              {item.label === "EGO" ? <span className="flex h-8 w-8 shrink-0 items-center justify-center"><EgoCompanion size="sm" mode="idle" className="scale-[0.82]" /></span> : <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${toneClass}`}><Icon className="h-4 w-4" aria-hidden="true" /></span>}
+                              <span className={`w-full text-center text-[9px] font-bold leading-tight ${active ? isAiItem ? "text-[#C026A5] dark:text-[#FF9EEA]" : "text-[#85620A] dark:text-[#E6C768]" : "text-[#101827] dark:text-slate-100"}`}>{item.label}</span>
+                              {item.badge > 0 ? <span className={`absolute ${item.label === "Tagihan" ? "left-1/2 -translate-x-1/2" : "right-1.5"} top-1.5 rounded-md px-1.5 py-0.5 font-mono text-[9px] font-bold tabular-nums ${isAiItem ? "bg-[#FF4DDE] text-white" : "bg-[#101827] text-[#E6C768] dark:bg-[#D4AF37] dark:text-[#101827]"}`}>{item.badge}</span> : null}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </details>
+                  );
+                })}
 
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   <div className="flex min-h-[38px] items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 dark:border-[#1E293B] dark:bg-[#162032]">
