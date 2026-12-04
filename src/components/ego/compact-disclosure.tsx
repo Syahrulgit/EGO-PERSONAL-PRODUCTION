@@ -6,16 +6,18 @@ export function CompactDisclosure({
   description,
   children,
   defaultOpen = false,
+  className,
 }: {
   title: string;
   description?: string;
   children: ReactNode;
   defaultOpen?: boolean;
+  className?: string;
 }) {
   return (
     <details
       open={defaultOpen}
-      className="group rounded-2xl border border-slate-200 bg-white dark:border-[#1E293B] dark:bg-[#101827]"
+      className={`group rounded-2xl border border-slate-200 bg-white dark:border-[#1E293B] dark:bg-[#101827] ${className ?? ""}`}
     >
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
