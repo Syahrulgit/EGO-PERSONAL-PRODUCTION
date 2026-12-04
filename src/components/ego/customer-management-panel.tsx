@@ -157,7 +157,7 @@ export function CustomerManagementPanel() {
                       <Check className="h-3.5 w-3.5" /> Setujui
                     </button>
                   ) : null}
-                  {!pending ? (
+                  {customer.approval_status !== "rejected" ? (
                     <button
                       type="button"
                       disabled={approvalMutation.isPending}
