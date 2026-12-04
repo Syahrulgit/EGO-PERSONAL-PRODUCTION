@@ -23,9 +23,9 @@ enabled = false
 [local_smtp]
 enabled = true
 # Avoid the runner-reserved/default Supabase mail UI port 54324.
-port = 55324
-smtp_port = 55325
-pop3_port = 55326
+port = 56324
+smtp_port = 56325
+pop3_port = 56326
 
 [auth]
 enabled = true
