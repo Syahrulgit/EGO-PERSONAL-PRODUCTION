@@ -104,8 +104,6 @@ interface ShellMeta {
 interface AppShellContextValue {
   setMeta: (meta: ShellMeta) => void;
   desktopActionHost: HTMLDivElement | null;
-  leadingActionHost: HTMLDivElement | null;
-  headerActionHost: HTMLDivElement | null;
 }
 
 const AppShellContext = createContext<AppShellContextValue | null>(null);
@@ -125,8 +123,6 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
     subtitle: undefined,
   });
   const [desktopActionHost, setDesktopActionHost] = useState<HTMLDivElement | null>(null);
-  const [leadingActionHost, setLeadingActionHost] = useState<HTMLDivElement | null>(null);
-  const [headerActionHost, setHeaderActionHost] = useState<HTMLDivElement | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
 
@@ -192,10 +188,8 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
     () => ({
       setMeta,
       desktopActionHost,
-      leadingActionHost,
-      headerActionHost,
     }),
-    [desktopActionHost, leadingActionHost, headerActionHost]
+    [desktopActionHost]
   );
 
   const pendingCommands = vault?.owner_commands.filter((c) => c.status === "pending") ?? [];
@@ -483,7 +477,6 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                     <EgoLogoMark size="sm" />
                   </Link>
                 )}
-                <div ref={setLeadingActionHost} className="shrink-0" />
                 <div className="min-w-0">
                   <h1 className="truncate text-base font-bold tracking-tight text-[#101827] dark:text-white sm:text-xl">
                     {meta.title}
@@ -497,7 +490,6 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
               </div>
 
               <div className="relative z-10 flex shrink-0 items-center gap-2">
-                <div ref={setHeaderActionHost} className="flex shrink-0 items-center gap-2" />
                 <div ref={setDesktopActionHost} className="hidden sm:block" />
 
                 <button
@@ -1107,8 +1099,6 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
 interface AppShellProps {
   title: string;
   subtitle?: string;
-  leadingAction?: ReactNode;
-  headerAction?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
 }
@@ -1118,7 +1108,7 @@ interface AppShellProps {
  * `AppShellFrame` rendered in `_authenticated/route.tsx`, keeping the sidebar, header,
  * and mobile bottom bar continuously mounted across all 13 routes.
  */
-export function AppShell({ title, subtitle, leadingAction, headerAction, action, children }: AppShellProps) {
+export function AppShell({ title, subtitle, action, children }: AppShellProps) {
   const ctx = useContext(AppShellContext);
 
   useLayoutEffect(() => {
@@ -1130,8 +1120,6 @@ export function AppShell({ title, subtitle, leadingAction, headerAction, action,
     // Fallback when rendered standalone outside AuthenticatedLayout
     return (
       <AppShellFrame>
-        {leadingAction ? <div className="mb-3">{leadingAction}</div> : null}
-        {headerAction ? <div className="mb-3 flex justify-end">{headerAction}</div> : null}
         {action ? <div className="mb-4 sm:hidden">{action}</div> : null}
         {children}
       </AppShellFrame>
@@ -1140,12 +1128,6 @@ export function AppShell({ title, subtitle, leadingAction, headerAction, action,
 
   return (
     <>
-      {leadingAction && ctx.leadingActionHost
-        ? createPortal(leadingAction, ctx.leadingActionHost)
-        : null}
-      {headerAction && ctx.headerActionHost
-        ? createPortal(headerAction, ctx.headerActionHost)
-        : null}
       {action && ctx.desktopActionHost
         ? createPortal(action, ctx.desktopActionHost)
         : null}
