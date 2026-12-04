@@ -506,7 +506,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                       ? `Notifikasi (${totalNotifications} item)`
                       : "Notifikasi"
                   }
-                  className="ego-pressable ego-icon-notif relative z-10 flex h-10 w-10 touch-manipulation items-center justify-center self-center rounded-xl border border-slate-200 bg-white text-[#101827] transition-colors hover:border-[#D4AF37]/50 hover:bg-[#D4AF37]/10 dark:border-[#1E293B] dark:bg-[#162032] dark:text-slate-200 dark:hover:border-[#D4AF37]/50 dark:hover:text-white"
+                  className="ego-pressable ego-icon-notif relative z-10 flex h-10 w-10 translate-y-1 touch-manipulation items-center justify-center self-center rounded-xl border border-slate-200 bg-white text-[#101827] transition-colors hover:border-[#D4AF37]/50 hover:bg-[#D4AF37]/10 dark:border-[#1E293B] dark:bg-[#162032] dark:text-slate-200 dark:hover:border-[#D4AF37]/50 dark:hover:text-white"
                 >
                   <Bell className="h-4 w-4" aria-hidden="true" />
                   {totalNotifications > 0 ? (
