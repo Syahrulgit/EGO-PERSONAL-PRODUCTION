@@ -690,6 +690,7 @@ export function OwnerControlPage() {
                 </div>
               ) : null}
             </section>
+            </>
             ) : null}
 
             {viewMode === "input" || viewMode === "tools" ? (
