@@ -477,6 +477,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                     <EgoLogoMark size="sm" />
                   </Link>
                 )}
+                {pathname === "/" && leadingAction ? <div className="shrink-0">{leadingAction}</div> : null}
                 <div className="min-w-0">
                   <h1 className="truncate text-base font-bold tracking-tight text-[#101827] dark:text-white sm:text-xl">
                     {meta.title}
@@ -1099,6 +1100,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
 interface AppShellProps {
   title: string;
   subtitle?: string;
+  leadingAction?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
 }
@@ -1108,7 +1110,7 @@ interface AppShellProps {
  * `AppShellFrame` rendered in `_authenticated/route.tsx`, keeping the sidebar, header,
  * and mobile bottom bar continuously mounted across all 13 routes.
  */
-export function AppShell({ title, subtitle, action, children }: AppShellProps) {
+export function AppShell({ title, subtitle, leadingAction, action, children }: AppShellProps) {
   const ctx = useContext(AppShellContext);
 
   useLayoutEffect(() => {
@@ -1120,6 +1122,7 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
     // Fallback when rendered standalone outside AuthenticatedLayout
     return (
       <AppShellFrame>
+        {leadingAction ? <div className="mb-3">{leadingAction}</div> : null}
         {action ? <div className="mb-4 sm:hidden">{action}</div> : null}
         {children}
       </AppShellFrame>
