@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { EgoRobo3D } from "./ego-robo-3d";
+import { EgoRobo3D } from "./ego-robo-master";
 
 interface EgoBrandProps {
   size?: "sm" | "md" | "lg";
