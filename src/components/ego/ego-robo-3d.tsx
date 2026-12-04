@@ -4,6 +4,9 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 
 type RoboMode = "idle" | "processing" | "thinking" | "happy" | "alert";
 
+// Keep only one live WebGL renderer per page; compact Robo placements use CSS fallback.
+let active3DRenderer = false;
+
 const COLORS = {
   navy: 0x101827,
   shell: 0x1b2a42,
@@ -43,6 +46,18 @@ export function EgoRobo3D({
     const host = hostRef.current;
     if (!host) return;
 
+    // Small and medium placements are intentionally lightweight. The hero-sized
+    // Robo keeps the single WebGL slot; all other placements retain the same identity
+    // through the CSS fallback, avoiding multiple GPU contexts on mobile browsers.
+    if (size !== "lg") {
+      host.dataset.webgl = "compact";
+      return;
+    }
+    if (active3DRenderer) {
+      host.dataset.webgl = "busy";
+      return;
+    }
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -55,6 +70,7 @@ export function EgoRobo3D({
       return;
     }
 
+    active3DRenderer = true;
     host.dataset.webgl = "ready";
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setClearColor(0x000000, 0);
@@ -220,8 +236,9 @@ export function EgoRobo3D({
       });
       renderer.dispose();
       renderer.domElement.remove();
+      active3DRenderer = false;
     };
-  }, [mode]);
+  }, [mode, size]);
 
   return (
     <div
