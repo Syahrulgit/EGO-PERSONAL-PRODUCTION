@@ -461,12 +461,29 @@ export function OwnerControlPage() {
           >
             {(
               [
-                { id: "ai", label: "Konsultasi" },
-                { id: "input", label: "Suara & Input" },
-                { id: "tools", label: "Alat AI" },
+                {
+                  id: "ai",
+                  label: "Konsultasi",
+                  color: "border-[#FF4DDE]/30 bg-[#FF4DDE]/[0.06] text-[#A21CAF] hover:bg-[#FF4DDE]/[0.12] dark:text-[#FF9EEA]",
+                  active: "border-[#FF4DDE]/45 bg-[#FF4DDE]/15 text-[#A21CAF] shadow-sm dark:bg-[#FF4DDE]/20 dark:text-[#FF9EEA]",
+                },
+                {
+                  id: "input",
+                  label: "Suara & Input",
+                  color: "border-[#14B8A6]/30 bg-[#14B8A6]/[0.06] text-[#0D9488] hover:bg-[#14B8A6]/[0.12] dark:text-[#2DD4BF]",
+                  active: "border-[#14B8A6]/45 bg-[#14B8A6]/15 text-[#0D9488] shadow-sm dark:bg-[#14B8A6]/20 dark:text-[#2DD4BF]",
+                },
+                {
+                  id: "tools",
+                  label: "Alat AI",
+                  color: "border-[#D4AF37]/35 bg-[#D4AF37]/[0.07] text-[#9A7411] hover:bg-[#D4AF37]/[0.14] dark:text-[#E6C768]",
+                  active: "border-[#D4AF37]/50 bg-[#D4AF37]/20 text-[#8A6810] shadow-sm dark:bg-[#D4AF37]/20 dark:text-[#F0D98A]",
+                },
                 {
                   id: "control",
                   label: `Antrean (${pendingCommands.length})`,
+                  color: "border-[#60A5FA]/30 bg-[#60A5FA]/[0.06] text-[#2563EB] hover:bg-[#60A5FA]/[0.12] dark:text-[#93C5FD]",
+                  active: "border-[#60A5FA]/45 bg-[#60A5FA]/15 text-[#1D4ED8] shadow-sm dark:bg-[#60A5FA]/20 dark:text-[#BFDBFE]",
                 },
               ] as const
             ).map((tab) => (
@@ -476,10 +493,10 @@ export function OwnerControlPage() {
                 role="tab"
                 aria-selected={viewMode === tab.id}
                 onClick={() => setViewMode(tab.id)}
-                className={`ego-pressable inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                className={`ego-pressable inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-all ${
                   viewMode === tab.id
-                    ? "bg-[#101827] text-white shadow-xs dark:bg-[#D4AF37] dark:text-[#101827]"
-                    : "text-slate-600 hover:text-[#101827] dark:text-slate-400 dark:hover:text-white"
+                    ? tab.active
+                    : `${tab.color} dark:hover:brightness-125`
                 }`}
               >
                 {tab.id === "ai" ? (
