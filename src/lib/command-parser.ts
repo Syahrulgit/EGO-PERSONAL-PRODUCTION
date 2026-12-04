@@ -116,7 +116,7 @@ function parseNumericToken(rawNum: string, suffix?: string): number | null {
 export function extractAmountFromCommand(text: string): number | null {
   // A local parser must not guess when a sentence contains multiple possible amounts.
   const withUnitRegex =
-    /(?:rp\\.?\\s*)?(\\d+(?:[.,]\\d+)?)\\s*(rb|ribu|k|jt|juta|miliar|milyar|m)\\b/gi;
+    /(?:rp\.?\s*)?(\d+(?:[.,]\d+)?)\s*(rb|ribu|k|jt|juta|miliar|milyar|m)\b/gi;
   const unitMatches = [...text.matchAll(withUnitRegex)];
   if (unitMatches.length > 0) {
     const values = unitMatches
@@ -126,7 +126,7 @@ export function extractAmountFromCommand(text: string): number | null {
   }
 
   // Explicit Rp values take precedence over unrelated small numbers (e.g. item quantities).
-  const rpRegex = /rp\\.?\\s*(\\d+(?:[.,]\\d{3})+|\\d{4,})/gi;
+  const rpRegex = /rp\.?\s*(\d+(?:[.,]\d{3})+|\d{4,})/gi;
   const rpMatches = [...text.matchAll(rpRegex)];
   if (rpMatches.length > 0) {
     const values = rpMatches
@@ -136,7 +136,7 @@ export function extractAmountFromCommand(text: string): number | null {
   }
 
   // Without Rp/unit markers, only accept one plausible amount token.
-  const plainDigitsRegex = /\\b(\\d{1,3}(?:[.,]\\d{3})+|\\d{4,})\\b/g;
+  const plainDigitsRegex = /\b(\d{1,3}(?:[.,]\d{3})+|\d{4,})\b/g;
   const plainMatches = [...text.matchAll(plainDigitsRegex)];
   if (plainMatches.length > 0) {
     const values = plainMatches
