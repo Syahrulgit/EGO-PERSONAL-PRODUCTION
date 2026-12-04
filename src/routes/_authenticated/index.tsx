@@ -690,7 +690,7 @@ export function DashboardPage() {
                 </div>
 
                 <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
-                  <div className="ego-main-card ego-main-card--summary relative rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-[#D4AF37]/60 dark:border-[#1E293B] dark:bg-[#162032] dark:hover:border-[#D4AF37]/50">
+                  <div className="ego-main-card ego-main-card--summary relative rounded-2xl border border-[var(--ego-color-border)] bg-[var(--ego-color-surface-raised)] p-4 transition-colors hover:border-[#D4AF37]/60 dark:hover:border-[#D4AF37]/50">
                     <button
                       type="button"
                       className="ego-main-card__robo z-20 cursor-pointer border-0 bg-transparent p-0"
@@ -730,7 +730,7 @@ export function DashboardPage() {
 
                   <Link
                     to="/utang"
-                    className="ego-main-card ego-main-card--summary rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-[#EF4444]/45 dark:border-[#1E293B] dark:bg-[#162032] dark:hover:border-[#EF4444]/45"
+                    className="ego-main-card ego-main-card--summary rounded-2xl border border-[var(--ego-color-border)] bg-[var(--ego-color-surface-raised)] p-4 transition-colors hover:border-[#EF4444]/45"
                   >
                     <span className="ego-main-card__robo" aria-hidden="true">
                       <EgoRoboAvatar size="lg" mode={debts.some((d) => d.status === "active") ? "alert" : "happy"} />
@@ -751,7 +751,7 @@ export function DashboardPage() {
 
                   <Link
                     to="/laporan"
-                    className="ego-main-card ego-main-card--summary rounded-2xl border border-[#D4AF37]/30 bg-white p-4 transition-colors hover:border-[#D4AF37]/70 dark:border-[#D4AF37]/25 dark:bg-[#162032] dark:hover:border-[#D4AF37]/60"
+                    className="ego-main-card ego-main-card--summary rounded-2xl border border-[#D4AF37]/30 bg-[var(--ego-color-surface-raised)] p-4 transition-colors hover:border-[#D4AF37]/70 dark:border-[#D4AF37]/25 dark:hover:border-[#D4AF37]/60"
                   >
                     <span className="ego-main-card__robo" aria-hidden="true">
                       <EgoRoboAvatar size="lg" mode={netWorth.netWorth >= 0 ? "happy" : "alert"} />
@@ -782,7 +782,7 @@ export function DashboardPage() {
                   <Link
                     to="/rencana"
                     search={{ tab: "target" }}
-                    className="rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-[#D4AF37]/60 dark:border-[#1E293B] dark:bg-[#162032] dark:hover:border-[#D4AF37]/50"
+                    className="rounded-2xl border border-[var(--ego-color-border)] bg-[var(--ego-color-surface-raised)] p-4 transition-colors hover:border-[#D4AF37]/60 dark:hover:border-[#D4AF37]/50"
                   >
                     <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                       <span>Target Keuangan</span>
@@ -833,7 +833,7 @@ export function DashboardPage() {
                   <Link
                     to="/rencana"
                     search={{ tab: "tagihan" }}
-                    className="rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-[#D4AF37]/60 dark:border-[#1E293B] dark:bg-[#162032] dark:hover:border-[#D4AF37]/50"
+                    className="rounded-2xl border border-[var(--ego-color-border)] bg-[var(--ego-color-surface-raised)] p-4 transition-colors hover:border-[#D4AF37]/60 dark:hover:border-[#D4AF37]/50"
                   >
                     <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                       <span>Tagihan Mendatang</span>
@@ -1061,7 +1061,7 @@ export function DashboardPage() {
               >
                 <Link
                   to="/analitik"
-                  className="rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-[#D4AF37]/60 dark:border-[#1E293B] dark:bg-[#162032] dark:hover:border-[#D4AF37]/50"
+                  className="rounded-2xl border border-[var(--ego-color-border)] bg-[var(--ego-color-surface-raised)] p-4 transition-colors hover:border-[#D4AF37]/60 dark:hover:border-[#D4AF37]/50"
                 >
                   <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                     <span>Financial Health Score</span>
@@ -1081,7 +1081,7 @@ export function DashboardPage() {
 
                 <Link
                   to="/analitik"
-                  className="rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-[#D4AF37]/60 dark:border-[#1E293B] dark:bg-[#162032] dark:hover:border-[#D4AF37]/50"
+                  className="rounded-2xl border border-[var(--ego-color-border)] bg-[var(--ego-color-surface-raised)] p-4 transition-colors hover:border-[#D4AF37]/60 dark:hover:border-[#D4AF37]/50"
                 >
                   <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                     <span>Proyeksi Saldo 30 Hari</span>
@@ -1114,7 +1114,7 @@ export function DashboardPage() {
 
                 <Link
                   to="/simulasi"
-                  className="rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-[#D4AF37]/60 dark:border-[#1E293B] dark:bg-[#162032] dark:hover:border-[#D4AF37]/50"
+                  className="rounded-2xl border border-[var(--ego-color-border)] bg-[var(--ego-color-surface-raised)] p-4 transition-colors hover:border-[#D4AF37]/60 dark:hover:border-[#D4AF37]/50"
                 >
                   <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                     <span>What-If Simulator</span>

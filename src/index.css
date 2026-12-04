@@ -4,14 +4,66 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* EGO approved brand palette */
   --color-ego-navy: #101827;
   --color-ego-gold: #D4AF37;
+  --color-ego-gold-highlight: #E6C768;
   --color-ego-magenta: #FF4DDE;
   --color-ego-emerald: #14B8A6;
   --color-ego-coral: #EF4444;
-  /* Legacy token aliases preserved for compatibility across secondary pages */
+  --color-ego-white: #FFFFFF;
+
+  /* Legacy aliases retained until every consumer is migrated and verified. */
   --color-ego-blue: #D4AF37;
   --color-ego-cyan: #FF4DDE;
+}
+
+/*
+ * EGO Visual Design System — semantic foundations.
+ * These tokens establish shared surfaces and hierarchy without changing
+ * existing component styling in this foundation-only phase.
+ */
+:root {
+  color-scheme: light;
+  --ego-color-brand: #101827;
+  --ego-color-accent: #D4AF37;
+  --ego-color-accent-highlight: #E6C768;
+  --ego-color-interactive: #FF4DDE;
+  --ego-color-positive: #14B8A6;
+  --ego-color-danger: #EF4444;
+
+  --ego-color-canvas: #F6F7FB;
+  --ego-color-surface: #FFFFFF;
+  --ego-color-surface-raised: #FFFFFF;
+  --ego-color-surface-muted: #EEF1F6;
+  --ego-color-text: #101827;
+  --ego-color-text-muted: #64748B;
+  --ego-color-border: #E2E8F0;
+  --ego-color-focus-ring: rgba(212, 175, 55, 0.42);
+
+  --ego-radius-control: 0.75rem;
+  --ego-radius-card: 1.25rem;
+  --ego-radius-panel: 1.5rem;
+  --ego-shadow-card: 0 8px 24px rgba(16, 24, 39, 0.06);
+  --ego-shadow-elevated: 0 20px 44px rgba(16, 24, 39, 0.14);
+  --ego-motion-fast: 140ms;
+  --ego-motion-standard: 220ms;
+  --ego-motion-emphasized: 360ms;
+}
+
+.dark {
+  color-scheme: dark;
+  --ego-color-canvas: #0B111E;
+  --ego-color-surface: #101827;
+  --ego-color-surface-raised: #152136;
+  --ego-color-surface-muted: #1B2638;
+  --ego-color-text: #F8FAFC;
+  --ego-color-text-muted: #A7B2C4;
+  --ego-color-border: rgba(212, 175, 55, 0.18);
+  --ego-color-focus-ring: rgba(230, 199, 104, 0.5);
+  --ego-shadow-card: 0 8px 28px rgba(0, 0, 0, 0.2);
+  --ego-shadow-elevated: 0 20px 48px rgba(0, 0, 0, 0.32);
 }
 
 @keyframes ego-breathe {
@@ -40,15 +92,15 @@
   html {
     font-family: var(--font-sans);
     color-scheme: light;
-    background-color: #F6F7FB;
-    color: #101827;
+    background-color: var(--ego-color-canvas);
+    color: var(--ego-color-text);
     overflow-x: hidden;
   }
 
   html.dark {
     color-scheme: dark;
-    background-color: #0B111E;
-    color: #F8FAFC;
+    background-color: var(--ego-color-canvas);
+    color: var(--ego-color-text);
   }
 
   body {
@@ -395,7 +447,7 @@ html.dark #acc-name::placeholder {
 @media (prefers-reduced-motion: reduce) {
   .ego-card-hero--living,
   .ego-card-hero--living::after,
-  .ego-dashboard > details,
+  .ego-dashboard details,
   .ego-dashboard > section:not([aria-label="Aksi Cepat"]) {
     animation: none !important;
   }
@@ -531,67 +583,6 @@ html.dark #acc-name::placeholder {
   z-index: 1;
 }
 
-
-/* Procedural 3D Robo EGO: keep a simple local fallback if WebGL is unavailable. */
-.ego-robo-3d {
-  overflow: hidden;
-  isolation: isolate;
-  contain: layout paint;
-}
-.ego-robo-3d canvas {
-  position: relative;
-  z-index: 1;
-}
-.ego-robo-3d__fallback {
-  position: absolute;
-  inset: 15%;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(212, 175, 55, .75);
-  border-radius: 38% 38% 32% 32%;
-  background: linear-gradient(145deg, #263753, #080f1c 78%);
-  box-shadow: inset 0 1px 5px rgba(255,255,255,.16), 0 0 12px rgba(212,175,55,.12);
-}
-.ego-robo-3d__fallback-head {
-  position: absolute;
-  inset: 32% 13%;
-  border: 1px solid rgba(212,175,55,.55);
-  border-radius: 8px;
-  background: #050a13;
-}
-.ego-robo-3d__fallback-eyes {
-  position: absolute;
-  top: 45%;
-  left: 31%;
-  width: 8%;
-  height: 8%;
-  border-radius: 50%;
-  background: #ff4dde;
-  box-shadow: 11px 0 #ff4dde, 0 0 7px #ff4dde, 11px 0 7px #ff4dde;
-}
-.ego-robo-3d[data-webgl="unsupported"] .ego-robo-3d__fallback,
-.ego-robo-3d[data-webgl="compact"] .ego-robo-3d__fallback,
-.ego-robo-3d[data-webgl="busy"] .ego-robo-3d__fallback {
-  display: flex;
-}
-.ego-robo-3d[data-robo-mode="happy"] .ego-robo-3d__fallback-eyes {
-  background: #14b8a6;
-  box-shadow: 11px 0 #14b8a6, 0 0 7px #14b8a6, 11px 0 7px #14b8a6;
-}
-.ego-robo-3d[data-robo-mode="alert"] .ego-robo-3d__fallback-eyes {
-  background: #ef4444;
-  box-shadow: 11px 0 #ef4444, 0 0 7px #ef4444, 11px 0 7px #ef4444;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ego-companion__orbit,
-  .ego-companion__core,
-  .ego-companion__spark {
-    animation: none !important;
-  }
-}
-
-
 /* SVG-only Robo greeting: a finite three-beat wave, respecting reduced motion. */
 .ego-robo-arm-wave {
   transform-box: view-box;
@@ -605,4 +596,414 @@ html.dark #acc-name::placeholder {
 }
 @media (prefers-reduced-motion: reduce) {
   .ego-robo-arm-wave { animation: none !important; }
+}
+
+
+/* Dashboard visual pass A — premium hierarchy without changing finance behavior. */
+.ego-dashboard section[aria-label="Kartu Saldo Utama"] {
+  position: relative;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 18px 42px rgba(16, 24, 39, 0.16),
+    0 3px 10px rgba(16, 24, 39, 0.08);
+}
+.ego-dashboard .ego-card-hero__companion {
+  opacity: 0.34;
+  filter: drop-shadow(0 10px 24px rgba(212, 175, 55, 0.12));
+}
+.ego-dashboard .ego-card-hero__companion .ego-companion {
+  width: 144px;
+  height: 144px;
+}
+@media (min-width: 640px) {
+  .ego-dashboard .ego-card-hero__companion {
+    opacity: 0.42;
+  }
+  .ego-dashboard .ego-card-hero__companion .ego-companion {
+    width: 204px;
+    height: 204px;
+  }
+}
+
+/* Quick actions: clearer individual surfaces and stronger tap affordance. */
+.ego-dashboard section[aria-label="Aksi Cepat"] > .grid > a,
+.ego-dashboard section[aria-label="Aksi Cepat"] > .grid > button {
+  min-height: 82px;
+  border-radius: 1.1rem;
+  box-shadow: 0 3px 12px rgba(16, 24, 39, 0.045);
+}
+.ego-dashboard section[aria-label="Aksi Cepat"] > .grid > a:hover,
+.ego-dashboard section[aria-label="Aksi Cepat"] > .grid > button:hover {
+  box-shadow: 0 9px 22px rgba(16, 24, 39, 0.09);
+  transform: translateY(-2px);
+}
+.dark .ego-dashboard section[aria-label="Aksi Cepat"] > .grid > a,
+.dark .ego-dashboard section[aria-label="Aksi Cepat"] > .grid > button {
+  background: linear-gradient(155deg, #172337 0%, #101827 78%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 5px 16px rgba(0, 0, 0, 0.16);
+}
+
+/* Expandable analytics panel and supporting cards receive layered, not flat, depth. */
+.ego-dashboard details,
+.ego-dashboard details > div > section[aria-label="Ringkasan Finansial"],
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div,
+.ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"],
+.ego-dashboard section[aria-label="Transaksi Terbaru"] {
+  box-shadow: 0 7px 22px rgba(16, 24, 39, 0.045);
+}
+.dark .ego-dashboard details,
+.dark .ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div,
+.dark .ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"],
+.dark .ego-dashboard section[aria-label="Transaksi Terbaru"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 10px 26px rgba(0, 0, 0, 0.14);
+}
+.ego-dashboard .ego-main-card--summary {
+  min-height: 112px;
+  box-shadow: 0 4px 14px rgba(16, 24, 39, 0.035);
+}
+.ego-dashboard .ego-main-card--summary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(16, 24, 39, 0.085);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ego-dashboard section[aria-label="Aksi Cepat"] > .grid > a:hover,
+  .ego-dashboard section[aria-label="Aksi Cepat"] > .grid > button:hover,
+  .ego-dashboard .ego-main-card--summary:hover {
+    transform: none;
+  }
+}
+
+
+/* Dashboard visual pass B — chart and KPI hierarchy; presentation only. */
+.ego-dashboard section[aria-label="Arus Kas Bulanan"],
+.ego-dashboard section[aria-label="Kategori Bulan Ini"] {
+  position: relative;
+  isolation: isolate;
+  border-color: rgba(148, 163, 184, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 10px 28px rgba(16, 24, 39, 0.055);
+  background-image: linear-gradient(145deg, rgba(212, 175, 55, 0.025), transparent 42%);
+}
+.dark .ego-dashboard section[aria-label="Arus Kas Bulanan"],
+.dark .ego-dashboard section[aria-label="Kategori Bulan Ini"] {
+  border-color: rgba(71, 85, 105, 0.58);
+  background-image:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.055), transparent 48%),
+    linear-gradient(155deg, #121E30 0%, #101827 72%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 14px 32px rgba(0, 0, 0, 0.18);
+}
+.ego-dashboard section[aria-label="Arus Kas Bulanan"] h2,
+.ego-dashboard section[aria-label="Kategori Bulan Ini"] h2 {
+  letter-spacing: -0.018em;
+}
+.ego-dashboard section[aria-label="Arus Kas Bulanan"] > div[role="group"],
+.ego-dashboard section[aria-label="Kategori Bulan Ini"] > div[role="group"] {
+  box-shadow: inset 0 1px 2px rgba(16, 24, 39, 0.055);
+}
+.ego-dashboard section[aria-label="Arus Kas Bulanan"] [role="status"] {
+  border-color: rgba(212, 175, 55, 0.24);
+  background-image: linear-gradient(100deg, rgba(212, 175, 55, 0.075), transparent 68%);
+}
+.dark .ego-dashboard section[aria-label="Arus Kas Bulanan"] [role="status"] {
+  border-color: rgba(212, 175, 55, 0.22);
+  background-color: rgba(11, 17, 30, 0.82);
+}
+.ego-dashboard section[aria-label="Arus Kas Bulanan"] svg[role="img"] {
+  overflow: visible;
+}
+.ego-dashboard section[aria-label="Arus Kas Bulanan"] svg[role="img"] g[role="button"]:focus-visible {
+  outline: none;
+}
+.ego-dashboard section[aria-label="Arus Kas Bulanan"] svg[role="img"] g[role="button"]:focus-visible > rect:first-child {
+  stroke: #D4AF37;
+  stroke-width: 2;
+}
+.ego-dashboard section[aria-label="Ringkasan Finansial"] > div:last-child > a,
+.ego-dashboard section[aria-label="Ringkasan Finansial"] > div:last-child > div {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.76),
+    0 5px 16px rgba(16, 24, 39, 0.045);
+}
+.dark .ego-dashboard section[aria-label="Ringkasan Finansial"] > div:last-child > a,
+.dark .ego-dashboard section[aria-label="Ringkasan Finansial"] > div:last-child > div {
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.025), transparent 62%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 8px 20px rgba(0, 0, 0, 0.14);
+}
+.ego-dashboard section[aria-label="Ringkasan Finansial"] .ego-main-card--summary {
+  border-color: rgba(148, 163, 184, 0.34);
+}
+.dark .ego-dashboard section[aria-label="Ringkasan Finansial"] .ego-main-card--summary {
+  border-color: rgba(71, 85, 105, 0.58);
+}
+.ego-dashboard section[aria-label="Ringkasan Finansial"] .ego-main-card--summary:focus-visible,
+.ego-dashboard section[aria-label="Arus Kas Bulanan"] button:focus-visible,
+.ego-dashboard section[aria-label="Kategori Bulan Ini"] button:focus-visible {
+  outline: 2px solid #D4AF37;
+  outline-offset: 3px;
+}
+.ego-dashboard section[aria-label="Kategori Bulan Ini"] ul > li {
+  border-color: rgba(148, 163, 184, 0.22);
+}
+.dark .ego-dashboard section[aria-label="Kategori Bulan Ini"] ul > li {
+  border-color: rgba(71, 85, 105, 0.38);
+}
+.ego-dashboard section[aria-label="Kategori Bulan Ini"] ul button:hover {
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ego-dashboard section[aria-label="Ringkasan Finansial"] > div:last-child > a,
+  .ego-dashboard section[aria-label="Ringkasan Finansial"] > div:last-child > div {
+    transition: none !important;
+  }
+}
+
+
+/* Dashboard visual pass C — reminders, goals, ecosystem and budget monitor. */
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgba(148, 163, 184, 0.34);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.045), transparent 46%),
+    #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 26px rgba(16, 24, 39, 0.055);
+}
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div:first-child {
+  border-top: 2px solid rgba(212, 175, 55, 0.68);
+}
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div:last-child {
+  border-top: 2px solid rgba(20, 184, 166, 0.62);
+}
+.dark .ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div {
+  border-color: rgba(71, 85, 105, 0.62);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.07), transparent 48%),
+    linear-gradient(150deg, #172337 0%, #101827 78%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 12px 28px rgba(0, 0, 0, 0.18);
+}
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div > div:first-child > div:first-child > div:first-child > span {
+  box-shadow: 0 3px 10px rgba(16, 24, 39, 0.055);
+}
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div > div:first-child > div:nth-child(2) {
+  border-color: rgba(148, 163, 184, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+.dark .ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div > div:first-child > div:nth-child(2) {
+  border-color: rgba(71, 85, 105, 0.48);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.025), transparent 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div > div:last-child {
+  border-color: rgba(148, 163, 184, 0.28);
+}
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] a:focus-visible,
+.ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] a:focus-visible,
+.ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] a:focus-visible {
+  outline: 2px solid #D4AF37;
+  outline-offset: 3px;
+}
+
+/* Four ecosystem cards: distinct premium surfaces with a consistent information rhythm. */
+.ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 132px;
+  border-color: rgba(148, 163, 184, 0.34);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.055), transparent 52%),
+    #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    0 7px 20px rgba(16, 24, 39, 0.05);
+  transition: transform 170ms ease, border-color 170ms ease, box-shadow 170ms ease;
+}
+.ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a:hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 175, 55, 0.58);
+  box-shadow: 0 13px 28px rgba(16, 24, 39, 0.09);
+}
+.dark .ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a:not(:last-child) {
+  border-color: rgba(71, 85, 105, 0.58);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.075), transparent 50%),
+    linear-gradient(150deg, #172337 0%, #101827 82%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 10px 24px rgba(0, 0, 0, 0.16);
+}
+.dark .ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a:last-child {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 28px rgba(0, 0, 0, 0.2);
+}
+.dark .ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a:hover {
+  border-color: rgba(212, 175, 55, 0.62);
+}
+.ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a:active {
+  transform: scale(0.985);
+}
+
+/* Smart Budget Monitor — emphasize the three key figures and keep warnings legible. */
+.ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] {
+  position: relative;
+  isolation: isolate;
+  border-color: rgba(148, 163, 184, 0.36);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.05), transparent 48%),
+    #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 12px 30px rgba(16, 24, 39, 0.06);
+}
+.dark .ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] {
+  border-color: rgba(71, 85, 105, 0.62);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.075), transparent 50%),
+    linear-gradient(150deg, #172337 0%, #101827 76%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 14px 32px rgba(0, 0, 0, 0.18);
+}
+.ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] > div.mt-4 > div.grid > div {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(148, 163, 184, 0.32);
+  background-image: linear-gradient(145deg, rgba(212, 175, 55, 0.045), transparent 72%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 4px 14px rgba(16, 24, 39, 0.035);
+}
+.dark .ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] > div.mt-4 > div.grid > div {
+  border-color: rgba(71, 85, 105, 0.52);
+  background-color: #101827;
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.035), transparent 72%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+.ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] [class*="rounded-xl"][class*="border"] {
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] [class*="rounded-xl"][class*="border"]:focus-within {
+  border-color: rgba(212, 175, 55, 0.58);
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a,
+  .ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div,
+  .ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] [class*="rounded-xl"][class*="border"] {
+    transition: none !important;
+  }
+  .ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a:hover,
+  .ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a:active {
+    transform: none !important;
+  }
+}
+
+
+/* Dashboard visual pass D — recent transactions and transaction-detail entry points. */
+.ego-dashboard section[aria-label="Transaksi Terbaru"] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgba(148, 163, 184, 0.36);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.045), transparent 46%),
+    #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 12px 30px rgba(16, 24, 39, 0.055);
+}
+.dark .ego-dashboard section[aria-label="Transaksi Terbaru"] {
+  border-color: rgba(71, 85, 105, 0.62);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.065), transparent 48%),
+    linear-gradient(150deg, #172337 0%, #101827 78%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 14px 32px rgba(0, 0, 0, 0.18);
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > ul {
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.62);
+}
+.dark .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul {
+  border-color: rgba(71, 85, 105, 0.46);
+  background: rgba(11, 17, 30, 0.28);
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li + li {
+  border-color: rgba(148, 163, 184, 0.26);
+}
+.dark .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li + li {
+  border-color: rgba(71, 85, 105, 0.48);
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button {
+  min-height: 68px;
+  padding-inline: 0.85rem;
+  border-radius: 0.75rem;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button:hover {
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.055), rgba(212, 175, 55, 0.015));
+  box-shadow: inset 3px 0 0 rgba(212, 175, 55, 0.58);
+}
+.dark .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button:hover {
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.09), rgba(212, 175, 55, 0.025));
+  box-shadow: inset 3px 0 0 rgba(212, 175, 55, 0.72);
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button:focus-visible {
+  outline-offset: -2px;
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > div > a:focus-visible,
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > div > div > button:focus-visible,
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > div > div > a:focus-visible {
+  outline: 2px solid #D4AF37;
+  outline-offset: 2px;
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button > div:first-child > span {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 3px 10px rgba(16, 24, 39, 0.045);
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button > div:last-child > p:first-child {
+  letter-spacing: -0.012em;
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > div.rounded-2xl.border-dashed {
+  border-color: rgba(148, 163, 184, 0.52);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.055), transparent 64%),
+    #F8FAFC;
+}
+.dark .ego-dashboard section[aria-label="Transaksi Terbaru"] > div.rounded-2xl.border-dashed {
+  border-color: rgba(71, 85, 105, 0.62);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.065), transparent 64%),
+    #162032;
+}
+.ego-dashboard section[aria-label="Transaksi Terbaru"] > div.mt-4 {
+  border-color: rgba(212, 175, 55, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52);
+}
+@media (max-width: 380px) {
+  .ego-dashboard section[aria-label="Transaksi Terbaru"] {
+    padding: 1rem;
+  }
+  .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button {
+    gap: 0.5rem;
+    padding-inline: 0.5rem;
+  }
+  .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button > div:first-child {
+    gap: 0.55rem;
+  }
+  .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button > div:first-child > span {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button > div:last-child > p:first-child {
+    font-size: 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ego-dashboard section[aria-label="Transaksi Terbaru"] > ul > li > button {
+    transition: none !important;
+  }
 }

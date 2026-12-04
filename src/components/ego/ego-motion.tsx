@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 export const EGO_EASE = [0.16, 1, 0.3, 1] as const;
@@ -222,14 +222,15 @@ export function EgoStaggerSection({
   className = "",
 }: EgoSectionProps) {
   const cappedDelay = Math.min(2, Math.max(0, index)) * 0.055;
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.28,
-        delay: cappedDelay,
+        duration: shouldReduceMotion ? 0 : 0.28,
+        delay: shouldReduceMotion ? 0 : cappedDelay,
         ease: EGO_EASE,
       }}
       className={className}
