@@ -1174,7 +1174,7 @@ export function UtangPage() {
 
             {/* Riwayat Pembayaran Utang Terintegrasi Pengeluaran */}
             <CompactDisclosure title="Riwayat pembayaran" description="Lihat catatan pembayaran dan dampaknya pada transaksi.">
-<section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
+<section className="space-y-3">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-bold text-[#101827] dark:text-white">
