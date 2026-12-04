@@ -937,7 +937,8 @@ export function PengaturanPage() {
           </form>
 
           {/* Ekspor & Cadangan Brankas */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
+          <CompactDisclosure title="Ekspor & cadangan brankas" description="Unduh CSV/JSON atau validasi dan pulihkan cadangan saat diperlukan.">
+<div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
             <h2 className="text-base font-bold text-[#101827] dark:text-white">
               Ekspor &amp; Cadangan Data Brankas
             </h2>
@@ -1113,6 +1114,7 @@ export function PengaturanPage() {
               ) : null}
             </div>
           </div>
+</CompactDisclosure>
 
           {/* Ganti Kata Sandi Brankas */}
           <form
