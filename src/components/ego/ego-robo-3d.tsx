@@ -162,6 +162,7 @@ export function EgoRobo3D({
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let raf = 0;
+    let isActive = document.visibilityState === "visible";
     const render = () => {
       frame += 1;
       const t = frame * 0.012;
@@ -172,22 +173,37 @@ export function EgoRobo3D({
         rimLight.intensity = mode === "alert" ? 2.2 : 1.35 + Math.sin(t * 1.7) * 0.25;
       }
       renderer.render(scene, camera);
-      if (!reduceMotion.matches) raf = window.requestAnimationFrame(render);
+      if (!reduceMotion.matches && isActive) raf = window.requestAnimationFrame(render);
     };
     render();
+
+    const syncActivity = () => {
+      isActive = document.visibilityState === "visible" && host.isConnected;
+      window.cancelAnimationFrame(raf);
+      if (isActive && !reduceMotion.matches) raf = window.requestAnimationFrame(render);
+    };
+    const visibilityObserver = new IntersectionObserver((entries) => {
+      isActive = document.visibilityState === "visible" && Boolean(entries[0]?.isIntersecting);
+      window.cancelAnimationFrame(raf);
+      if (isActive && !reduceMotion.matches) raf = window.requestAnimationFrame(render);
+    }, { threshold: 0.01 });
+    visibilityObserver.observe(host);
+    document.addEventListener("visibilitychange", syncActivity);
 
     const onMotionChange = () => {
       window.cancelAnimationFrame(raf);
       if (reduceMotion.matches) {
         renderer.render(scene, camera);
-      } else {
-        render();
+      } else if (isActive) {
+        raf = window.requestAnimationFrame(render);
       }
     };
     reduceMotion.addEventListener?.("change", onMotionChange);
 
     return () => {
       window.cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", syncActivity);
+      visibilityObserver.disconnect();
       reduceMotion.removeEventListener?.("change", onMotionChange);
       observer.disconnect();
       scene.traverse((object) => {
