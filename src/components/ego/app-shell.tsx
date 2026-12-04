@@ -85,6 +85,7 @@ const SIDEBAR_ITEMS: SidebarNavItem[] = [
   { to: "/anggaran", label: "Anggaran", icon: PieChart },
   { to: "/analitik", label: "Pusat Analisis", icon: Activity },
   { to: "/simulasi", label: "Simulasi Keuangan", icon: FlaskConical },
+  { to: "/laporan", label: "Laporan", icon: FileText },
   { to: "/aset", label: "Aset", icon: Briefcase },
   { to: "/utang", label: "Utang", icon: CreditCard },
   { to: "/rencana", label: "Target & Tagihan", icon: Target },
@@ -504,7 +505,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
             <motion.div
               key={pathname}
               initial={{
-                opacity: 0,
+                opacity: shouldReduceMotion ? 1 : 0,
                 x: shouldReduceMotion ? 0 : routeMotion.direction * 26,
                 scale: shouldReduceMotion ? 1 : 0.988,
               }}
@@ -724,9 +725,9 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
           {mobileMenuOpen ? (
             <motion.div
               key="mobile-menu-backdrop"
-              initial={{ opacity: 0 }}
+              initial={{ opacity: shouldReduceMotion ? 1 : 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              exit={{ opacity: shouldReduceMotion ? 1 : 0 }}
               transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: EGO_EASE }}
               className="fixed inset-0 z-40 bg-[#101827]/70 backdrop-blur-xs dark:bg-black/80 md:hidden"
               onClick={() => setMobileMenuOpen(false)}
@@ -736,9 +737,9 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Menu Tambahan EGO"
-                initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 36 }}
+                initial={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : 36 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: shouldReduceMotion ? 0 : 28 }}
+                exit={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : 28 }}
                 transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: EGO_EASE }}
                 className="absolute inset-x-0 bottom-16 max-h-[82vh] overflow-y-auto rounded-t-3xl border-t border-[#D4AF37]/25 bg-white p-5 pb-6 shadow-2xl dark:border-white/10 dark:bg-[#101827]"
                 onClick={(e) => e.stopPropagation()}
