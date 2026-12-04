@@ -277,6 +277,39 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
+      - name: Select free local Supabase ports
+        shell: bash
+        run: |
+          read -r API_PORT DB_PORT < <(python3 - <<'PY'
+          import socket
+          ports = []
+          for _ in range(2):
+              sock = socket.socket()
+              sock.bind(("0.0.0.0", 0))
+              ports.append(sock.getsockname()[1])
+              sock.close()
+          print(*ports)
+          PY
+          )
+          python3 - "$API_PORT" "$DB_PORT" <<'PY'
+          import pathlib, re, sys
+          path = pathlib.Path("supabase/config.toml")
+          content = path.read_text()
+          api_port, db_port = sys.argv[1:]
+          for section, port in (("api", api_port), ("db", db_port)):
+              pattern = rf"(?ms)(^\\[{section}\\]\\n)(.*?)(?=^\\[|\\Z)"
+              match = re.search(pattern, content)
+              if not match:
+                  raise SystemExit(f"Missing [{section}] section in supabase/config.toml")
+              body = re.sub(r"(?m)^port\\s*=\\s*\\d+\\s*$", f"port = {port}", match.group(2), count=1)
+              content = content[:match.start(2)] + body + content[match.end(2):]
+          path.write_text(content)
+          PY
+          {
+            echo "EGO_LOCAL_API_PORT=$API_PORT"
+            echo "EGO_LOCAL_DB_PORT=$DB_PORT"
+          } >> "$GITHUB_ENV"
+          echo "Selected local Supabase API port $API_PORT and database port $DB_PORT"
       - name: Start pinned Supabase CLI local stack (no hosted project link)
         run: |
           npx --yes supabase@3.4.0 --version
@@ -295,7 +328,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: |
@@ -304,7 +337,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261203151032_enable_independent_personal_signup.sql
@@ -312,7 +345,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f docs/ego-personal-rpc-alignment-candidate.sql
@@ -320,7 +353,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261127000100_enforce_available_account_balance.sql
@@ -328,7 +361,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261127061000_ego_atomic_backup_restore.sql
@@ -336,7 +369,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: |
@@ -345,7 +378,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/ego_backup_restore_contract.sql
@@ -353,25 +386,25 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: bash supabase/tests/ego_personal_rpc_concurrency.sh
       - name: Verify real local GoTrue signup, login and JWT through Supabase gateway
         env:
-          EGO_GOTRUE_URL: http://127.0.0.1:54321/auth/v1
-          EGO_POSTGREST_URL: http://127.0.0.1:54321/rest/v1
+          EGO_GOTRUE_URL: http://127.0.0.1:${{ env.EGO_LOCAL_API_PORT }}/auth/v1
+          EGO_POSTGREST_URL: http://127.0.0.1:${{ env.EGO_LOCAL_API_PORT }}/rest/v1
         run: node supabase/tests/ego_personal_gotrue_integration.mjs
       - name: Verify local PostgREST RPC, RLS and direct-write denial through gateway
         env:
-          EGO_POSTGREST_URL: http://127.0.0.1:54321/rest/v1
+          EGO_POSTGREST_URL: http://127.0.0.1:${{ env.EGO_LOCAL_API_PORT }}/rest/v1
           EGO_TEST_JWT_SECRET: super-secret-jwt-token-with-at-least-32-characters-long
         run: node supabase/tests/ego_personal_postgrest_integration.mjs
       - name: Apply canonical Owner authorization only to disposable local stack
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261201033100_ego_canonical_owner_authorization.sql
@@ -379,7 +412,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/ego_owner_authorization_contract.sql
@@ -387,7 +420,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261204000100_enable_personal_ai_command_queue.sql
@@ -395,7 +428,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/ego_personal_ai_command_contract.sql
@@ -403,7 +436,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261204000200_enforce_personal_finance_reference_ownership.sql
@@ -411,7 +444,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/ego_personal_reference_ownership_contract.sql
@@ -419,7 +452,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f docs/ego-personal-reference-ownership-rollback.sql
@@ -427,7 +460,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f docs/ego-personal-ai-command-queue-rollback.sql
@@ -435,7 +468,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f docs/ego-canonical-owner-authorization-rollback.sql
@@ -443,7 +476,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f docs/ego-available-balance-rollback.sql
@@ -451,7 +484,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f docs/ego-personal-rpc-alignment-rollback.sql
@@ -459,7 +492,7 @@ jobs:
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
-          PGPORT: 54322
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/ego_personal_rpc_rollback_assertions.sql
