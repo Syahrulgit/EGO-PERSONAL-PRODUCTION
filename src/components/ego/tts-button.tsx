@@ -8,6 +8,7 @@ interface TtsButtonProps {
   label?: string;
   stylePrompt?: string;
   compact?: boolean;
+  iconOnly?: boolean;
 }
 
 export function TtsButton({
@@ -15,6 +16,7 @@ export function TtsButton({
   label = "Bacakan",
   stylePrompt,
   compact = false,
+  iconOnly = false,
 }: TtsButtonProps) {
   const [status, setStatus] = useState<"idle" | "loading" | "playing">("idle");
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -88,34 +90,43 @@ export function TtsButton({
       type="button"
       onClick={handleToggle}
       disabled={status === "loading" || !text.trim()}
-      aria-label={status === "playing" ? `Hentikan suara ${label}` : label}
-      className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#101827] shadow-2xs transition-colors hover:border-[#D4AF37]/50 hover:bg-[#D4AF37]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] disabled:opacity-50 whitespace-nowrap shrink-0 dark:border-[#1E293B] dark:bg-[#101827] dark:text-slate-200 dark:shadow-none dark:hover:border-[#D4AF37]/50 dark:hover:bg-[#162032] ${
-        compact ? "px-3 py-1.5" : "px-3.5 py-2"
+      aria-label={
+        status === "playing"
+          ? `Hentikan suara ${label}`
+          : status === "loading"
+            ? `Menyiapkan suara ${label}`
+            : label
+      }
+      title={label}
+      className={`inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white text-xs font-semibold text-[#101827] shadow-2xs transition-colors hover:border-[#D4AF37]/50 hover:bg-[#D4AF37]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] disabled:opacity-50 whitespace-nowrap shrink-0 dark:border-[#1E293B] dark:bg-[#101827] dark:text-slate-200 dark:shadow-none dark:hover:border-[#D4AF37]/50 dark:hover:bg-[#162032] ${
+        iconOnly ? "h-10 w-10 p-0" : compact ? "min-h-[38px] gap-2 px-3 py-1.5" : "min-h-[38px] gap-2 px-3.5 py-2"
       }`}
     >
       {status === "loading" ? (
         <Loader2
-          className="h-3.5 w-3.5 animate-spin text-[#D4AF37]"
+          className={iconOnly ? "h-4 w-4 animate-spin text-[#D4AF37]" : "h-3.5 w-3.5 animate-spin text-[#D4AF37]"}
           aria-hidden="true"
         />
       ) : status === "playing" ? (
         <Square
-          className="h-3.5 w-3.5 text-[#EF4444]"
+          className={iconOnly ? "h-4 w-4 text-[#EF4444]" : "h-3.5 w-3.5 text-[#EF4444]"}
           aria-hidden="true"
         />
       ) : (
         <Volume2
-          className="h-3.5 w-3.5 text-[#B8901F] dark:text-[#E6C768]"
+          className={iconOnly ? "h-4 w-4 text-[#B8901F] dark:text-[#E6C768]" : "h-3.5 w-3.5 text-[#B8901F] dark:text-[#E6C768]"}
           aria-hidden="true"
         />
       )}
-      <span>
-        {status === "loading"
-          ? "Menyiapkan Suara..."
-          : status === "playing"
-            ? "Hentikan"
-            : label}
-      </span>
+      {!iconOnly ? (
+        <span>
+          {status === "loading"
+            ? "Menyiapkan Suara..."
+            : status === "playing"
+              ? "Hentikan"
+              : label}
+        </span>
+      ) : null}
     </button>
   );
 }
