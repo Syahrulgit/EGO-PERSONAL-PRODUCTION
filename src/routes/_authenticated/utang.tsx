@@ -17,6 +17,7 @@ import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "../../components/ego/app-shell";
+import { CompactDisclosure } from "../../components/ego/compact-disclosure";
 import { ApprovalCheck } from "../../components/ego/approval-check";
 import { CategoryIcon } from "../../components/ego/category-icon";
 import {
@@ -1172,7 +1173,8 @@ export function UtangPage() {
             </section>
 
             {/* Riwayat Pembayaran Utang Terintegrasi Pengeluaran */}
-            <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
+            <CompactDisclosure title="Riwayat pembayaran" description="Lihat catatan pembayaran dan dampaknya pada transaksi.">
+<section className="space-y-3">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-bold text-[#101827] dark:text-white">
@@ -1231,6 +1233,7 @@ export function UtangPage() {
                 </ul>
               )}
             </section>
+</CompactDisclosure>
           </>
         )}
         </EgoStaggerSection>

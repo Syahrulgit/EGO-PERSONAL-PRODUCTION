@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { CompactDisclosure } from "../../components/ego/compact-disclosure";
 import { useNavigate } from "@tanstack/react-router";
 import {
   AlertTriangle,
@@ -776,8 +777,10 @@ export function PengaturanPage() {
           </div>
 
           {/* Diagnostik & Supabase */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <CompactDisclosure title="Diagnostik & kesiapan cloud" description="Status koneksi, pemeriksaan perangkat, dan sinkronisasi manual.">
+<div className="space-y-4">
+            
+<div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold text-[#101827] dark:text-white">
                 Status Diagnostik &amp; Kesiapan Cloud
               </h2>
@@ -794,6 +797,7 @@ export function PengaturanPage() {
                 <span>Sinkronkan Ulang</span>
               </button>
             </div>
+
 
             <ul className="mt-4 divide-y divide-slate-200/80 dark:divide-[#1E293B]">
               {diagnostics.map((item) => (
@@ -837,14 +841,17 @@ export function PengaturanPage() {
               </p>
             </div>
           </div>
+</CompactDisclosure>
 
           {/* Instalasi Ponsel PWA */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
+          <CompactDisclosure title="Instalasi aplikasi di ponsel" description="Panduan dan kontrol pemasangan EGO ke layar utama.">
+<div className="space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#D4AF37]/15 text-[#9A7411] dark:text-[#E6C768]">
                 <Smartphone className="h-4 w-4" aria-hidden="true" />
               </div>
-              <div>
+              
+<div>
                 <h2 className="text-base font-bold text-[#101827] dark:text-white">
                   Aplikasi Harian di Ponsel (PWA)
                 </h2>
@@ -854,6 +861,7 @@ export function PengaturanPage() {
                     : "Pasang di layar utama iPhone atau Android agar terasa seperti aplikasi native."}
                 </p>
               </div>
+
             </div>
             <div className="mt-4">
               <PWAInstallButton />
@@ -864,6 +872,7 @@ export function PengaturanPage() {
               ) : null}
             </div>
           </div>
+</CompactDisclosure>
         </EgoStaggerSection>
 
         {/* Preferensi, Ekspor/Backup, Sandi & Logout */}
@@ -928,7 +937,8 @@ export function PengaturanPage() {
           </form>
 
           {/* Ekspor & Cadangan Brankas */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
+          <CompactDisclosure title="Ekspor & cadangan brankas" description="Unduh CSV/JSON atau validasi dan pulihkan cadangan saat diperlukan.">
+<div className="space-y-4">
             <h2 className="text-base font-bold text-[#101827] dark:text-white">
               Ekspor &amp; Cadangan Data Brankas
             </h2>
@@ -1104,6 +1114,7 @@ export function PengaturanPage() {
               ) : null}
             </div>
           </div>
+</CompactDisclosure>
 
           {/* Ganti Kata Sandi Brankas */}
           <form

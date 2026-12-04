@@ -1,4 +1,5 @@
 import { useSearch } from "@tanstack/react-router";
+import { CompactDisclosure } from "../../components/ego/compact-disclosure";
 import {
   AlertTriangle,
   Bot,
@@ -928,7 +929,8 @@ export function OwnerControlPage() {
             </section>
 
             {/* Historical Owner Commands Log */}
-            <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
+            <CompactDisclosure title="Riwayat Perintah" description="Catatan perintah yang telah disetujui atau ditolak; draf transaksi tetap melalui persetujuan Owner.">
+<section className="space-y-3">
               <h2 className="text-base font-bold text-[#101827] dark:text-white">
                 Riwayat Perintah Anda
               </h2>
@@ -971,6 +973,7 @@ export function OwnerControlPage() {
                 </ul>
               )}
             </section>
+</CompactDisclosure>
           </EgoStaggerSection>
         ) : null}
       </div>

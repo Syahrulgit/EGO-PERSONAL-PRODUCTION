@@ -357,8 +357,8 @@ export function RencanaPage() {
       <div className="space-y-6">
         {/* Top KPI Cards */}
         <EgoStaggerSection index={0}>
-        <section className="grid gap-4 sm:grid-cols-3">
-          <div className="ego-card-hero ego-card-hero--living rounded-3xl border border-[#D4AF37]/30 p-5 text-white shadow-lg shadow-[#101827]/20">
+        <section className="grid gap-3 sm:grid-cols-3">
+          <div className="ego-card-hero ego-card-hero--living rounded-3xl border border-[#D4AF37]/30 p-4 text-white shadow-lg shadow-[#101827]/20">
             <div className="relative z-10 flex items-center justify-between">
               <p className="text-xs font-semibold uppercase tracking-wider text-[#E6C768]/90">
                 Ketahanan Dana Darurat
@@ -385,7 +385,7 @@ export function RencanaPage() {
             </p>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none">
+          <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Target Keuangan

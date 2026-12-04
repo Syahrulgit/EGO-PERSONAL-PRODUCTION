@@ -23,6 +23,7 @@ import {
 import { type FormEvent, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "../../components/ego/app-shell";
+import { CompactDisclosure } from "../../components/ego/compact-disclosure";
 import { ApprovalCheck } from "../../components/ego/approval-check";
 import {
   BudgetUsageChart,
@@ -971,7 +972,8 @@ export function AnggaranPage() {
             ) : null}
 
             {/* Cross-Module Integration Banner (Goal Simulator & Reminder) */}
-            <section className="grid gap-4 md:grid-cols-2">
+            <CompactDisclosure title="Integrasi fitur lain" description="Akses ke Simulator Target dan Pengingat; buka saat diperlukan.">
+<section className="grid gap-4 md:grid-cols-2">
               <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-[#1E293B] dark:bg-[#101827]">
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-[#101827] dark:text-white">
@@ -1013,6 +1015,7 @@ export function AnggaranPage() {
                 </Link>
               </div>
             </section>
+</CompactDisclosure>
           </EgoStaggerSection>
         ) : (
           /* Tab 2: Riwayat & Peringatan */

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { CompactDisclosure } from "../../components/ego/compact-disclosure";
 import {
   Archive,
   ArchiveRestore,
@@ -247,16 +248,12 @@ export function AkunPage() {
               const items = grouped[groupType];
               if (items.length === 0) return null;
               return (
-                <section key={groupType} className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <AccountTypeIcon
-                      type={groupType}
-                      className="h-4 w-4 text-[#9A7411] dark:text-[#E6C768]"
-                    />
-                    <h2 className="text-sm font-bold text-[#101827] dark:text-white">
-                      {accountTypeLabel(groupType)} ({items.length})
-                    </h2>
-                  </div>
+                <CompactDisclosure
+                  key={groupType}
+                  title={`${accountTypeLabel(groupType)} (${items.length})`}
+                  description="Buka untuk melihat saldo dan tindakan akun."
+                  defaultOpen={groupType === (grouped.bank.length > 0 ? "bank" : grouped.ewallet.length > 0 ? "ewallet" : "cash")}
+                >
 
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {items.map((acc) => {
@@ -415,7 +412,7 @@ export function AkunPage() {
                       );
                     })}
                   </div>
-                </section>
+                </CompactDisclosure>
               );
             })}
           </EgoStaggerSection>

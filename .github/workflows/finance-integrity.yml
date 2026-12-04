@@ -280,36 +280,66 @@ jobs:
       - name: Select free local Supabase ports
         shell: bash
         run: |
-          read -r API_PORT DB_PORT < <(python3 - <<'PY'
+          python3 <<'PY'
+          import os
+          import pathlib
+          import re
           import socket
-          ports = []
-          for _ in range(2):
-              sock = socket.socket()
-              sock.bind(("0.0.0.0", 0))
-              ports.append(sock.getsockname()[1])
-              sock.close()
-          print(*ports)
-          PY
-          )
-          python3 - "$API_PORT" "$DB_PORT" <<'PY'
-          import pathlib, re, sys
+          import tomllib
+
+          # Ask the OS for distinct ephemeral ports rather than relying on
+          # fixed ports that may already be occupied by runner services.
+          sockets = []
+          ports = {}
+          try:
+              for name in ("api", "db", "shadow", "mail_ui", "smtp", "pop3"):
+                  sock = socket.socket()
+                  sock.bind(("0.0.0.0", 0))
+                  sockets.append(sock)
+                  ports[name] = sock.getsockname()[1]
+          finally:
+              for sock in sockets:
+                  sock.close()
+
           path = pathlib.Path("supabase/config.toml")
           content = path.read_text()
-          api_port, db_port = sys.argv[1:]
-          for section, port in (("api", api_port), ("db", db_port)):
-              pattern = rf"(?ms)(^\[{section}\]\n)(.*?)(?=^\[|\Z)"
+
+          def set_port(section, key, value):
+              global content
+              pattern = rf"(?ms)(^\[{re.escape(section)}\]\n)(.*?)(?=^\[|\Z)"
               match = re.search(pattern, content)
               if not match:
                   raise SystemExit(f"Missing [{section}] section in supabase/config.toml")
-              body = re.sub(r"(?m)^port\s*=\s*\d+\s*$", f"port = {port}", match.group(2), count=1)
-              content = content[:match.start(2)] + body + content[match.end(2):]
+              body, count = re.subn(
+                  rf"(?m)^{re.escape(key)}\s*=\s*\d+\s*$",
+                  f"{key} = {value}",
+                  match.group(2),
+                  count=1,
+              )
+              if count != 1:
+                  raise SystemExit(f"Missing {key} in [{section}] section")
+              # Keep the newline before the next TOML section header.
+              content = content[:match.start(2)] + body.rstrip("\n") + "\n" + content[match.end(2):]
+
+          set_port("api", "port", ports["api"])
+          set_port("db", "port", ports["db"])
+          set_port("db", "shadow_port", ports["shadow"])
+          set_port("local_smtp", "port", ports["mail_ui"])
+          set_port("local_smtp", "smtp_port", ports["smtp"])
+          set_port("local_smtp", "pop3_port", ports["pop3"])
+
+          # Fail here with a clear message if the generated config is invalid.
+          tomllib.loads(content)
           path.write_text(content)
+
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"EGO_LOCAL_API_PORT={ports['api']}\n")
+              env.write(f"EGO_LOCAL_DB_PORT={ports['db']}\n")
+
+          print("Selected distinct ephemeral Supabase ports:")
+          for name, port in ports.items():
+              print(f"  {name}: {port}")
           PY
-          {
-            echo "EGO_LOCAL_API_PORT=$API_PORT"
-            echo "EGO_LOCAL_DB_PORT=$DB_PORT"
-          } >> "$GITHUB_ENV"
-          echo "Selected local Supabase API port $API_PORT and database port $DB_PORT"
       - name: Start pinned Supabase CLI local stack (no hosted project link)
         run: |
           npx --yes supabase@3.4.0 --version
