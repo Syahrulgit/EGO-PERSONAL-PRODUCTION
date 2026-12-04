@@ -8,6 +8,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { CompactDisclosure } from "../../components/ego/compact-disclosure";
 import { toast } from "sonner";
 import { AppShell } from "../../components/ego/app-shell";
 import { ApprovalCheck } from "../../components/ego/approval-check";
@@ -410,7 +411,8 @@ export function AsetPage() {
           </section>
 
           {/* Market Search Reference */}
-          <section className="lg:col-span-4">
+          <CompactDisclosure title="Referensi nilai pasar" description="Pencarian harga emas, kurs, dan nilai pasar; buka saat perlu memperbarui taksiran aset.">
+<section className="lg:col-span-4">
             <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
               <h2 className="text-sm font-bold text-[#101827] dark:text-white">
                 Referensi Nilai Pasar (Google Search)
@@ -490,6 +492,7 @@ export function AsetPage() {
               ) : null}
             </div>
           </section>
+</CompactDisclosure>
         </div>
         </EgoStaggerSection>
       </div>
