@@ -20,10 +20,7 @@ import {
   EgoAnimatedMark,
   EgoCompanion,
 } from "../../components/ego/ego-brand";
-import {
-  EgoCountUp,
-  EgoStaggerSection,
-} from "../../components/ego/ego-motion";
+import { EgoStaggerSection } from "../../components/ego/ego-motion";
 import { ApprovalCheck } from "../../components/ego/approval-check";
 import { LiveVoicePanel } from "../../components/ego/live-voice-panel";
 import { MoneyInput } from "../../components/ego/money-input";
@@ -696,7 +693,7 @@ export function OwnerControlPage() {
             ) : null}
 
             {viewMode === "input" || viewMode === "tools" ? (
-            <div className="grid gap-6 lg:grid-cols-12">
+            <div className={`grid gap-6 ${viewMode === "input" ? "lg:grid-cols-12" : "lg:grid-cols-1"}`}>
               {viewMode === "input" ? (
               <>
               {/* Natural Language Input */}
@@ -771,7 +768,7 @@ export function OwnerControlPage() {
               ) : null}
 
               {/* Right Column: Live Voice + Google Search Grounding */}
-              <div className="space-y-6 lg:col-span-5">
+              <div className={`space-y-6 ${viewMode === "input" ? "lg:col-span-5" : "lg:col-span-12"}`}>
                 {viewMode === "input" ? <LiveVoicePanel /> : null}
 
                 {viewMode === "tools" ? (
