@@ -114,33 +114,35 @@ function parseNumericToken(rawNum: string, suffix?: string): number | null {
 }
 
 export function extractAmountFromCommand(text: string): number | null {
-  // Prioritize numbers with explicit currency / Indonesian unit suffixes
+  // A local parser must not guess when a sentence contains multiple possible amounts.
   const withUnitRegex =
-    /(?:rp\.?\s*)?(\d+(?:[.,]\d+)?)\s*(rb|ribu|k|jt|juta|miliar|milyar|m)\b/gi;
+    /(?:rp\\.?\\s*)?(\\d+(?:[.,]\\d+)?)\\s*(rb|ribu|k|jt|juta|miliar|milyar|m)\\b/gi;
   const unitMatches = [...text.matchAll(withUnitRegex)];
   if (unitMatches.length > 0) {
-    // Pick the largest plausible financial amount if multiple numbers exist (e.g. "beli emas 1 gram 1.4jt")
-    let best: number | null = null;
-    for (const m of unitMatches) {
-      const val = parseNumericToken(m[1], m[2]);
-      if (val !== null && (best === null || val > best)) {
-        best = val;
-      }
-    }
-    if (best !== null) return best;
+    const values = unitMatches
+      .map((match) => parseNumericToken(match[1], match[2]))
+      .filter((value): value is number => value !== null);
+    return values.length === 1 ? values[0] : null;
   }
 
-  // Fallback: explicit Rp prefix or multi-digit number >= 1000
-  const rpRegex = /rp\.?\s*(\d+(?:[.,]\d{3})+|\d{4,})/gi;
-  const rpMatch = rpRegex.exec(text);
-  if (rpMatch) {
-    return parseNumericToken(rpMatch[1]);
+  // Explicit Rp values take precedence over unrelated small numbers (e.g. item quantities).
+  const rpRegex = /rp\\.?\\s*(\\d+(?:[.,]\\d{3})+|\\d{4,})/gi;
+  const rpMatches = [...text.matchAll(rpRegex)];
+  if (rpMatches.length > 0) {
+    const values = rpMatches
+      .map((match) => parseNumericToken(match[1]))
+      .filter((value): value is number => value !== null);
+    return values.length === 1 ? values[0] : null;
   }
 
-  const plainDigitsRegex = /\b(\d{1,3}(?:[.,]\d{3})+|\d{4,})\b/g;
-  const plainMatch = plainDigitsRegex.exec(text);
-  if (plainMatch) {
-    return parseNumericToken(plainMatch[1]);
+  // Without Rp/unit markers, only accept one plausible amount token.
+  const plainDigitsRegex = /\\b(\\d{1,3}(?:[.,]\\d{3})+|\\d{4,})\\b/g;
+  const plainMatches = [...text.matchAll(plainDigitsRegex)];
+  if (plainMatches.length > 0) {
+    const values = plainMatches
+      .map((match) => parseNumericToken(match[1]))
+      .filter((value): value is number => value !== null);
+    return values.length === 1 ? values[0] : null;
   }
 
   return null;
@@ -175,17 +177,7 @@ export function findBestAccountMatch(
     if (tokMatch) return tokMatch;
   }
 
-  // 3. Fallback by account_type keywords
-  if (/\b(tunai|cash|dompet|kas)\b/i.test(lower)) {
-    return pool.find((a) => a.account_type === "cash") ?? null;
-  }
-  if (/\b(gopay|ovo|dana|shopeepay|linkaja|ewallet|e-wallet)\b/i.test(lower)) {
-    return pool.find((a) => a.account_type === "ewallet") ?? null;
-  }
-  if (/\b(bca|mandiri|bri|bni|bsi|cimb|jago|blu|seabank|bank|rekening|tabungan)\b/i.test(lower)) {
-    return pool.find((a) => a.account_type === "bank") ?? null;
-  }
-
+  // Never guess an account from its type; require a real name/provider match.
   return null;
 }
 
