@@ -557,21 +557,18 @@ export function DashboardPage() {
           {/* C. Quick Actions — Thumb-zone friendly on iPhone */}
           <section aria-label="Aksi Cepat">
             <div className="grid grid-cols-4 gap-2.5">
-              <button
-                type="button"
-                onClick={(event) => triggerQuickAction(event.currentTarget, "expense")}
-                className="group flex min-h-[76px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-1.5 py-2.5 text-center transition-all duration-150 hover:border-[#D4AF37]/60 hover:shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:hover:border-[#D4AF37]/50"
+              <Link
+                to="/owner"
+                className="group flex min-h-[76px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#FF4DDE]/30 bg-white px-1.5 py-2.5 text-center transition-all hover:border-[#FF4DDE]/60 hover:shadow-xs dark:border-[#FF4DDE]/25 dark:bg-[#101827] dark:hover:border-[#FF4DDE]/55"
+                aria-label="Buka EGO Robo AI"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#E6C768] to-[#D4AF37] text-[#101827] shadow-2xs">
-                  <Plus
-                    className="h-4 w-4 stroke-[2.5] transition-transform duration-150 group-active:rotate-12 motion-reduce:transition-none motion-reduce:group-active:rotate-0"
-                    aria-hidden="true"
-                  />
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FF4DDE]/12 ring-1 ring-[#FF4DDE]/25 transition-transform duration-150 group-active:scale-105 motion-reduce:transition-none motion-reduce:group-active:scale-100">
+                  <EgoRoboAvatar size="sm" mode="idle" />
                 </span>
                 <span className="text-[11px] font-bold leading-tight text-[#101827] dark:text-white">
-                  Catat Transaksi
+                  EGO Robo AI
                 </span>
-              </button>
+              </Link>
 
               <button
                 type="button"
