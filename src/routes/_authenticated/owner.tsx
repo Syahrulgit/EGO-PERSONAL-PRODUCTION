@@ -504,7 +504,6 @@ export function OwnerControlPage() {
         {showAiTools && (
           <EgoStaggerSection index={1} className="space-y-6">
             {viewMode === "ai" && (
-            {/* EGO AI Core + Robo AI Interactive Console */}
             <section
               aria-label="EGO AI Core Konsultan Keuangan"
               className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6"
@@ -694,7 +693,6 @@ export function OwnerControlPage() {
             {(viewMode === "input" || viewMode === "tools") && (
             <div className={`grid gap-6 ${viewMode === "input" ? "lg:grid-cols-12" : "lg:grid-cols-1"}`}>
               {viewMode === "input" && (
-              {/* Natural Language Input */}
               <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6 lg:col-span-7">
                 <div className="flex items-center gap-2.5">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FF4DDE]/12 text-[#A21CAF] dark:text-[#FF9EEA]">
@@ -871,7 +869,7 @@ export function OwnerControlPage() {
           </EgoStaggerSection>
         )}
 
-        {/* Antrean Saya Queue & History */
+        {/* Antrean Saya Queue & History */}
         {showControlQueue ? (
           <EgoStaggerSection index={showAiTools ? 2 : 1} className="space-y-6">
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
