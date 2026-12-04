@@ -281,7 +281,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
 
   return (
     <AppShellContext.Provider value={contextValue}>
-      <div className="min-h-screen bg-[#F6F7FB] text-[#101827] transition-colors duration-200 dark:bg-[#0B111E] dark:text-slate-100">
+      <div className="min-h-screen bg-[var(--ego-color-canvas)] text-[var(--ego-color-text)] transition-colors duration-200">
         {/* Persistent Desktop Sidebar — Midnight Navy Luxury Rail */}
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/10 bg-[#101827] text-slate-100 md:flex">
           <div className="flex h-16 items-center border-b border-white/10 px-5">
@@ -398,7 +398,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
         {/* Main Content Area */}
         <div className="md:pl-64">
           {/* Persistent Top Header */}
-          <header className="ego-pwa-header sticky top-0 z-[70] isolate border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-[#1E293B] dark:bg-[#101827]/95">
+          <header className="ego-pwa-header sticky top-0 z-[70] isolate border-b border-[var(--ego-color-border)] bg-[var(--ego-color-surface)] backdrop-blur-md">
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6 sm:py-3 lg:px-8">
               <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                 {pathname !== "/" ? (
