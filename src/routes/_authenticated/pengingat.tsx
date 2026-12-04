@@ -988,10 +988,7 @@ export function PengingatPage() {
 
         {/* PWA & iOS Notification Capabilities Card (Honest, Zero-Cost) */}
         <CompactDisclosure title="Pengaturan notifikasi perangkat" description="Status dukungan perangkat, izin notifikasi, dan uji notifikasi.">
-<section
-          aria-label="Sistem Notifikasi & Dukungan Perangkat"
-          className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none"
-        >
+<section aria-label="Sistem Notifikasi & Dukungan Perangkat" className="space-y-4">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
