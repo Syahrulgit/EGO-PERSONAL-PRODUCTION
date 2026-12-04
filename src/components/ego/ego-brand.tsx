@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { EgoRobo3D } from "./ego-robo-3d";
 
 interface EgoBrandProps {
   size?: "sm" | "md" | "lg";
@@ -276,7 +277,7 @@ export function EgoCompanion({
       <span className="ego-companion__orbit" aria-hidden="true" />
       <span className="ego-companion__orbit ego-companion__orbit--inner" aria-hidden="true" />
       <span className="ego-companion__core">
-        <EgoRoboAvatar size={size} mode={mode} />
+        <EgoRobo3D size={size} mode={mode} />
       </span>
       <span className="ego-companion__spark" aria-hidden="true" />
     </span>
