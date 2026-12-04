@@ -447,7 +447,7 @@ html.dark #acc-name::placeholder {
 @media (prefers-reduced-motion: reduce) {
   .ego-card-hero--living,
   .ego-card-hero--living::after,
-  .ego-dashboard > details,
+  .ego-dashboard details,
   .ego-dashboard > section:not([aria-label="Aksi Cepat"]) {
     animation: none !important;
   }
@@ -600,7 +600,7 @@ html.dark #acc-name::placeholder {
 
 
 /* Dashboard visual pass A — premium hierarchy without changing finance behavior. */
-.ego-dashboard > section[aria-label="Kartu Saldo Utama"] {
+.ego-dashboard section[aria-label="Kartu Saldo Utama"] {
   position: relative;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.09),
@@ -651,7 +651,7 @@ html.dark #acc-name::placeholder {
 .ego-dashboard section[aria-label="Transaksi Terbaru"] {
   box-shadow: 0 7px 22px rgba(16, 24, 39, 0.045);
 }
-.dark .ego-dashboard > details,
+.dark .ego-dashboard details,
 .dark .ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div,
 .dark .ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"],
 .dark .ego-dashboard section[aria-label="Transaksi Terbaru"] {
