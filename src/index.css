@@ -92,15 +92,15 @@
   html {
     font-family: var(--font-sans);
     color-scheme: light;
-    background-color: #F6F7FB;
-    color: #101827;
+    background-color: var(--ego-color-canvas);
+    color: var(--ego-color-text);
     overflow-x: hidden;
   }
 
   html.dark {
     color-scheme: dark;
-    background-color: #0B111E;
-    color: #F8FAFC;
+    background-color: var(--ego-color-canvas);
+    color: var(--ego-color-text);
   }
 
   body {
