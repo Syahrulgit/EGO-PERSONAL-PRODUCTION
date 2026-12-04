@@ -76,3 +76,34 @@ test("marks missing amount as low confidence with warning", () => {
   assert.equal(draft.confidence, "low");
   assert.ok(draft.warnings.length > 0);
 });
+
+
+test("rejects commands with multiple possible amounts instead of choosing the largest", () => {
+  const draft = parseNaturalCommand(
+    "bayar kopi 25rb dan ongkir 40rb pakai gopay",
+    mockAccounts
+  );
+  assert.equal(draft.amount, null);
+  assert.equal(draft.confidence, "low");
+  assert.ok(draft.warnings.some((warning) => warning.includes("Nominal belum terdeteksi")));
+});
+
+test("uses an explicit Rp amount when the sentence also contains an item quantity", () => {
+  const draft = parseNaturalCommand(
+    "beli emas 1 gram Rp 1.400.000 dari tabungan mandiri",
+    mockAccounts
+  );
+  assert.equal(draft.amount, 1_400_000);
+  assert.equal(draft.source_account_id, "acc-mandiri");
+});
+
+test("does not guess an account from its general account type", () => {
+  const draft = parseNaturalCommand(
+    "bayar kopi 25rb pakai ewallet",
+    mockAccounts
+  );
+  assert.equal(draft.amount, 25_000);
+  assert.equal(draft.source_account_id, null);
+  assert.equal(draft.confidence, "medium");
+  assert.ok(draft.warnings.some((warning) => warning.includes("Akun sumber dana")));
+});
