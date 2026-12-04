@@ -284,19 +284,15 @@ export function OwnerControlPage() {
   const searchMutation = useFinancialSearch();
   const advisorMutation = useFinancialAdvisor();
 
-  const [viewMode, setViewMode] = useState<"all" | "ai" | "control">(
-    search.tab ?? "all"
+  const [viewMode, setViewMode] = useState<"ai" | "input" | "tools" | "control">(
+    search.tab === "control" ? "control" : "ai"
   );
   const [commandText, setCommandText] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [advisorQuestion, setAdvisorQuestion] = useState("");
 
   useEffect(() => {
-    if (search.tab === "ai" || search.tab === "control") {
-      setViewMode(search.tab);
-    } else {
-      setViewMode("all");
-    }
+    setViewMode(search.tab === "control" ? "control" : "ai");
   }, [search.tab]);
 
   const accounts = vault?.accounts ?? [];
@@ -443,8 +439,8 @@ export function OwnerControlPage() {
     await submitAdvisorQuestion(advisorQuestion);
   }
 
-  const showAiTools = viewMode === "all" || viewMode === "ai";
-  const showControlQueue = viewMode === "all" || viewMode === "control";
+  const showAiTools = viewMode !== "control";
+  const showControlQueue = viewMode === "control";
 
   return (
     <AppShell
@@ -468,11 +464,12 @@ export function OwnerControlPage() {
           >
             {(
               [
-                { id: "all", label: "Semua" },
-                { id: "ai", label: "EGO AI" },
+                { id: "ai", label: "Konsultasi" },
+                { id: "input", label: "Suara & Input" },
+                { id: "tools", label: "Alat AI" },
                 {
                   id: "control",
-                  label: `Antrean Saya (${pendingCommands.length})`,
+                  label: `Antrean (${pendingCommands.length})`,
                 },
               ] as const
             ).map((tab) => (
@@ -499,46 +496,18 @@ export function OwnerControlPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-2xl border border-[#FF4DDE]/25 bg-white px-4 py-3 dark:bg-[#101827]">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A21CAF] dark:text-[#FF9EEA]">
-              Menunggu Persetujuan
-            </p>
-            <p className="mt-1 font-mono text-lg font-bold tabular-nums text-[#101827] dark:text-white">
-              <EgoCountUp
-                value={pendingCommands.length}
-                formatter={(v) => `${Math.round(v)}`}
-              />
-            </p>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-[#1E293B] dark:bg-[#101827]">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Disetujui Anda
-            </p>
-            <p className="mt-1 font-mono text-lg font-bold tabular-nums text-[#0D9488] dark:text-[#2DD4BF]">
-              <EgoCountUp
-                value={processedCount}
-                formatter={(v) => `${Math.round(v)}`}
-              />
-            </p>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-[#1E293B] dark:bg-[#101827]">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Ditolak
-            </p>
-            <p className="mt-1 font-mono text-lg font-bold tabular-nums text-[#DC2626] dark:text-[#F87171]">
-              <EgoCountUp
-                value={rejectedCount}
-                formatter={(v) => `${Math.round(v)}`}
-              />
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[11px] dark:border-[#1E293B] dark:bg-[#101827]">
+          <span className="font-semibold text-[#A21CAF] dark:text-[#FF9EEA]">Menunggu: {pendingCommands.length}</span>
+          <span className="text-slate-500 dark:text-slate-400">Disetujui: {processedCount}</span>
+          <span className="text-slate-500 dark:text-slate-400">Ditolak: {rejectedCount}</span>
         </div>
         </EgoStaggerSection>
 
         {/* EGO AI Tools */}
         {showAiTools ? (
           <EgoStaggerSection index={1} className="space-y-6">
+            {viewMode === "ai" ? (
+            <>
             {/* EGO AI Core + Robo AI Interactive Console */}
             <section
               aria-label="EGO AI Core Konsultan Keuangan"
@@ -724,8 +693,12 @@ export function OwnerControlPage() {
                 </div>
               ) : null}
             </section>
+            ) : null}
 
+            {viewMode === "input" || viewMode === "tools" ? (
             <div className="grid gap-6 lg:grid-cols-12">
+              {viewMode === "input" ? (
+              <>
               {/* Natural Language Input */}
               <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6 lg:col-span-7">
                 <div className="flex items-center gap-2.5">
@@ -794,11 +767,14 @@ export function OwnerControlPage() {
                   </div>
                 </form>
               </section>
+              </>
+              ) : null}
 
               {/* Right Column: Live Voice + Google Search Grounding */}
               <div className="space-y-6 lg:col-span-5">
-                <LiveVoicePanel />
+                {viewMode === "input" ? <LiveVoicePanel /> : null}
 
+                {viewMode === "tools" ? (
                 <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
                   <div className="flex items-center gap-2.5">
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D4AF37]/15 text-[#9A7411] dark:text-[#E6C768]">
@@ -892,11 +868,14 @@ export function OwnerControlPage() {
                     </div>
                   ) : null}
                 </section>
+                ) : null}
               </div>
             </div>
+            ) : null}
 
-            {/* Receipt / Nota Photo Scanner */}
-            <ReceiptScanner accounts={accounts} />
+            {viewMode === "tools" ? <ReceiptScanner accounts={accounts} /> : null}
+            </>
+            ) : null}
           </EgoStaggerSection>
         ) : null}
 
