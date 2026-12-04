@@ -346,7 +346,7 @@ html.dark #acc-name::placeholder {
   width: 132px;
   height: 132px;
 }
-.ego-card-hero__companion .ego-companion__core svg {
+.ego-card-hero__companion .ego-companion__core .ego-robo-3d {
   width: 96px;
   height: 96px;
 }
@@ -363,7 +363,7 @@ html.dark #acc-name::placeholder {
     width: 196px;
     height: 196px;
   }
-  .ego-card-hero__companion .ego-companion__core svg {
+  .ego-card-hero__companion .ego-companion__core .ego-robo-3d {
     width: 144px;
     height: 144px;
   }
@@ -440,7 +440,7 @@ html.dark #acc-name::placeholder {
 .dark .ego-main-card--summary .ego-main-card__robo {
   opacity: 0.27;
 }
-.ego-main-card--summary .ego-main-card__robo svg {
+.ego-main-card--summary .ego-main-card__robo .ego-robo-3d {
   width: 92px;
   height: 92px;
 }
@@ -449,7 +449,7 @@ html.dark #acc-name::placeholder {
     left: 65%;
     top: 54%;
   }
-  .ego-main-card--summary .ego-main-card__robo svg {
+  .ego-main-card--summary .ego-main-card__robo .ego-robo-3d {
     width: 88px;
     height: 88px;
   }
@@ -466,7 +466,7 @@ html.dark #acc-name::placeholder {
   width: 126px;
   height: 126px;
 }
-.ego-main-card__robo.ego-main-card__robo--hero .ego-companion__core svg {
+.ego-main-card__robo.ego-main-card__robo--hero .ego-companion__core .ego-robo-3d {
   width: 92px;
   height: 92px;
 }
@@ -483,7 +483,7 @@ html.dark #acc-name::placeholder {
     width: 152px;
     height: 152px;
   }
-  .ego-main-card__robo.ego-main-card__robo--hero .ego-companion__core svg {
+  .ego-main-card__robo.ego-main-card__robo--hero .ego-companion__core .ego-robo-3d {
     width: 112px;
     height: 112px;
   }
@@ -511,7 +511,7 @@ html.dark #acc-name::placeholder {
   width: 114px;
   height: 114px;
 }
-.ego-main-card--account .ego-main-card__robo .ego-companion__core svg {
+.ego-main-card--account .ego-main-card__robo .ego-companion__core .ego-robo-3d {
   width: 82px;
   height: 82px;
 }
@@ -529,4 +529,64 @@ html.dark #acc-name::placeholder {
 .ego-main-card > :not(.ego-main-card__robo) {
   position: relative;
   z-index: 1;
+}
+
+
+/* Procedural 3D Robo EGO: keep a simple local fallback if WebGL is unavailable. */
+.ego-robo-3d {
+  overflow: hidden;
+  isolation: isolate;
+  contain: layout paint;
+}
+.ego-robo-3d canvas {
+  position: relative;
+  z-index: 1;
+}
+.ego-robo-3d__fallback {
+  position: absolute;
+  inset: 15%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(212, 175, 55, .75);
+  border-radius: 38% 38% 32% 32%;
+  background: linear-gradient(145deg, #263753, #080f1c 78%);
+  box-shadow: inset 0 1px 5px rgba(255,255,255,.16), 0 0 12px rgba(212,175,55,.12);
+}
+.ego-robo-3d__fallback-head {
+  position: absolute;
+  inset: 32% 13%;
+  border: 1px solid rgba(212,175,55,.55);
+  border-radius: 8px;
+  background: #050a13;
+}
+.ego-robo-3d__fallback-eyes {
+  position: absolute;
+  top: 45%;
+  left: 31%;
+  width: 8%;
+  height: 8%;
+  border-radius: 50%;
+  background: #ff4dde;
+  box-shadow: 11px 0 #ff4dde, 0 0 7px #ff4dde, 11px 0 7px #ff4dde;
+}
+.ego-robo-3d[data-webgl="unsupported"] .ego-robo-3d__fallback,
+.ego-robo-3d[data-webgl="compact"] .ego-robo-3d__fallback,
+.ego-robo-3d[data-webgl="busy"] .ego-robo-3d__fallback {
+  display: flex;
+}
+.ego-robo-3d[data-robo-mode="happy"] .ego-robo-3d__fallback-eyes {
+  background: #14b8a6;
+  box-shadow: 11px 0 #14b8a6, 0 0 7px #14b8a6, 11px 0 7px #14b8a6;
+}
+.ego-robo-3d[data-robo-mode="alert"] .ego-robo-3d__fallback-eyes {
+  background: #ef4444;
+  box-shadow: 11px 0 #ef4444, 0 0 7px #ef4444, 11px 0 7px #ef4444;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ego-companion__orbit,
+  .ego-companion__core,
+  .ego-companion__spark {
+    animation: none !important;
+  }
 }
