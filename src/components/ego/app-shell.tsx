@@ -91,8 +91,8 @@ const SIDEBAR_ITEMS: SidebarNavItem[] = [
   { to: "/rencana", label: "Target & Tagihan", icon: Target },
   { to: "/pengingat", label: "Pengingat", icon: BellRing },
   { to: "/laporan", label: "Laporan", icon: BarChart3 },
-  { to: "/owner", label: "EGO AI", icon: Bot },
   { to: "/pengguna", label: "Manajemen Pengguna", icon: Users, ownerOnly: true },
+  { to: "/owner", label: "EGO AI", icon: Bot },
   { to: "/pengaturan", label: "Pengaturan", icon: Settings },
 ];
 
@@ -849,8 +849,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                     {
                       title: "ASISTEN & SISTEM",
                       items: [
-                        { to: "/owner", search: { tab: "ai" as const }, label: "Robo AI", icon: Bot, badge: 0, tone: "ai" },
-                        { to: "/owner", search: { tab: "ai" as const }, label: "EGO AI", icon: Bot, badge: 0, tone: "ai" },
+                        { to: "/owner", search: { tab: "ai" as const }, label: "EGO", icon: Bot, badge: 0, tone: "ai" },
                         { to: "/owner", search: { tab: "control" as const }, label: "Antrean Saya", icon: ShieldCheck, badge: pendingCommands.length, tone: "ai" },
                         ...(isCanonicalOwner
                           ? [{ to: "/pengguna" as const, label: "Pengguna", icon: Users, badge: pendingCustomersCount, tone: "gold" as const }]
@@ -865,7 +864,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                       <p className="text-[10px] font-extrabold tracking-[0.16em] text-[#9A7411] dark:text-[#E6C768]">{group.title}</p>
                       <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">{group.items.length.toString().padStart(2, "0")}</span>
                     </div>
-                    <div className={`grid ${group.items.length >= 5 ? "grid-cols-3 gap-1.5" : "grid-cols-4 gap-1.5"}`}>
+                    <div className="grid grid-cols-4 gap-1.5">
                       {group.items.map((item) => {
                         const Icon = item.icon;
                         const active = pathname.startsWith(item.to);
@@ -899,7 +898,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                                 : "border-slate-200 bg-white shadow-sm shadow-slate-900/[0.025] hover:-translate-y-0.5 hover:border-[#D4AF37]/35 hover:shadow-md dark:border-[#263449] dark:bg-[#162032]"
                             }`}
                           >
-                            {item.label === "Robo AI" ? (
+                            {item.label === "EGO" ? (
                               <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-visible">
                                 <EgoCompanion size="sm" mode="idle" className="scale-[0.9]" />
                               </span>
