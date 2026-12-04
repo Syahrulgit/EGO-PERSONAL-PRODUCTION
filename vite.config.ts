@@ -20,8 +20,8 @@ export default defineConfig(() => {
           name: 'EGO Personal AI',
           short_name: 'EGO',
           description: 'Asisten Keuangan Pribadi Cerdas Single-Owner dengan Prinsip Kendali Brankas Mutlak.',
-          theme_color: '#059669',
-          background_color: '#faf9f6',
+          theme_color: '#101827',
+          background_color: '#0B111E',
           display: 'standalone',
           start_url: '/',
           scope: '/',
@@ -111,7 +111,7 @@ export default defineConfig(() => {
       },
     },
     server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
+      // HMR is disabled in AI Studio via DISABLE_HMR env VAR.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
