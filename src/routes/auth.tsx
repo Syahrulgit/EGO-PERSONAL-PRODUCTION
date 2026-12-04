@@ -200,10 +200,11 @@ export function AuthRoutePage() {
           full_name: fullName,
         });
         if (res.needsEmailConfirmation) {
-          const msg = `Pendaftaran berhasil. Silakan buka kotak masuk ${email.trim()} dan klik tautan konfirmasi dari Supabase sebelum masuk.`;
+          const msg =
+            "Pendaftaran sudah tercatat, tetapi layanan autentikasi belum memberikan sesi masuk. Jangan mendaftar ulang atau mencari tautan email. Hubungi Owner EGO untuk menyelesaikan aktivasi akun.";
           setFormNotice(msg);
           setSupabaseAction("login");
-          toast.success("Tautan konfirmasi telah dikirim ke email Anda.");
+          toast.success("Pendaftaran tercatat dan menunggu aktivasi akun.");
           return;
         }
         toast.success("Pendaftaran berhasil. Akun menunggu persetujuan Owner EGO.");

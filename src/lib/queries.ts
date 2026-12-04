@@ -448,7 +448,7 @@ function formatSupabaseAuthError(message: string): string {
     return "Email atau kata sandi tidak sesuai.";
   }
   if (lower.includes("email not confirmed")) {
-    return "Email belum dikonfirmasi. Buka tautan verifikasi di kotak masuk atau folder spam Anda.";
+    return "Akun belum diaktifkan pada layanan autentikasi. Silakan hubungi Owner EGO untuk bantuan aktivasi; Anda tidak perlu mencari tautan verifikasi email.";
   }
   if (lower.includes("user already registered")) {
     return "Email ini sudah terdaftar. Silakan masuk ke akun EGO Anda.";
