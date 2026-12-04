@@ -439,6 +439,9 @@ export function useVaultSnapshot(enabled = true) {
     queryKey: egoKeys.vault,
     queryFn: fetchVaultSnapshot,
     enabled,
+    // Keep recently fetched financial data warm during navigation.
+    // Mutations explicitly invalidate this key to refresh changed balances immediately.
+    staleTime: 10_000,
   });
 }
 
