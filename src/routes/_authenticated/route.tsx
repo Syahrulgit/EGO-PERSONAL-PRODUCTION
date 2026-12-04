@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { AppShellFrame } from "../../components/ego/app-shell";
 import { BudgetAlertBridge } from "../../components/ego/budget-alert-bridge";
 import { PinLockScreen } from "../../components/ego/pin-lock-screen";
+import { CustomerAccessGate } from "../../components/ego/customer-access-gate";
 import { ReminderNotificationBridge } from "../../components/ego/reminder-notification-bridge";
 import { TransactionSheetProvider } from "../../components/ego/transaction-input-sheet";
 import {
@@ -48,6 +49,10 @@ export function AuthenticatedLayout() {
         <span>Memverifikasi sesi brankas Anda...</span>
       </div>
     );
+  }
+
+  if (auth.approvalStatus !== "approved") {
+    return <CustomerAccessGate status={auth.approvalStatus === "rejected" ? "rejected" : auth.approvalStatus === "pending" ? "pending" : "unknown"} />;
   }
 
   if (isPinLockedView) {

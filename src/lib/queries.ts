@@ -155,6 +155,7 @@ export interface AuthStatusResponse {
   hasOwner: boolean;
   authenticated: boolean;
   isCanonicalOwner: boolean;
+  approvalStatus: "pending" | "approved" | "rejected" | "unknown";
   hasPin: boolean;
   owner: OwnerUser | null;
   mode: "supabase" | "local";
@@ -236,10 +237,28 @@ export async function fetchAuthStatus(): Promise<AuthStatusResponse> {
   if (isSupabaseConfigured && supabase) {
     const { data } = await supabase.auth.getSession();
     const user = data.session?.user ?? null;
+    const isCanonicalOwner = user?.id === CANONICAL_EGO_OWNER_ID;
+    let approvalStatus: AuthStatusResponse["approvalStatus"] = user
+      ? "pending"
+      : "unknown";
+
+    if (isCanonicalOwner) {
+      approvalStatus = "approved";
+    } else if (user) {
+      const { data: status, error } = await supabase.rpc(
+        "get_my_customer_approval_status"
+      );
+      approvalStatus =
+        !error && (status === "approved" || status === "pending" || status === "rejected")
+          ? status
+          : "pending";
+    }
+
     return {
       hasOwner: Boolean(user),
       authenticated: Boolean(user),
-      isCanonicalOwner: user?.id === CANONICAL_EGO_OWNER_ID,
+      isCanonicalOwner,
+      approvalStatus,
       hasPin: Boolean(user?.user_metadata?.ego_pin_hash),
       owner: user
         ? {
@@ -265,6 +284,7 @@ export async function fetchAuthStatus(): Promise<AuthStatusResponse> {
     hasOwner: res.hasOwner,
     authenticated: res.authenticated,
     isCanonicalOwner: false,
+    approvalStatus: "approved",
     hasPin: Boolean(res.hasPin),
     owner: res.owner,
     mode: "local",

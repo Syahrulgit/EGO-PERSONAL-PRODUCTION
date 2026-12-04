@@ -206,7 +206,9 @@ export function AuthRoutePage() {
           toast.success("Tautan konfirmasi telah dikirim ke email Anda.");
           return;
         }
-        toast.success("Brankas pribadi Anda siap digunakan.");
+        toast.success("Pendaftaran berhasil. Akun menunggu persetujuan Owner EGO.");
+        await navigate({ to: "/" });
+        return;
       } else {
         await loginMutation.mutateAsync({ email, password });
         toast.success("Selamat datang kembali di brankas Anda.");

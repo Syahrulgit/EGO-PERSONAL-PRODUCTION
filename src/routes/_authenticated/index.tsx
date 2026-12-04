@@ -45,6 +45,7 @@ import {
 import { ModalSheet } from "../../components/ego/modal-sheet";
 import { useTransactionSheet } from "../../components/ego/transaction-input-sheet";
 import { TtsButton } from "../../components/ego/tts-button";
+import { CustomerManagementPanel } from "../../components/ego/customer-management-panel";
 import { formatPeriodMonthID, summarizeBudgetMonth } from "../../lib/budgets";
 import { computeCashflowForecast } from "../../lib/cashflow-forecast";
 import {
@@ -333,6 +334,7 @@ export function DashboardPage() {
         </div>
       ) : (
         <div className="ego-dashboard space-y-5">
+          {auth?.isCanonicalOwner ? <CustomerManagementPanel /> : null}
           {/* B. Primary Balance Hero Card + C. Quick Actions */}
           <EgoStaggerSection index={0} className="space-y-5">
           <section
