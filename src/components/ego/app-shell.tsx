@@ -112,6 +112,7 @@ const AppShellContext = createContext<AppShellContextValue | null>(null);
 
 export function AppShellFrame({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const ownerTab = useRouterState({ select: (s) => (s.location.search as { tab?: string }).tab });
   const { data: auth } = useAuthStatus();
   const isCanonicalOwner = Boolean(auth?.isCanonicalOwner);
   const ownerCustomersQuery = useOwnerCustomers(isCanonicalOwner);
@@ -320,7 +321,11 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
               ] },
               { title: "SISTEM & OWNER", items: SIDEBAR_ITEMS.filter((item) => ["/owner", "/pengguna", "/pengaturan"].includes(item.to) && (!item.ownerOnly || isCanonicalOwner)) },
             ]).map((group) => {
-              const groupActive = group.items.some((item) => pathname.startsWith(item.to));
+              const groupActive = group.items.some((item) =>
+                item.to === "/owner"
+                  ? ownerTab === (item.label === "Antrean Saya" ? "control" : "ai")
+                  : pathname.startsWith(item.to)
+              );
               return (
                 <details key={group.title} open={groupActive} className="group/nav rounded-xl">
                   <summary className="flex min-h-[38px] cursor-pointer list-none items-center justify-between rounded-xl px-3 text-[10px] font-extrabold tracking-[0.14em] text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-[#E6C768] [&::-webkit-details-marker]:hidden">
@@ -328,7 +333,9 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                   </summary>
                   <div className="mt-1 space-y-0.5">
                     {group.items.map((item) => {
-                      const active = pathname.startsWith(item.to);
+                      const active = item.to === "/owner"
+                        ? ownerTab === (item.label === "Antrean Saya" ? "control" : "ai")
+                        : pathname.startsWith(item.to);
                       const isAiRoute = item.to === "/owner";
                       const Icon = item.icon;
                       const badge = item.to === "/owner" ? pendingCommands.length : item.to === "/pengingat" ? reminderAlertsCount : item.to === "/anggaran" ? budgetSummary.attentionCount : item.to === "/rencana" ? dueBills.length : item.to === "/pengguna" ? pendingCustomersCount : 0;
@@ -476,9 +483,9 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                     });
                   }}
                   aria-label="Buka Robo AI"
-                  aria-current={pathname.startsWith("/owner") ? "page" : undefined}
+                  aria-current={pathname.startsWith("/owner") && ownerTab === "ai" ? "page" : undefined}
                   className={`ego-pressable ego-icon-ai relative z-10 inline-flex h-10 touch-manipulation items-center gap-2 rounded-xl border px-3 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 ${
-                    pathname.startsWith("/owner")
+                    pathname.startsWith("/owner") && ownerTab === "ai"
                       ? "border-[#FF4DDE]/65 bg-[#162032] ring-1 ring-[#FF4DDE]/30"
                       : "border-[#D4AF37]/30 bg-[#101827] hover:border-[#FF4DDE]/50 hover:bg-[#162032]"
                   }`}
@@ -795,7 +802,11 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                     { to: "/pengaturan", label: "Pengaturan", icon: Settings, badge: 0, tone: "slate" },
                   ]},
                 ] as const).map((group) => {
-                  const groupActive = group.items.some((item) => pathname.startsWith(item.to));
+                  const groupActive = group.items.some((item) =>
+                    item.to === "/owner"
+                      ? ownerTab === (item.label === "Antrean Saya" ? "control" : "ai")
+                      : pathname.startsWith(item.to)
+                  );
                   return (
                     <details key={group.title} open={groupActive} className="mb-2 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70 dark:border-[#263449] dark:bg-[#162032]/70">
                       <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 [&::-webkit-details-marker]:hidden">
@@ -805,7 +816,9 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                       <div className="grid grid-cols-3 gap-1.5 px-2 pb-2">
                         {group.items.map((item) => {
                           const Icon = item.icon;
-                          const active = pathname.startsWith(item.to);
+                          const active = item.to === "/owner"
+                            ? ownerTab === (item.label === "Antrean Saya" ? "control" : "ai")
+                            : pathname.startsWith(item.to);
                           const isAiItem = item.tone === "ai";
                           const toneClass = item.tone === "gold" ? "border-[#D4AF37]/25 bg-[#D4AF37]/10 text-[#9A7411] dark:text-[#E6C768]" : item.tone === "blue" ? "border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-300" : item.tone === "violet" ? "border-violet-500/20 bg-violet-500/10 text-violet-700 dark:text-violet-300" : item.tone === "emerald" ? "border-[#14B8A6]/25 bg-[#14B8A6]/10 text-[#0F766E] dark:text-[#5EEAD4]" : item.tone === "rose" ? "border-rose-500/20 bg-rose-500/10 text-rose-700 dark:text-rose-300" : item.tone === "ai" ? "border-[#FF4DDE]/30 bg-[#FF4DDE]/10 text-[#C026A5] dark:text-[#FF9EEA]" : "border-slate-300/70 bg-slate-200/70 text-slate-600 dark:border-slate-600/40 dark:bg-slate-700/30 dark:text-slate-300";
                           return (
