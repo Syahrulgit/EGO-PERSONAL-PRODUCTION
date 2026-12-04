@@ -898,7 +898,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                                 : "border-slate-200 bg-white shadow-sm shadow-slate-900/[0.025] hover:-translate-y-0.5 hover:border-[#D4AF37]/35 hover:shadow-md dark:border-[#263449] dark:bg-[#162032]"
                             }`}
                           >
-                            {item.label === "Robo AI" ? (
+                            {item.label === "EGO" ? (
                               <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-visible">
                                 <EgoCompanion size="sm" mode="idle" className="scale-[0.9]" />
                               </span>
