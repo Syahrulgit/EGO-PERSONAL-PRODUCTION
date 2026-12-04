@@ -92,6 +92,7 @@ const SIDEBAR_ITEMS: SidebarNavItem[] = [
   { to: "/pengingat", label: "Pengingat", icon: BellRing },
   { to: "/laporan", label: "Laporan", icon: BarChart3 },
   { to: "/pengguna", label: "Manajemen Pengguna", icon: Users, ownerOnly: true },
+  { to: "/owner", label: "EGO AI", icon: Bot },
   { to: "/pengaturan", label: "Pengaturan", icon: Settings },
 ];
 
@@ -849,7 +850,6 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                       title: "ASISTEN & SISTEM",
                       items: [
                         { to: "/owner", search: { tab: "ai" as const }, label: "Robo AI", icon: Bot, badge: 0, tone: "ai" },
-                        { to: "/owner", search: { tab: "ai" as const }, label: "EGO AI", icon: Bot, badge: 0, tone: "ai" },
                         { to: "/owner", search: { tab: "control" as const }, label: "Antrean Saya", icon: ShieldCheck, badge: pendingCommands.length, tone: "ai" },
                         ...(isCanonicalOwner
                           ? [{ to: "/pengguna" as const, label: "Pengguna", icon: Users, badge: pendingCustomersCount, tone: "gold" as const }]
