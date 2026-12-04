@@ -65,6 +65,11 @@ export function EgoLogoMark({
  * Midnight Navy precision titanium chassis, Champagne Gold chamfered crest & telemetry nodes,
  * and expressive dark-glass AI visor optics reactive to state (idle / thinking / happy / alert).
  */
+/**
+ * Robo EGO signature character — a compact guardian/companion silhouette.
+ * The faceted crown, split side fins, glass visor and chest core form a
+ * recognisable identity at both mobile-icon and hero sizes.
+ */
 export function EgoRoboAvatar({
   size = "md",
   mode = "idle",
@@ -75,154 +80,93 @@ export function EgoRoboAvatar({
   className?: string;
 }) {
   const goldId = useId();
-  const chassisId = useId();
-  const visorColor =
-    mode === "happy"
-      ? "#14B8A6"
-      : mode === "alert"
-        ? "#EF4444"
-        : "#FF4DDE";
-
+  const shellId = useId();
+  const glowId = useId();
+  const expressionColor =
+    mode === "happy" ? "#14B8A6" : mode === "alert" ? "#EF4444" : "#FF4DDE";
   const dim =
-    size === "sm"
-      ? "h-8 w-8"
-      : size === "lg"
-        ? "h-14 w-14"
-        : "h-10 w-10";
+    size === "sm" ? "h-8 w-8" : size === "lg" ? "h-14 w-14" : "h-10 w-10";
 
   return (
-    <svg
-      viewBox="0 0 64 64"
-      className={`${dim} ${className}`}
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 64 64" className={`${dim} ${className}`} aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id={goldId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#F5DE93" />
-          <stop offset="50%" stopColor="#D4AF37" />
-          <stop offset="100%" stopColor="#9A7411" />
+          <stop offset="0%" stopColor="#F7E7AD" />
+          <stop offset="48%" stopColor="#D4AF37" />
+          <stop offset="100%" stopColor="#92701C" />
         </linearGradient>
-        <linearGradient id={chassisId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1B2840" />
-          <stop offset="100%" stopColor="#0D1422" />
+        <linearGradient id={shellId} x1="0" y1="0" x2="0.9" y2="1">
+          <stop offset="0%" stopColor="#263753" />
+          <stop offset="48%" stopColor="#142137" />
+          <stop offset="100%" stopColor="#080F1C" />
         </linearGradient>
+        <radialGradient id={glowId} cx="50%" cy="45%" r="60%">
+          <stop offset="0%" stopColor={expressionColor} stopOpacity="0.32" />
+          <stop offset="100%" stopColor={expressionColor} stopOpacity="0" />
+        </radialGradient>
       </defs>
 
-      {/* Crown telemetry antenna node */}
-      <line
-        x1="32"
-        y1="8"
-        x2="32"
-        y2="14"
-        stroke={`url(#${goldId})`}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <circle className="ego-robo-antenna" cx="32" cy="7" r="2.6" fill={visorColor} />
+      {/* Signature split crest and crown beacon */}
+      <path d="M29 9.5 32 4l3 5.5" fill="none" stroke={`url(#${goldId})`} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <circle className="ego-robo-antenna" cx="32" cy="4.5" r="2.2" fill={expressionColor} />
+      <path d="M18 17 23 10.5 32 8l9 2.5L46 17l-5.5 2.2H23.5L18 17Z" fill={`url(#${goldId})`} />
+      <path d="m27 14 5-3 5 3-5 4-5-4Z" fill="#101827" />
+      <path d="m31 13 1-1 1 1-1 2-1-2Z" fill="#FF4DDE" />
 
-      {/* Twin Champagne Gold side acoustic fins */}
-      <rect x="7" y="26" width="5" height="14" rx="2.5" fill={`url(#${goldId})`} />
-      <rect x="52" y="26" width="5" height="14" rx="2.5" fill={`url(#${goldId})`} />
+      {/* Compact armored shoulders and chest core */}
+      <path d="M13 48.5c1.4-5.1 6.1-8.2 12.1-9.2h13.8c6 1 10.7 4.1 12.1 9.2l2.1 8H10.9l2.1-8Z" fill={`url(#${shellId})`} stroke={`url(#${goldId})`} strokeWidth="1.5" />
+      <path d="M23 43.5 32 48l9-4.5 3.2 4.1-3.4 8H23.2l-3.4-8 3.2-4.1Z" fill="#101827" stroke="rgba(212,175,55,.48)" strokeWidth="1" />
+      <path d="m32 47 4.1 4.1-4.1 4.1-4.1-4.1L32 47Z" fill={`url(#${goldId})`} />
+      <circle cx="32" cy="51.1" r="1.35" fill="#FF4DDE" />
 
-      {/* Precision Midnight Navy Robo AI head chassis */}
-      <rect
-        x="12"
-        y="14"
-        width="40"
-        height="36"
-        rx="13"
-        fill={`url(#${chassisId})`}
-        stroke={`url(#${goldId})`}
-        strokeWidth="2"
-      />
+      {/* Swept side fins create a recognisable outer silhouette */}
+      <path d="M13.5 25.5 7 22.5l1.8 14.2 5.5 3.1 2.4-5.1-3.2-9.2Z" fill={`url(#${goldId})`} />
+      <path d="M50.5 25.5 57 22.5l-1.8 14.2-5.5 3.1-2.4-5.1 3.2-9.2Z" fill={`url(#${goldId})`} />
+      <path d="m10.2 27.2 3.2 2.1 1.1 4.2-3.2-1.8-1.1-4.5ZM53.8 27.2l-3.2 2.1-1.1 4.2 3.2-1.8 1.1-4.5Z" fill="#101827" opacity=".72" />
 
-      {/* Inner luxury hairline bevel */}
-      <rect
-        x="15.5"
-        y="17.5"
-        width="33"
-        height="29"
-        rx="10"
-        fill="none"
-        stroke="rgba(255,255,255,0.08)"
-        strokeWidth="1"
-      />
+      {/* Faceted helmet shell and inset bevel */}
+      <path d="M15 24.5c0-7 5.4-11.5 12.1-12.6h9.8C43.6 13 49 17.5 49 24.5v12.1c0 6.5-5.5 10.2-12 11.1H27c-6.5-.9-12-4.6-12-11.1V24.5Z" fill={`url(#${shellId})`} stroke={`url(#${goldId})`} strokeWidth="1.8" />
+      <path d="M19 24.5c0-5.2 4.3-8.6 9.2-9.4h7.6c4.9.8 9.2 4.2 9.2 9.4v10.7c0 5.2-4.3 8.1-9.4 8.8h-7.2c-5.1-.7-9.4-3.6-9.4-8.8V24.5Z" fill="none" stroke="rgba(255,255,255,.11)" strokeWidth="1" />
 
-      {/* Dark glass AI visor */}
-      <rect
-        x="17"
-        y="22"
-        width="30"
-        height="16"
-        rx="7.5"
-        fill="#070B14"
-        stroke="rgba(212, 175, 55, 0.35)"
-        strokeWidth="1"
-      />
+      {/* Wide dark-glass visor */}
+      <path d="M19 25.2c0-2.4 1.9-4.2 4.3-4.2h17.4c2.4 0 4.3 1.8 4.3 4.2v8.1c0 2.4-1.9 4.2-4.3 4.2H23.3c-2.4 0-4.3-1.8-4.3-4.2v-8.1Z" fill="#060B14" stroke="rgba(212,175,55,.56)" strokeWidth="1.1" />
+      <path d="M21.5 24.5c3.5-1.5 7-2.1 10.5-2.1s7 .6 10.5 2.1" fill="none" stroke="rgba(255,255,255,.13)" strokeWidth="1" strokeLinecap="round" />
+      <ellipse cx="32" cy="30" rx="15" ry="9" fill={`url(#${glowId})`} />
 
-      {/* Expressive AI Visor Optics */}
+      {/* State-driven expressions share one consistent eye language */}
       {mode === "happy" ? (
         <>
-          <path
-            d="M22 30.5 Q25.5 26.5 29 30.5"
-            fill="none"
-            stroke="#14B8A6"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-          <path
-            d="M35 30.5 Q38.5 26.5 42 30.5"
-            fill="none"
-            stroke="#14B8A6"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
+          <path d="M23 30.5q3-4.2 6 0M35 30.5q3-4.2 6 0" fill="none" stroke="#14B8A6" strokeWidth="2.3" strokeLinecap="round" />
+          <path d="M28.5 35q3.5 2.5 7 0" fill="none" stroke="#14B8A6" strokeWidth="1.5" strokeLinecap="round" />
         </>
       ) : mode === "alert" ? (
         <>
-          <path
-            d="M22.5 27.5 L28 32.5 M28 27.5 L22.5 32.5"
-            stroke="#EF4444"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M36 27.5 L41.5 32.5 M41.5 27.5 L36 32.5"
-            stroke="#EF4444"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
+          <path d="m23 27.5 5 5m0-5-5 5m13-5 5 5m0-5-5 5" fill="none" stroke="#EF4444" strokeWidth="2" strokeLinecap="round" />
+          <path d="M28 22.5h8" stroke="#EF4444" strokeWidth="1.2" strokeLinecap="round" />
         </>
       ) : mode === "thinking" || mode === "processing" ? (
         <>
-          <rect x="21" y="28" width="7" height="4" rx="2" fill="#FF4DDE" />
-          <rect x="30" y="27" width="4" height="6" rx="2" fill="#E6C768" />
-          <rect x="36" y="28" width="7" height="4" rx="2" fill="#FF4DDE" />
+          <g className="ego-robo-eyes">
+            <rect x="22.5" y="27.5" width="6" height="4.2" rx="2.1" fill="#FF4DDE" />
+            <rect x="35.5" y="27.5" width="6" height="4.2" rx="2.1" fill="#FF4DDE" />
+          </g>
+          <circle cx="32" cy="34.5" r="1.1" fill="#D4AF37" />
         </>
       ) : (
         <g className="ego-robo-eyes">
-          <rect x="22" y="26.5" width="5.5" height="7" rx="2.75" fill="#FF4DDE" />
-          <rect x="36.5" y="26.5" width="5.5" height="7" rx="2.75" fill="#FF4DDE" />
-          <circle cx="24" cy="28.3" r="1" fill="#FFFFFF" fillOpacity="0.85" />
-          <circle cx="38.5" cy="28.3" r="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <rect x="22.5" y="26.5" width="6" height="8" rx="3" fill="#FF4DDE" />
+          <rect x="35.5" y="26.5" width="6" height="8" rx="3" fill="#FF4DDE" />
+          <circle cx="24.5" cy="28.5" r="1.1" fill="#FFFFFF" fillOpacity=".9" />
+          <circle cx="37.5" cy="28.5" r="1.1" fill="#FFFFFF" fillOpacity=".9" />
         </g>
       )}
 
-      {/* Subtle gold neural voice bar */}
-      <rect
-        className="ego-robo-voice"
-        x="25"
-        y="42.5"
-        width="14"
-        height="2.2"
-        rx="1.1"
-        fill={`url(#${goldId})`}
-        fillOpacity="0.75"
-      />
+      {/* Gold jawline and neural voice indicator */}
+      <path d="M25 39.5q7 3 14 0" fill="none" stroke={`url(#${goldId})`} strokeWidth="1.2" strokeLinecap="round" opacity=".8" />
+      <rect className="ego-robo-voice" x="28" y="41.5" width="8" height="1.8" rx=".9" fill={expressionColor} />
     </svg>
   );
 }
-
 export function EgoAnimatedMark({
   size = "md",
   mode = "idle",
