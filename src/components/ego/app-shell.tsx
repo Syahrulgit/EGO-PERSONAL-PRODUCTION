@@ -4,12 +4,10 @@ import {
   Activity,
   ArrowLeft,
   ArrowLeftRight,
-  BarChart3,
   Bell,
   BellRing,
   Bot,
   Briefcase,
-  Calculator,
   CalendarClock,
   CreditCard,
   FlaskConical,
@@ -84,13 +82,12 @@ const SIDEBAR_ITEMS: SidebarNavItem[] = [
   { to: "/transaksi", label: "Transaksi", icon: ArrowLeftRight },
   { to: "/akun", label: "Akun", icon: Wallet },
   { to: "/anggaran", label: "Anggaran", icon: PieChart },
-  { to: "/analitik", label: "Analitik & Skor", icon: Activity },
-  { to: "/simulasi", label: "Simulasi What-If", icon: FlaskConical },
+  { to: "/analitik", label: "Pusat Analisis", icon: Activity },
+  { to: "/simulasi", label: "Simulasi Keuangan", icon: FlaskConical },
   { to: "/aset", label: "Aset", icon: Briefcase },
   { to: "/utang", label: "Utang", icon: CreditCard },
   { to: "/rencana", label: "Target & Tagihan", icon: Target },
   { to: "/pengingat", label: "Pengingat", icon: BellRing },
-  { to: "/laporan", label: "Laporan", icon: BarChart3 },
   { to: "/pengguna", label: "Manajemen Pengguna", icon: Users, ownerOnly: true },
   { to: "/owner", label: "EGO AI", icon: Bot },
   { to: "/pengaturan", label: "Pengaturan", icon: Settings },
@@ -313,10 +310,10 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
               <Home className="h-4 w-4 text-[#D4AF37]" aria-hidden="true" />Beranda
             </Link>
             {([
-              { title: "KEUANGAN", tone: "gold", items: SIDEBAR_ITEMS.filter((item) => ["/anggaran", "/analitik", "/simulasi", "/laporan"].includes(item.to)) },
-              { title: "ASET & KEWAJIBAN", tone: "emerald", items: SIDEBAR_ITEMS.filter((item) => ["/akun", "/aset", "/utang", "/rencana"].includes(item.to)) },
+              { title: "KEUANGAN", tone: "gold", items: SIDEBAR_ITEMS.filter((item) => ["/anggaran", "/analitik", "/simulasi"].includes(item.to)) },
+              { title: "ASET & KEWAJIBAN", tone: "emerald", items: SIDEBAR_ITEMS.filter((item) => ["/akun", "/aset", "/utang", "/rencana", "/pengingat"].includes(item.to)) },
               { title: "AKTIVITAS", tone: "blue", items: [
-                ...SIDEBAR_ITEMS.filter((item) => item.to === "/transaksi" || item.to === "/pengingat"),
+                ...SIDEBAR_ITEMS.filter((item) => item.to === "/transaksi"),
                 { to: "/owner" as const, label: "Antrean Saya", icon: ShieldCheck },
               ] },
               { title: "SISTEM & OWNER", tone: "ai", items: SIDEBAR_ITEMS.filter((item) => ["/owner", "/pengguna", "/pengaturan"].includes(item.to) && (!item.ownerOnly || isCanonicalOwner)) },
@@ -781,21 +778,22 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                 {([
                   { title: "KEUANGAN", items: [
                     { to: "/anggaran", label: "Anggaran", icon: PieChart, badge: budgetSummary.attentionCount, tone: "gold" },
-                    { to: "/analitik", label: "Analitik", icon: Activity, badge: 0, tone: "gold" },
-                    { to: "/simulasi", label: "What-If", icon: FlaskConical, badge: 0, tone: "gold" },
-                    { to: "/laporan", label: "Laporan", icon: BarChart3, badge: 0, tone: "gold" },
+                    { to: "/analitik", label: "Pusat Analisis", icon: Activity, badge: 0, tone: "gold" },
+                    { to: "/simulasi", label: "Simulasi Keuangan", icon: FlaskConical, badge: 0, tone: "gold" },
+                    
                   ]},
                   { title: "ASET & KEWAJIBAN", items: [
                     { to: "/akun", label: "Akun", icon: Wallet, badge: 0, tone: "emerald" },
                     { to: "/aset", label: "Aset", icon: Briefcase, badge: 0, tone: "emerald" },
                     { to: "/utang", label: "Utang", icon: CreditCard, badge: 0, tone: "emerald" },
-                    { to: "/rencana", search: { tab: "simulator" as const }, label: "Sim. Target", icon: Calculator, badge: 0, tone: "emerald" },
+                    
                     { to: "/rencana", search: { tab: "target" as const }, label: "Target", icon: Target, badge: 0, tone: "emerald" },
                     { to: "/rencana", search: { tab: "tagihan" as const }, label: "Tagihan", icon: CalendarClock, badge: dueBills.length, tone: "emerald" },
+                    { to: "/pengingat", label: "Pengingat", icon: BellRing, badge: reminderAlertsCount, tone: "emerald" },
                   ]},
                   { title: "AKTIVITAS", items: [
                     { to: "/transaksi", label: "Transaksi", icon: ArrowLeftRight, badge: 0, tone: "blue" },
-                    { to: "/pengingat", label: "Pengingat", icon: BellRing, badge: reminderAlertsCount, tone: "blue" },
+                    
                     { to: "/owner", search: { tab: "control" as const }, label: "Antrean Saya", icon: ShieldCheck, badge: pendingCommands.length, tone: "blue" },
                   ]},
                   { title: "SISTEM & OWNER", items: [

@@ -9,6 +9,7 @@ import {
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "../../components/ego/app-shell";
+import { AnalysisSectionTabs } from "../../components/ego/analysis-section-tabs";
 import { CashflowChart } from "../../components/ego/cashflow-chart";
 import { CategoryBreakdown } from "../../components/ego/category-breakdown";
 import {
@@ -127,6 +128,7 @@ export function LaporanPage() {
         </div>
       }
     >
+      <AnalysisSectionTabs />
       {isLoading ? (
         <div className="space-y-4">
           <div className="h-40 animate-pulse rounded-3xl border border-slate-200 bg-white dark:border-[#1E293B] dark:bg-[#101827]" />
