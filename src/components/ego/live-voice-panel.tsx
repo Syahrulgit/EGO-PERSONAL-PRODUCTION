@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Mic, MicOff, Radio, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { parseNaturalCommand } from "../../lib/command-parser";
+import { isLikelyTransactionCommand, parseNaturalCommand } from "../../lib/command-parser";
 import {
   egoKeys,
   getActiveBearerToken,
@@ -262,7 +262,33 @@ export function LiveVoicePanel() {
   function handleSendTextPrompt(e: React.FormEvent) {
     e.preventDefault();
     const clean = textFollowup.trim();
-    if (!clean || !wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
+    if (!clean) return;
+
+    if (isLikelyTransactionCommand(clean)) {
+      const draft = parseNaturalCommand(clean, vault?.accounts ?? []);
+      appendTranscript("owner", clean);
+      setTextFollowup("");
+      void queueCommand
+        .mutateAsync({ command_text: clean, parsed_draft: draft })
+        .then(() => {
+          appendTranscript(
+            "system",
+            "Perintah transaksi diproses lokal dan masuk Antrean Persetujuan Owner. Tidak dikirim ke Gemini."
+          );
+          toast.success("Draf transaksi lokal masuk Antrean Persetujuan.");
+          setErrorNotice(null);
+        })
+        .catch((err) => {
+          const message =
+            err instanceof Error ? err.message : "Gagal menyimpan draf transaksi lokal.";
+          setErrorNotice(message);
+          toast.error(message);
+        });
+      return;
+    }
+
+    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
+      toast.error("Aktifkan sesi EGO Live untuk mengirim pertanyaan kepada AI.");
       return;
     }
     wsRef.current.send(JSON.stringify({ text: clean }));
