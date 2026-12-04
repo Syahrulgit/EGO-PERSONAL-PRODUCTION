@@ -104,12 +104,11 @@ export function classifyGeminiError(err: unknown): GeminiApiError {
 export async function withGeminiRetryAndFallback<T>(
   models: string[],
   runner: (model: string) => Promise<T>,
-  retryDelayMs = 850
+  retryDelayMs = 300
 ): Promise<T> {
   let lastError: GeminiApiError | null = null;
 
-  for (let i = 0; i < models.length; i++) {
-    const model = models[i];
+  for (const model of models) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         return await runner(model);
@@ -121,10 +120,14 @@ export async function withGeminiRetryAndFallback<T>(
           throw classified;
         }
 
-        const isRetryable =
-          classified.code === "QUOTA_EXCEEDED" || classified.statusCode >= 500;
+        // Quota/model errors should move to fallback immediately; repeating the
+        // same request is unlikely to help and only increases user wait time.
+        if (classified.code === "QUOTA_EXCEEDED" || classified.code === "MODEL_NOT_FOUND") {
+          break;
+        }
 
-        if (attempt === 0 && isRetryable && retryDelayMs > 0) {
+        // Retry one time only for transient server failures, then try fallback.
+        if (attempt === 0 && classified.statusCode >= 500 && retryDelayMs > 0) {
           await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
           continue;
         }
