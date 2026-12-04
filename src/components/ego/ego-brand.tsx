@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { EgoRobo3D } from "./ego-robo-master";
 
+type RoboMode = "idle" | "processing" | "thinking" | "happy" | "alert" | "wink" | "curious" | "surprised" | "reading" | "greeting" | "excited" | "speaking";
+
 interface EgoBrandProps {
   size?: "sm" | "md" | "lg";
   showSubtitle?: boolean;
@@ -77,7 +79,7 @@ export function EgoRoboAvatar({
   className = "",
 }: {
   size?: "sm" | "md" | "lg";
-  mode?: "idle" | "processing" | "thinking" | "happy" | "alert";
+  mode?: RoboMode;
   className?: string;
 }) {
   // Preserve the exact footprint of the former SVG avatar at every existing placement.
@@ -142,7 +144,7 @@ export function EgoCompanion({
   className = "",
 }: {
   size?: "sm" | "md" | "lg";
-  mode?: "idle" | "processing" | "thinking" | "happy" | "alert";
+  mode?: RoboMode;
   className?: string;
 }) {
   const hostRef = useRef<HTMLSpanElement | null>(null);
@@ -180,6 +182,13 @@ export function EgoCompanion({
     thinking: "EGO Robo AI sedang menganalisis",
     happy: "EGO Robo AI menyelesaikan tugas",
     alert: "EGO Robo AI mendeteksi kondisi yang perlu diperhatikan",
+    wink: "EGO Robo AI mengedipkan mata",
+    curious: "EGO Robo AI sedang penasaran",
+    surprised: "EGO Robo AI terkejut",
+    reading: "EGO Robo AI sedang membaca",
+    greeting: "EGO Robo AI menyapa dengan lambaian tangan",
+    excited: "EGO Robo AI bersemangat",
+    speaking: "EGO Robo AI sedang menjelaskan",
   }[mode];
 
   return (
