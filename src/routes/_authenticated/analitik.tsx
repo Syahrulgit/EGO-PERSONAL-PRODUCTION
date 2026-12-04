@@ -337,6 +337,7 @@ export function AnalitikPage() {
                   </div>
                 </div>
 
+                <CompactDisclosure title="Rincian 7 indikator kesehatan" description="Skor, bobot, nilai dasar, dan penjelasan setiap indikator.">
                 {/* 7 Component Grid */}
                 <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
                   {health.components.map((comp) => (
@@ -393,6 +394,7 @@ export function AnalitikPage() {
                     </div>
                   ))}
                 </div>
+                </CompactDisclosure>
               </div>
             </div>
 
