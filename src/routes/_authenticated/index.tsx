@@ -308,7 +308,7 @@ export function DashboardPage() {
           <span>Catat Transaksi</span>
         </button>
       }
-      action={
+      headerAction={
         <div className="flex items-center gap-2">
           <TtsButton
             text={summarySpeechText}
