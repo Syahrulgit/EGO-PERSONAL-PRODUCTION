@@ -761,3 +761,140 @@ html.dark #acc-name::placeholder {
     transition: none !important;
   }
 }
+
+
+/* Dashboard visual pass C — reminders, goals, ecosystem and budget monitor. */
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgba(148, 163, 184, 0.34);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.045), transparent 46%),
+    #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 26px rgba(16, 24, 39, 0.055);
+}
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div:first-child {
+  border-top: 2px solid rgba(212, 175, 55, 0.68);
+}
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div:last-child {
+  border-top: 2px solid rgba(20, 184, 166, 0.62);
+}
+.dark .ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div {
+  border-color: rgba(71, 85, 105, 0.62);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.07), transparent 48%),
+    linear-gradient(150deg, #172337 0%, #101827 78%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.045),
+    0 12px 28px rgba(0, 0, 0, 0.18);
+}
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div > div:first-child > div:first-child > div:first-child > span {
+  box-shadow: 0 3px 10px rgba(16, 24, 39, 0.055);
+}
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div > div:first-child > div:nth-child(2) {
+  border-color: rgba(148, 163, 184, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+.dark .ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div > div:first-child > div:nth-child(2) {
+  border-color: rgba(71, 85, 105, 0.48);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.025), transparent 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div > div:last-child {
+  border-color: rgba(148, 163, 184, 0.28);
+}
+.ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] a:focus-visible,
+.ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] a:focus-visible,
+.ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] a:focus-visible {
+  outline: 2px solid #D4AF37;
+  outline-offset: 3px;
+}
+
+/* Four ecosystem cards: distinct premium surfaces with a consistent information rhythm. */
+.ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 132px;
+  border-color: rgba(148, 163, 184, 0.34);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.055), transparent 52%),
+    #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    0 7px 20px rgba(16, 24, 39, 0.05);
+  transition: transform 170ms ease, border-color 170ms ease, box-shadow 170ms ease;
+}
+.ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a:hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 175, 55, 0.58);
+  box-shadow: 0 13px 28px rgba(16, 24, 39, 0.09);
+}
+.dark .ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a:not(:last-child) {
+  border-color: rgba(71, 85, 105, 0.58);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.075), transparent 50%),
+    linear-gradient(150deg, #172337 0%, #101827 82%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 10px 24px rgba(0, 0, 0, 0.16);
+}
+.dark .ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a:last-child {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 28px rgba(0, 0, 0, 0.2);
+}
+.dark .ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a:hover {
+  border-color: rgba(212, 175, 55, 0.62);
+}
+.ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a:active {
+  transform: scale(0.985);
+}
+
+/* Smart Budget Monitor — emphasize the three key figures and keep warnings legible. */
+.ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] {
+  position: relative;
+  isolation: isolate;
+  border-color: rgba(148, 163, 184, 0.36);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.05), transparent 48%),
+    #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 12px 30px rgba(16, 24, 39, 0.06);
+}
+.dark .ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] {
+  border-color: rgba(71, 85, 105, 0.62);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(212, 175, 55, 0.075), transparent 50%),
+    linear-gradient(150deg, #172337 0%, #101827 76%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 14px 32px rgba(0, 0, 0, 0.18);
+}
+.ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] > div.mt-4 > div.grid > div {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(148, 163, 184, 0.32);
+  background-image: linear-gradient(145deg, rgba(212, 175, 55, 0.045), transparent 72%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 4px 14px rgba(16, 24, 39, 0.035);
+}
+.dark .ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] > div.mt-4 > div.grid > div {
+  border-color: rgba(71, 85, 105, 0.52);
+  background-color: #101827;
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.035), transparent 72%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+.ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] [class*="rounded-xl"][class*="border"] {
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] [class*="rounded-xl"][class*="border"]:focus-within {
+  border-color: rgba(212, 175, 55, 0.58);
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a,
+  .ego-dashboard section[aria-label="Ringkasan Pengingat dan Simulator Target"] > div,
+  .ego-dashboard section[aria-label="Ringkasan Smart Budget Monitor"] [class*="rounded-xl"][class*="border"] {
+    transition: none !important;
+  }
+  .ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a:hover,
+  .ego-dashboard section[aria-label="Ekosistem Analitik, Simulasi, dan EGO AI Core"] > a:active {
+    transform: none !important;
+  }
+}
