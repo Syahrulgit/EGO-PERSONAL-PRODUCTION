@@ -249,6 +249,7 @@ export function AkunPage() {
               if (items.length === 0) return null;
               return (
                 <CompactDisclosure
+                  key={groupType}
                   title={`${accountTypeLabel(groupType)} (${items.length})`}
                   description="Buka untuk melihat saldo dan tindakan akun."
                   defaultOpen={groupType === "bank"}
