@@ -590,3 +590,19 @@ html.dark #acc-name::placeholder {
     animation: none !important;
   }
 }
+
+
+/* SVG-only Robo greeting: a finite three-beat wave, respecting reduced motion. */
+.ego-robo-arm-wave {
+  transform-box: view-box;
+  transform-origin: 75% 59%;
+  animation: ego-robo-wave 520ms ease-in-out 3;
+}
+@keyframes ego-robo-wave {
+  0%, 100% { transform: rotate(0deg); }
+  25%, 75% { transform: rotate(-32deg); }
+  50% { transform: rotate(8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ego-robo-arm-wave { animation: none !important; }
+}
