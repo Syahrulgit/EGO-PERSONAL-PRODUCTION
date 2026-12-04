@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
-import { AppShell } from "../../components/ego/app-shell";
+import { AppShell, DashboardNotificationButton } from "../../components/ego/app-shell";
 import {
   BudgetUsageChart,
   severityBadgeClass,
@@ -313,6 +313,7 @@ export function DashboardPage() {
             label="Bacakan Ringkasan"
             iconOnly
           />
+          <DashboardNotificationButton />
           {auth?.isCanonicalOwner ? <OwnerUsersQuickMenuButton /> : null}
         </div>
       }
