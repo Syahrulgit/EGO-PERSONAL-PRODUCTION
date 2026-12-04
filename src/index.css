@@ -530,3 +530,53 @@ html.dark #acc-name::placeholder {
   position: relative;
   z-index: 1;
 }
+
+
+/* Procedural 3D Robo EGO: keep a simple local fallback if WebGL is unavailable. */
+.ego-robo-3d {
+  overflow: hidden;
+  isolation: isolate;
+  contain: layout paint;
+}
+.ego-robo-3d canvas {
+  position: relative;
+  z-index: 1;
+}
+.ego-robo-3d__fallback {
+  position: absolute;
+  inset: 15%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(212, 175, 55, .75);
+  border-radius: 38% 38% 32% 32%;
+  background: linear-gradient(145deg, #263753, #080f1c 78%);
+  box-shadow: inset 0 1px 5px rgba(255,255,255,.16), 0 0 12px rgba(212,175,55,.12);
+}
+.ego-robo-3d__fallback-head {
+  position: absolute;
+  inset: 32% 13%;
+  border: 1px solid rgba(212,175,55,.55);
+  border-radius: 8px;
+  background: #050a13;
+}
+.ego-robo-3d__fallback-eyes {
+  position: absolute;
+  top: 45%;
+  left: 31%;
+  width: 8%;
+  height: 8%;
+  border-radius: 50%;
+  background: #ff4dde;
+  box-shadow: 11px 0 #ff4dde, 0 0 7px #ff4dde, 11px 0 7px #ff4dde;
+}
+.ego-robo-3d[data-webgl="unsupported"] .ego-robo-3d__fallback {
+  display: flex;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ego-companion__orbit,
+  .ego-companion__core,
+  .ego-companion__spark {
+    animation: none !important;
+  }
+}
