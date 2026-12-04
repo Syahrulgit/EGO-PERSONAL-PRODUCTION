@@ -304,12 +304,12 @@ jobs:
 
           def set_port(section, key, value):
               global content
-              pattern = rf"(?ms)(^\\[{re.escape(section)}\\]\\n)(.*?)(?=^\\[|\\Z)"
+              pattern = rf"(?ms)(^\[{re.escape(section)}\]\n)(.*?)(?=^\[|\Z)"
               match = re.search(pattern, content)
               if not match:
                   raise SystemExit(f"Missing [{section}] section in supabase/config.toml")
               body, count = re.subn(
-                  rf"(?m)^{re.escape(key)}\\s*=\\s*\\d+\\s*$",
+                  rf"(?m)^{re.escape(key)}\s*=\s*\d+\s*$",
                   f"{key} = {value}",
                   match.group(2),
                   count=1,
@@ -327,8 +327,8 @@ jobs:
           path.write_text(content)
 
           with open("$GITHUB_ENV", "a", encoding="utf-8") as env:
-              env.write(f"EGO_LOCAL_API_PORT={ports['api']}\\n")
-              env.write(f"EGO_LOCAL_DB_PORT={ports['db']}\\n")
+              env.write(f"EGO_LOCAL_API_PORT={ports['api']}\n")
+              env.write(f"EGO_LOCAL_DB_PORT={ports['db']}\n")
 
           print("Selected distinct ephemeral Supabase ports:")
           for name, port in ports.items():
