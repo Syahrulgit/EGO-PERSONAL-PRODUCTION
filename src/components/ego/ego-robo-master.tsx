@@ -102,11 +102,11 @@ function buildMaster(mode: RoboMode) {
   return { root, glow };
 }
 
-function MiniRobo({ mode, full }: { mode: RoboMode; full: boolean }) {
+function MiniRobo({ mode, full, half = false }: { mode: RoboMode; full: boolean; half?: boolean }) {
   const eyes = mode === "happy" || mode === "excited" ? <><path d="M27 35 Q33 25 39 35" /><path d="M53 35 Q59 25 65 35" /></> :
     mode === "wink" ? <><path d="M27 35 Q33 27 39 35" /><ellipse cx="59" cy="34" rx="3.2" ry="5" /></> :
     <><ellipse cx="33" cy="34" rx={mode === "surprised" ? 5 : 3.8} ry={mode === "surprised" ? 6 : 4.2} /><ellipse cx="59" cy="34" rx={mode === "surprised" ? 5 : 3.8} ry={mode === "surprised" ? 6 : 4.2} /></>;
-  return <svg viewBox={full ? "0 0 92 142" : "0 0 92 88"} className="h-full w-full" aria-hidden="true">
+  return <svg viewBox={full ? (half ? "0 0 92 112" : "0 0 92 142") : "0 0 92 88"} className="h-full w-full" aria-hidden="true">
     {full && <><path d="M30 82 L24 112 L18 128 L39 130 L45 108 L48 87 M62 82 L68 112 L74 128 L53 130 L47 108 L44 87" fill="#101827" stroke="#D4AF37" strokeWidth="3" /><path d="M21 123 L42 123 L41 136 L14 136 Z M50 123 L72 123 L78 136 L51 136 Z" fill="#F7F8FC" stroke="#D4AF37" strokeWidth="2"/><path d="M25 81 L67 81 L72 101 L20 101 Z" fill="#F7F8FC" stroke="#D4AF37" strokeWidth="2"/><path d="M31 87 L61 87 L59 98 L33 98 Z" fill="#101827"/><text x="46" y="96" textAnchor="middle" fontSize="5" fill="#D4AF37" fontWeight="bold">EGO</text><path d="M23 84 L13 103 L8 100 M69 84 L79 103 L84 100" fill="none" stroke="#101827" strokeWidth="8" strokeLinecap="round"/></>}
     <path d="M22 20 Q22 4 46 5 Q70 4 70 20 L75 48 Q73 68 46 70 Q19 68 17 48 Z" fill="#F7F8FC" stroke="#D4AF37" strokeWidth="2.5"/>
     <path d="M19 29 Q46 18 73 29 L70 52 Q46 66 22 52 Z" fill="#080B18" stroke="#101827" strokeWidth="2"/>
@@ -132,7 +132,7 @@ export function EgoRobo3D({ mode = "idle", size = "md", className = "" }: { mode
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
-    camera.position.set(0, -0.12, 7.7);
+    camera.position.set(0, -0.72, 10.2);
     scene.add(new THREE.HemisphereLight(0xe5edff, 0x101827, 2.1));
     const key = new THREE.DirectionalLight(0xffedc5, 3.1); key.position.set(-3,4,5); scene.add(key);
     const rim = new THREE.PointLight(0xff4dde, 2.0, 9); rim.position.set(3,1,3); scene.add(rim);
@@ -151,9 +151,10 @@ export function EgoRobo3D({ mode = "idle", size = "md", className = "" }: { mode
     reduced.addEventListener?.("change",onMotion); draw();
     return ()=>{ cancelAnimationFrame(raf); document.removeEventListener("visibilitychange",onVisibility); reduced.removeEventListener?.("change",onMotion); observer?.disconnect(); ro.disconnect(); scene.traverse(o=>{ if(o instanceof THREE.Mesh){o.geometry.dispose(); const ms=Array.isArray(o.material)?o.material:[o.material]; ms.forEach(m=>m.dispose());}}); renderer.dispose(); renderer.domElement.remove(); };
   }, [mode,size]);
-  const full = size === "lg";
+  const full = size !== "sm";
+  const half = size === "md";
   const label = mode === "thinking" || mode === "processing" ? "Robo EGO sedang berpikir" : mode === "happy" ? "Robo EGO senang" : mode === "greeting" ? "Robo EGO menyapa" : "Robo EGO siap membantu";
-  return <div ref={hostRef} className={`ego-robo-3d relative shrink-0 ${size === "sm" ? "h-8 w-8" : size === "lg" ? "h-16 w-16" : "h-12 w-12"} ${className}`} data-robo-mode={mode} role="img" aria-label={label}>
-    <span className="pointer-events-none absolute inset-0">{size === "sm" ? <MiniRobo mode={mode} full={false}/> : <MiniRobo mode={mode} full={true}/>}</span>
+  return <div ref={hostRef} className={`ego-robo-3d relative shrink-0 ${size === "sm" ? "h-8 w-8" : size === "lg" ? "h-[220px] w-[176px]" : "h-[88px] w-[72px]"} ${className}`} data-robo-mode={mode} role="img" aria-label={label}>
+    <span className="pointer-events-none absolute inset-0">{size === "sm" ? <MiniRobo mode={mode} full={false}/> : <MiniRobo mode={mode} full={true} half={half}/>}</span>
   </div>;
 }
