@@ -313,8 +313,11 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
             </Link>
             {([
               { title: "KEUANGAN", items: SIDEBAR_ITEMS.filter((item) => ["/anggaran", "/analitik", "/simulasi", "/laporan"].includes(item.to)) },
-              { title: "ASET & KEWAJIBAN", items: SIDEBAR_ITEMS.filter((item) => ["/akun", "/aset", "/utang", "/rencana", "/pengingat"].includes(item.to)) },
-              { title: "AKTIVITAS", items: SIDEBAR_ITEMS.filter((item) => item.to === "/transaksi") },
+              { title: "ASET & KEWAJIBAN", items: SIDEBAR_ITEMS.filter((item) => ["/akun", "/aset", "/utang", "/rencana"].includes(item.to)) },
+              { title: "AKTIVITAS", items: [
+                ...SIDEBAR_ITEMS.filter((item) => item.to === "/transaksi" || item.to === "/pengingat"),
+                { to: "/owner" as const, label: "Antrean Saya", icon: ShieldCheck },
+              ] },
               { title: "SISTEM & OWNER", items: SIDEBAR_ITEMS.filter((item) => ["/owner", "/pengguna", "/pengaturan"].includes(item.to) && (!item.ownerOnly || isCanonicalOwner)) },
             ]).map((group) => {
               const groupActive = group.items.some((item) => pathname.startsWith(item.to));
@@ -330,7 +333,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                       const Icon = item.icon;
                       const badge = item.to === "/owner" ? pendingCommands.length : item.to === "/pengingat" ? reminderAlertsCount : item.to === "/anggaran" ? budgetSummary.attentionCount : item.to === "/rencana" ? dueBills.length : item.to === "/pengguna" ? pendingCustomersCount : 0;
                       return (
-                        <Link key={item.to} to={item.to} aria-current={active ? "page" : undefined}
+                        <Link key={item.label} to={item.to} search={item.label === "Antrean Saya" ? { tab: "control" } : undefined} aria-current={active ? "page" : undefined}
                           onClick={(e) => triggerSignatureFeedback(e.currentTarget, isAiRoute ? "ai" : "nav", { clientX: e.clientX, clientY: e.clientY })}
                           className={`ego-nav-item relative flex min-h-[38px] items-center justify-between rounded-xl px-3.5 py-2 text-sm font-medium whitespace-nowrap ${active ? isAiRoute ? "bg-[#FF4DDE]/14 text-[#FF9EEA]" : "bg-[#D4AF37]/14 font-semibold text-[#E6C768]" : "text-slate-300/85 hover:bg-white/[0.06] hover:text-white"}`}>
                           <span className="flex items-center gap-3"><Icon className={`h-4 w-4 shrink-0 ${active ? isAiRoute ? "text-[#FF4DDE]" : "text-[#D4AF37]" : isAiRoute ? "text-[#FF4DDE]/80" : "text-slate-400"}`} aria-hidden="true" />{item.label}</span>
