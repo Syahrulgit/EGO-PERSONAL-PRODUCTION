@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
 export function CompactDisclosure({
@@ -14,9 +14,12 @@ export function CompactDisclosure({
   defaultOpen?: boolean;
   className?: string;
 }) {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+
   return (
     <details
-      open={defaultOpen}
+      open={isOpen}
+      onToggle={(event) => setIsOpen(event.currentTarget.open)}
       className={`group rounded-2xl border border-slate-200 bg-white dark:border-[#1E293B] dark:bg-[#101827] ${className ?? ""}`}
     >
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
