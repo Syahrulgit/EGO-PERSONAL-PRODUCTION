@@ -847,7 +847,8 @@ export function PengaturanPage() {
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#D4AF37]/15 text-[#9A7411] dark:text-[#E6C768]">
                 <Smartphone className="h-4 w-4" aria-hidden="true" />
               </div>
-              <div>
+              <CompactDisclosure title="Instalasi aplikasi di ponsel" description="Panduan dan kontrol pemasangan EGO ke layar utama.">
+<div>
                 <h2 className="text-base font-bold text-[#101827] dark:text-white">
                   Aplikasi Harian di Ponsel (PWA)
                 </h2>
@@ -857,6 +858,7 @@ export function PengaturanPage() {
                     : "Pasang di layar utama iPhone atau Android agar terasa seperti aplikasi native."}
                 </p>
               </div>
+</CompactDisclosure>
             </div>
             <div className="mt-4">
               <PWAInstallButton />
