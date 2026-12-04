@@ -186,16 +186,6 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
     }
   }, [pathname]);
 
-  const contextValue = useMemo(
-    () => ({
-      setMeta,
-      desktopActionHost,
-      openNotifications: () => setNotifOpen(true),
-      totalNotifications,
-    }),
-    [desktopActionHost, totalNotifications]
-  );
-
   const pendingCommands = vault?.owner_commands.filter((c) => c.status === "pending") ?? [];
   const dueBills = getDueRecurringBills(vault?.recurring_bills ?? []);
   const reminderSummary = useMemo(
@@ -253,6 +243,16 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
 
   const totalNotifications =
     pendingCommands.length + reminderAlertsCount + budgetSummary.attentionCount;
+
+  const contextValue = useMemo(
+    () => ({
+      setMeta,
+      desktopActionHost,
+      openNotifications: () => setNotifOpen(true),
+      totalNotifications,
+    }),
+    [desktopActionHost, totalNotifications]
+  );
 
   const ownerName = auth?.owner?.full_name?.trim() || "Pengguna EGO";
   const isMenuRouteActive =
