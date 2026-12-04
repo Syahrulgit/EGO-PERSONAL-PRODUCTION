@@ -872,8 +872,6 @@ export function OwnerControlPage() {
             ) : null}
 
             {viewMode === "tools" ? <ReceiptScanner accounts={accounts} /> : null}
-            </>
-            ) : null}
           </EgoStaggerSection>
         ) : null}
 
