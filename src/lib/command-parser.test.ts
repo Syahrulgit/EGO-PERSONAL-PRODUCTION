@@ -119,3 +119,10 @@ test("does not route ordinary financial questions to the transaction parser", ()
   assert.equal(isLikelyTransactionCommand("bagaimana cara mengatur anggaran bulanan?"), false);
   assert.equal(isLikelyTransactionCommand("saya makan siang tadi"), false);
 });
+
+test("does not route commands with ambiguous multiple amounts to local transaction flow", () => {
+  assert.equal(
+    isLikelyTransactionCommand("bayar kopi 25rb dan ongkir 40rb pakai gopay"),
+    false
+  );
+});
