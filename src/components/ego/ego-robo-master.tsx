@@ -142,7 +142,7 @@ export function EgoRobo3D({ mode = "idle", size = "md", className = "" }: { mode
     host.appendChild(renderer.domElement);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let raf = 0, frame = 0, visible = true;
-    const draw = () => { frame += 1; const t=frame*0.012; if (!reduced.matches) { root.rotation.y=Math.sin(t*0.45)*0.09; root.position.y=Math.sin(t)*0.035; if (mode==="greeting") root.children[2].rotation.z = -1.45 + Math.sin(t*4.5)*0.22; glow.emissiveIntensity=1.8+Math.sin(t*2)*0.35; } renderer.render(scene,camera); if (!reduced.matches && visible) raf=requestAnimationFrame(draw); };
+    const draw = () => { frame += 1; const t=frame*0.012; if (!reduced.matches) { root.rotation.y=Math.sin(t*0.45)*0.09; root.position.y=Math.sin(t)*0.035; if (mode==="greeting") root.children[3].rotation.z = -1.45 + Math.sin(t*4.5)*0.22; glow.emissiveIntensity=1.8+Math.sin(t*2)*0.35; } renderer.render(scene,camera); if (!reduced.matches && visible) raf=requestAnimationFrame(draw); };
     const observer = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(([entry])=>{ visible=Boolean(entry?.isIntersecting); cancelAnimationFrame(raf); if(visible && !reduced.matches) raf=requestAnimationFrame(draw); }) : undefined;
     observer?.observe(host);
     const onVisibility=()=>{ visible=document.visibilityState==="visible"; cancelAnimationFrame(raf); if(visible && !reduced.matches) raf=requestAnimationFrame(draw); };
