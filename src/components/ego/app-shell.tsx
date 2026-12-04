@@ -46,7 +46,7 @@ import { setPinLocked } from "../../lib/pin-lock";
 import { useAuthStatus, useLogoutOwner, useVaultSnapshot } from "../../lib/queries";
 import { summarizeRemindersForDashboard } from "../../lib/reminders";
 import { ThemeToggleButton } from "../../lib/theme";
-import { EgoBrand, EgoCompanion, EgoLogoMark } from "./ego-brand";
+import { EgoBrand, EgoCompanion, EgoLogoMark, EgoRoboAvatar } from "./ego-brand";
 import {
   EGO_EASE,
   getRouteOrderIndex,
@@ -506,7 +506,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                       ? `Notifikasi (${totalNotifications} item)`
                       : "Notifikasi"
                   }
-                  className="ego-pressable ego-icon-notif relative z-10 flex h-11 w-11 touch-manipulation items-center justify-center rounded-xl border border-slate-200 bg-white text-[#101827] transition-colors hover:border-[#D4AF37]/50 hover:bg-[#D4AF37]/10 md:h-10 md:w-10 dark:border-[#1E293B] dark:bg-[#162032] dark:text-slate-200 dark:hover:border-[#D4AF37]/50 dark:hover:text-white"
+                  className="ego-pressable ego-icon-notif relative z-10 flex h-10 w-10 translate-y-1 touch-manipulation items-center justify-center self-center rounded-xl border border-slate-200 bg-white text-[#101827] transition-colors hover:border-[#D4AF37]/50 hover:bg-[#D4AF37]/10 dark:border-[#1E293B] dark:bg-[#162032] dark:text-slate-200 dark:hover:border-[#D4AF37]/50 dark:hover:text-white"
                 >
                   <Bell className="h-4 w-4" aria-hidden="true" />
                   {totalNotifications > 0 ? (
@@ -524,16 +524,16 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                       clientY: e.clientY,
                     });
                   }}
-                  aria-label="Buka EGO AI pribadi"
+                  aria-label="Buka Robo AI"
                   aria-current={pathname.startsWith("/owner") ? "page" : undefined}
-                  className={`ego-pressable ego-icon-ai relative z-10 inline-flex h-11 touch-manipulation items-center gap-2 rounded-xl border px-3 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 md:h-10 ${
+                  className={`ego-pressable ego-icon-ai relative z-10 inline-flex h-10 touch-manipulation items-center gap-2 rounded-xl border px-3 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 ${
                     pathname.startsWith("/owner")
                       ? "border-[#FF4DDE]/65 bg-[#162032] ring-1 ring-[#FF4DDE]/30"
                       : "border-[#D4AF37]/30 bg-[#101827] hover:border-[#FF4DDE]/50 hover:bg-[#162032]"
                   }`}
                 >
-                  <ShieldCheck className="h-4 w-4 text-[#FF4DDE]" aria-hidden="true" />
-                  <span className="hidden sm:inline">EGO AI</span>
+                  <EgoRoboAvatar size="sm" />
+                  <span className="hidden sm:inline">Robo AI</span>
                 </Link>
               </div>
             </div>
