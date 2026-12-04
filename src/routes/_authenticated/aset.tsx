@@ -411,8 +411,8 @@ export function AsetPage() {
           </section>
 
           {/* Market Search Reference */}
-          <CompactDisclosure title="Referensi nilai pasar" description="Pencarian harga emas, kurs, dan nilai pasar; buka saat perlu memperbarui taksiran aset.">
-<section className="lg:col-span-4">
+          <CompactDisclosure title="Referensi nilai pasar" description="Pencarian harga emas, kurs, dan nilai pasar; buka saat perlu memperbarui taksiran aset." className="lg:col-span-4">
+<section>
             <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-[#1E293B] dark:bg-[#101827] dark:shadow-none sm:p-6">
               <h2 className="text-sm font-bold text-[#101827] dark:text-white">
                 Referensi Nilai Pasar (Google Search)
