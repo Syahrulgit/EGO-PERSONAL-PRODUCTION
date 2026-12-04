@@ -13,6 +13,7 @@ import { DashboardPage } from "./routes/_authenticated/index";
 import { LaporanPage } from "./routes/_authenticated/laporan";
 import { OwnerControlPage } from "./routes/_authenticated/owner";
 import { PengaturanPage } from "./routes/_authenticated/pengaturan";
+import { ManajemenPenggunaPage } from "./routes/_authenticated/pengguna";
 import { PengingatPage } from "./routes/_authenticated/pengingat";
 import { RencanaPage } from "./routes/_authenticated/rencana";
 import { SimulasiPage } from "./routes/_authenticated/simulasi";
@@ -152,6 +153,27 @@ const ownerRoute = createRoute({
   component: OwnerControlPage,
 });
 
+export interface PenggunaSearch {
+  status?: "all" | "pending" | "approved" | "rejected";
+  fokus?: "daftar";
+}
+
+const penggunaRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: "/pengguna",
+  validateSearch: (search: Record<string, unknown>): PenggunaSearch => ({
+    status:
+      search.status === "all" ||
+      search.status === "pending" ||
+      search.status === "approved" ||
+      search.status === "rejected"
+        ? search.status
+        : undefined,
+    fokus: search.fokus === "daftar" ? "daftar" : undefined,
+  }),
+  component: ManajemenPenggunaPage,
+});
+
 const pengaturanRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/pengaturan",
@@ -173,6 +195,7 @@ export const routeTree = rootRoute.addChildren([
     analitikRoute,
     simulasiRoute,
     ownerRoute,
+    penggunaRoute,
     pengaturanRoute,
   ]),
 ]);

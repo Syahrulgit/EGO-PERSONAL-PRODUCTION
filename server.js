@@ -3389,8 +3389,6 @@ async function startServer() {
         res.status(400).json({ error: "Foto struk wajib diunggah sebelum dianalisis." });
         return;
       }
-      // In Supabase mode, always use accounts fetched with the caller's JWT.
-      // Never fall back to the shared local vault when a customer has no accounts.
       const token = extractToken(req);
       let accounts = [];
       if (isServerSupabaseConfigured()) {

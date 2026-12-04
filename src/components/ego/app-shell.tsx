@@ -22,6 +22,7 @@ import {
   Settings,
   ShieldCheck,
   Target,
+  Users,
   Wallet,
   X,
 } from "lucide-react";
@@ -38,6 +39,8 @@ import {
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { summarizeBudgetMonth } from "../../lib/budgets";
+import { useOwnerCustomers } from "../../lib/customer-hooks";
+import { summarizeCustomers } from "../../lib/customer-management";
 import { daysUntilDue, formatIDR, getDueRecurringBills, todayISO } from "../../lib/finance";
 import { setPinLocked } from "../../lib/pin-lock";
 import { useAuthStatus, useLogoutOwner, useVaultSnapshot } from "../../lib/queries";
@@ -66,12 +69,14 @@ export type NavTo =
   | "/analitik"
   | "/simulasi"
   | "/owner"
+  | "/pengguna"
   | "/pengaturan";
 
 interface SidebarNavItem {
   to: NavTo;
   label: string;
   icon: typeof Home;
+  ownerOnly?: boolean;
 }
 
 const SIDEBAR_ITEMS: SidebarNavItem[] = [
@@ -87,6 +92,7 @@ const SIDEBAR_ITEMS: SidebarNavItem[] = [
   { to: "/pengingat", label: "Pengingat", icon: BellRing },
   { to: "/laporan", label: "Laporan", icon: BarChart3 },
   { to: "/owner", label: "EGO AI", icon: Bot },
+  { to: "/pengguna", label: "Manajemen Pengguna", icon: Users, ownerOnly: true },
   { to: "/pengaturan", label: "Pengaturan", icon: Settings },
 ];
 
@@ -105,6 +111,8 @@ const AppShellContext = createContext<AppShellContextValue | null>(null);
 export function AppShellFrame({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: auth } = useAuthStatus();
+  const isCanonicalOwner = Boolean(auth?.isCanonicalOwner);
+  const ownerCustomersQuery = useOwnerCustomers(isCanonicalOwner);
   const { data: vault } = useVaultSnapshot(Boolean(auth?.authenticated));
   const { openTransactionSheet } = useTransactionSheet();
   const logout = useLogoutOwner();
@@ -231,6 +239,14 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
     ]
   );
 
+  const pendingCustomersCount = useMemo(
+    () =>
+      isCanonicalOwner
+        ? summarizeCustomers(ownerCustomersQuery.data ?? []).pending
+        : 0,
+    [isCanonicalOwner, ownerCustomersQuery.data]
+  );
+
   const totalNotifications =
     pendingCommands.length + reminderAlertsCount + budgetSummary.attentionCount;
 
@@ -245,6 +261,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
     pathname.startsWith("/pengingat") ||
     pathname.startsWith("/laporan") ||
     pathname.startsWith("/owner") ||
+    pathname.startsWith("/pengguna") ||
     pathname.startsWith("/pengaturan");
 
   async function handleLogout() {
@@ -290,7 +307,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
             aria-label="Navigasi Utama"
             className="flex-1 space-y-1 overflow-y-auto px-3.5 py-2"
           >
-            {SIDEBAR_ITEMS.map((item) => {
+            {SIDEBAR_ITEMS.filter((item) => !item.ownerOnly || isCanonicalOwner).map((item) => {
               const active =
                 item.to === "/"
                   ? pathname === "/"
@@ -370,6 +387,10 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                   ) : item.to === "/rencana" && dueBills.length > 0 ? (
                     <span className="relative z-10 rounded-md bg-[#D4AF37]/20 px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#E6C768] tabular-nums">
                       {dueBills.length}
+                    </span>
+                  ) : item.to === "/pengguna" && pendingCustomersCount > 0 ? (
+                    <span className="relative z-10 rounded-md bg-[#D4AF37]/20 px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#E6C768] tabular-nums">
+                      {pendingCustomersCount}
                     </span>
                   ) : null}
                 </Link>
@@ -821,10 +842,13 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                     },
                     {
                       title: "ASISTEN & SISTEM",
-                                            items: [
+                      items: [
                         { to: "/owner", search: { tab: "ai" as const }, label: "Robo AI", icon: Bot, badge: 0, tone: "ai" },
                         { to: "/owner", search: { tab: "ai" as const }, label: "EGO AI", icon: Bot, badge: 0, tone: "ai" },
                         { to: "/owner", search: { tab: "control" as const }, label: "Antrean Saya", icon: ShieldCheck, badge: pendingCommands.length, tone: "ai" },
+                        ...(isCanonicalOwner
+                          ? [{ to: "/pengguna" as const, label: "Pengguna", icon: Users, badge: pendingCustomersCount, tone: "gold" as const }]
+                          : []),
                         { to: "/pengaturan", label: "Pengaturan", icon: Settings, badge: 0, tone: "slate" },
                       ],
                     },
@@ -835,7 +859,7 @@ export function AppShellFrame({ children }: { children: ReactNode }) {
                       <p className="text-[10px] font-extrabold tracking-[0.16em] text-[#9A7411] dark:text-[#E6C768]">{group.title}</p>
                       <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">{group.items.length.toString().padStart(2, "0")}</span>
                     </div>
-                    <div className={`grid ${group.title === "ASET & KEWAJIBAN" ? "grid-cols-3 gap-1.5" : "grid-cols-4 gap-1.5"}`}>
+                    <div className={`grid ${group.items.length >= 5 ? "grid-cols-3 gap-1.5" : "grid-cols-4 gap-1.5"}`}>
                       {group.items.map((item) => {
                         const Icon = item.icon;
                         const active = pathname.startsWith(item.to);

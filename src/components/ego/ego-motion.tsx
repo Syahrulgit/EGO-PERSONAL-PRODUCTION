@@ -16,6 +16,7 @@ export const EGO_ROUTE_ORDER = [
   "/pengingat",
   "/laporan",
   "/owner",
+  "/pengguna",
   "/pengaturan",
 ] as const;
 

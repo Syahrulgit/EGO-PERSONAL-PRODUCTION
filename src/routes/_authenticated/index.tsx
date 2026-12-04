@@ -45,7 +45,7 @@ import {
 import { ModalSheet } from "../../components/ego/modal-sheet";
 import { useTransactionSheet } from "../../components/ego/transaction-input-sheet";
 import { TtsButton } from "../../components/ego/tts-button";
-import { CustomerManagementPanel } from "../../components/ego/customer-management-panel";
+import { OwnerUsersQuickMenuButton } from "../../components/ego/customer-management-panel";
 import { formatPeriodMonthID, summarizeBudgetMonth } from "../../lib/budgets";
 import { computeCashflowForecast } from "../../lib/cashflow-forecast";
 import {
@@ -296,23 +296,26 @@ export function DashboardPage() {
       title={`${greeting}, ${ownerName}`}
       subtitle="Pusat kendali kekayaan, arus kas, dan aktivitas finansial pribadi."
       action={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <TtsButton
             text={summarySpeechText}
             label="Bacakan Ringkasan"
             compact
           />
-          <button
-            type="button"
-            onClick={(e) => {
-              triggerSignatureFeedback(e.currentTarget, "action", e);
-              openTransactionSheet();
-            }}
-            className="ego-pressable ego-icon-action inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#E6C768] to-[#D4AF37] px-3.5 py-2 text-xs font-bold text-[#101827] shadow-xs transition-all hover:brightness-105 whitespace-nowrap shrink-0"
-          >
-            <Plus className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
-            <span>Catat Transaksi</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={(e) => {
+                triggerSignatureFeedback(e.currentTarget, "action", e);
+                openTransactionSheet();
+              }}
+              className="ego-pressable ego-icon-action inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#E6C768] to-[#D4AF37] px-3.5 py-2 text-xs font-bold text-[#101827] shadow-xs transition-all hover:brightness-105 whitespace-nowrap shrink-0 sm:min-h-[38px]"
+            >
+              <Plus className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
+              <span>Catat Transaksi</span>
+            </button>
+            {auth?.isCanonicalOwner ? <OwnerUsersQuickMenuButton /> : null}
+          </div>
         </div>
       }
     >
@@ -334,7 +337,6 @@ export function DashboardPage() {
         </div>
       ) : (
         <div className="ego-dashboard space-y-5">
-          {auth?.isCanonicalOwner ? <CustomerManagementPanel /> : null}
           {/* B. Primary Balance Hero Card + C. Quick Actions */}
           <EgoStaggerSection index={0} className="space-y-5">
           <section
