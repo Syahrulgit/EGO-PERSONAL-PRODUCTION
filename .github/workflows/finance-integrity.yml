@@ -407,6 +407,30 @@ jobs:
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261127061000_ego_atomic_backup_restore.sql
+      - name: Apply canonical Owner authorization before local restore security tests
+        env:
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
+          PGUSER: postgres
+          PGDATABASE: postgres
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261201033100_ego_canonical_owner_authorization.sql
+      - name: Apply customer approval authorization before local restore security tests
+        env:
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
+          PGUSER: postgres
+          PGDATABASE: postgres
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261204003340_owner_customer_approval.sql
+      - name: Require recent Authenticator code for local backup restore
+        env:
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
+          PGUSER: postgres
+          PGDATABASE: postgres
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261216000100_restore_requires_recent_totp.sql
       - name: Verify finance RPC, RLS, grants, replay and rollback contract
         env:
           PGPASSWORD: postgres
