@@ -125,11 +125,9 @@ jobs:
         env:
           PGPASSWORD: ego_test_only
         run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261127000100_enforce_available_account_balance.sql
-      - name: Apply canonical Owner authorization to isolated fixture before restore security tests
         env:
           PGPASSWORD: ego_test_only
         run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261201033100_ego_canonical_owner_authorization.sql
-      - name: Provide Owner authorization contract for isolated restore test
         env:
           PGPASSWORD: ego_test_only
         run: |
@@ -143,7 +141,6 @@ jobs:
         env:
           PGPASSWORD: ego_test_only
         run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261127061000_ego_atomic_backup_restore.sql
-      - name: Require recent Authenticator code for isolated backup restore
         env:
           PGPASSWORD: ego_test_only
         run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261216000100_restore_requires_recent_totp.sql
@@ -219,6 +216,9 @@ jobs:
           EGO_POSTGREST_URL: http://127.0.0.1:3000
         run: node supabase/tests/ego_personal_gotrue_integration.mjs
       - name: Verify Owner authorization, RPCs, replay, cancellation and rollback
+      - name: Apply canonical Owner authorization to isolated fixture before restore security tests
+      - name: Provide Owner authorization contract for isolated restore test
+      - name: Require recent Authenticator code for isolated backup restore
         env:
           PGPASSWORD: ego_test_only
         run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/tests/ego_personal_rpc_alignment.sql
@@ -413,7 +413,6 @@ jobs:
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261127061000_ego_atomic_backup_restore.sql
-      - name: Apply canonical Owner authorization before local restore security tests
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
@@ -421,7 +420,6 @@ jobs:
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261201033100_ego_canonical_owner_authorization.sql
-      - name: Provide Owner authorization contract for local restore test
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
@@ -435,7 +433,6 @@ jobs:
           AS $function$ SELECT ego_authz.is_canonical_owner() $function$;
           GRANT EXECUTE ON FUNCTION ego_authz.can_access_financial_data() TO authenticated;
           SQL
-      - name: Require recent Authenticator code for local backup restore
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
@@ -444,6 +441,9 @@ jobs:
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261216000100_restore_requires_recent_totp.sql
       - name: Verify finance RPC, RLS, grants, replay and rollback contract
+      - name: Apply canonical Owner authorization before local restore security tests
+      - name: Provide Owner authorization contract for local restore test
+      - name: Require recent Authenticator code for local backup restore
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
