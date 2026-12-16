@@ -37,9 +37,45 @@ BEGIN
     pg_catalog.jsonb_build_object(
       'sub', v_owner,
       'email', 'owner@example.com',
-      'role', 'authenticated'
+      'role', 'authenticated',
+      'aal', 'aal2',
+      'amr', pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object(
+        'method', 'totp',
+        'timestamp', extract(epoch from pg_catalog.clock_timestamp())::bigint
+      ))
     )::text,
     true
+  );
+
+  -- AAL2 alone is not enough: TOTP proof must be recent (5 minutes).
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object(
+      'sub', v_owner, 'email', 'owner@example.com', 'role', 'authenticated',
+      'aal', 'aal2',
+      'amr', pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object(
+        'method', 'totp',
+        'timestamp', extract(epoch from (pg_catalog.clock_timestamp() - interval '6 minutes'))::bigint
+      ))
+    )::text, true
+  );
+  BEGIN
+    PERFORM public.ego_restore_backup('{}'::jsonb, true);
+    RAISE EXCEPTION 'Stale TOTP proof unexpectedly passed restore authorization';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  -- Restore recent TOTP proof for positive restore tests.
+  PERFORM pg_catalog.set_config(
+    'request.jwt.claims',
+    pg_catalog.jsonb_build_object(
+      'sub', v_owner, 'email', 'owner@example.com', 'role', 'authenticated',
+      'aal', 'aal2',
+      'amr', pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object(
+        'method', 'totp',
+        'timestamp', extract(epoch from pg_catalog.clock_timestamp())::bigint
+      ))
+    )::text, true
   );
 
   v_backup := pg_catalog.jsonb_build_object(
