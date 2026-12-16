@@ -12,7 +12,7 @@ set search_path = ''
 as $function$
 declare
   v_owner uuid := auth.uid();
-  v_claims jsonb := auth.jwt();
+  v_claims jsonb := coalesce(nullif(pg_catalog.current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb);
   v_totp_recent boolean := false;
 begin
   if v_owner is null then
