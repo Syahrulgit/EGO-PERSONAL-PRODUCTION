@@ -1,6 +1,27 @@
 -- Require a recent TOTP verification only for backup restore.
 -- Ordinary finance RPCs and everyday sessions are not changed.
+-- Move the reviewed atomic implementation behind a private schema boundary;
+-- the public RPC below is the only authenticated entry point.
 begin;
+
+create schema if not exists ego_private;
+revoke all on schema ego_private from public, anon, authenticated;
+
+do $move_restore$
+begin
+  if pg_catalog.to_regprocedure('public.ego_restore_backup(jsonb,boolean)') is not null
+     and pg_catalog.to_regprocedure('ego_private.ego_restore_backup_approved_internal(jsonb,boolean)') is null then
+    alter function public.ego_restore_backup(jsonb, boolean) set schema ego_private;
+    alter function ego_private.ego_restore_backup(jsonb, boolean)
+      rename to ego_restore_backup_approved_internal;
+  end if;
+end
+$move_restore$;
+
+revoke all on function ego_private.ego_restore_backup_approved_internal(jsonb, boolean) from public;
+revoke all on function ego_private.ego_restore_backup_approved_internal(jsonb, boolean) from anon;
+revoke all on function ego_private.ego_restore_backup_approved_internal(jsonb, boolean) from authenticated;
+
 create or replace function public.ego_restore_backup(
   p_backup jsonb,
   p_owner_confirmed boolean
@@ -40,6 +61,7 @@ begin
   return ego_private.ego_restore_backup_approved_internal(p_backup, p_owner_confirmed);
 end;
 $function$;
+
 revoke all on function public.ego_restore_backup(jsonb, boolean) from public;
 revoke all on function public.ego_restore_backup(jsonb, boolean) from anon;
 grant execute on function public.ego_restore_backup(jsonb, boolean) to authenticated;
