@@ -28,7 +28,7 @@ begin
   select exists (
     select 1
     from pg_catalog.jsonb_array_elements(v_claims->'amr') as method(value)
-    where method.value->>'method' = 'totp'
+    where method.value->>'method' in ('totp', 'mfa/totp')
       and coalesce(method.value->>'timestamp', '') ~ '^[0-9]+([.][0-9]+)?$'
       and pg_catalog.to_timestamp((method.value->>'timestamp')::double precision)
           between pg_catalog.clock_timestamp() - interval '5 minutes'
