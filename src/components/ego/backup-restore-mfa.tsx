@@ -58,7 +58,7 @@ export function BackupRestoreMfa({ onVerified }: { onVerified: () => void }) {
   }
 
   async function verifyCode() {
-    if (!supabase || !/^\\d{6}$/.test(code)) {
+    if (!supabase || !/^\d{6}$/.test(code)) {
       toast.error("Masukkan kode 6 angka dari Authenticator.");
       return;
     }
@@ -128,7 +128,7 @@ export function BackupRestoreMfa({ onVerified }: { onVerified: () => void }) {
           )}
           <div className="flex flex-wrap gap-2">
             <input aria-label="Kode Authenticator 6 angka" inputMode="numeric" autoComplete="one-time-code"
-              maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\\D/g, "").slice(0, 6))}
+              maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
               placeholder="6 angka" className="min-h-[40px] w-32 rounded-xl border border-slate-200 bg-white px-3 text-center font-mono tracking-[0.25em] text-[#101827] dark:border-[#1E293B] dark:bg-[#0B111E] dark:text-white" />
             <button type="button" onClick={verifyCode} disabled={busy || code.length !== 6}
               className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#101827] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50 dark:bg-[#D4AF37] dark:text-[#101827]">
