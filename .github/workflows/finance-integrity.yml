@@ -15,6 +15,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run unit tests
+        run: npm test
+      - name: TypeScript check
+        run: npm run lint
+      - name: Production build
+        run: npm run build
+
   database-integration:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -33,6 +48,31 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v5
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Create isolated EGO schema fixture
+        env:
+          PGPASSWORD: ego_test_only
+        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/tests/finance_integrity_fixture.sql
+      - name: Apply Owner confirmation migration
+        env:
+          PGPASSWORD: ego_test_only
+        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261126000100_transactions_require_owner_confirmation.sql
+      - name: Apply atomic debt payment migration
+        env:
+          PGPASSWORD: ego_test_only
+        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261126000200_atomic_debt_payment.sql
+      - name: Test atomic payment, replay, validation, RLS and rollback
+        env:
+          PGPASSWORD: ego_test_only
+        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/tests/finance_integrity_integration.sql
+      - name: Test concurrent payments cannot overpay the same debt
+        run: bash supabase/tests/finance_integrity_concurrency.sh
+
   personal-rpc-contract:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -67,51 +107,6 @@ jobs:
           --health-timeout 5s
           --health-retries 20
     steps:
-  supabase-local-stack:
-    name: Full Supabase Local Stack validation
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - name: Checkout PR branch
-        uses: actions/checkout@v5
-      - name: Set up Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: 22
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Run unit tests
-        run: npm test
-      - name: TypeScript check
-        run: npm run lint
-      - name: Production build
-        run: npm run build
-
-      - name: Checkout PR branch
-        uses: actions/checkout@v5
-      - name: Install PostgreSQL client
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y postgresql-client
-      - name: Create isolated EGO schema fixture
-        env:
-          PGPASSWORD: ego_test_only
-        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/tests/finance_integrity_fixture.sql
-      - name: Apply Owner confirmation migration
-        env:
-          PGPASSWORD: ego_test_only
-        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261126000100_transactions_require_owner_confirmation.sql
-      - name: Apply atomic debt payment migration
-        env:
-          PGPASSWORD: ego_test_only
-        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261126000200_atomic_debt_payment.sql
-      - name: Test atomic payment, replay, validation, RLS and rollback
-        env:
-          PGPASSWORD: ego_test_only
-        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/tests/finance_integrity_integration.sql
-      - name: Test concurrent payments cannot overpay the same debt
-        run: bash supabase/tests/finance_integrity_concurrency.sh
-
       - name: Checkout PR branch
         uses: actions/checkout@v5
       - name: Install PostgreSQL client
@@ -209,10 +204,10 @@ jobs:
         env:
           PGPASSWORD: ego_test_only
         run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/tests/ego_personal_rpc_alignment.sql
-      - name: Require recent Authenticator code for isolated backup restore
+      - name: Apply canonical Owner authorization to isolated fixture before restore security tests
         env:
           PGPASSWORD: ego_test_only
-        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261216000100_restore_requires_recent_totp.sql
+        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261201033100_ego_canonical_owner_authorization.sql
       - name: Provide Owner authorization contract for isolated restore test
         env:
           PGPASSWORD: ego_test_only
@@ -223,10 +218,10 @@ jobs:
           AS $function$ SELECT ego_authz.is_canonical_owner() $function$;
           GRANT EXECUTE ON FUNCTION ego_authz.can_access_financial_data() TO authenticated;
           SQL
-      - name: Apply canonical Owner authorization to isolated fixture before restore security tests
+      - name: Require recent Authenticator code for isolated backup restore
         env:
           PGPASSWORD: ego_test_only
-        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261201033100_ego_canonical_owner_authorization.sql
+        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261216000100_restore_requires_recent_totp.sql
       - name: Verify atomic backup restore, Owner binding, idempotency and rollback
         env:
           PGPASSWORD: ego_test_only
@@ -285,6 +280,11 @@ jobs:
   # Keep this isolated from hosted projects; the disposable fixture models only
   # privileges the local postgres role is actually authorized to alter.
   # Supabase CLI v3 local_smtp uses a dedicated non-default port in config.toml.
+  supabase-local-stack:
+    name: Full Supabase Local Stack validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
       - name: Checkout PR branch
         uses: actions/checkout@v5
       - name: Set up Node.js
@@ -422,14 +422,14 @@ jobs:
           PGDATABASE: postgres
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/tests/ego_personal_rpc_alignment.sql
-      - name: Require recent Authenticator code for local backup restore
+      - name: Apply canonical Owner authorization before local restore security tests
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
           PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
-        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261216000100_restore_requires_recent_totp.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261201033100_ego_canonical_owner_authorization.sql
       - name: Provide Owner authorization contract for local restore test
         env:
           PGPASSWORD: postgres
@@ -444,14 +444,14 @@ jobs:
           AS $function$ SELECT ego_authz.is_canonical_owner() $function$;
           GRANT EXECUTE ON FUNCTION ego_authz.can_access_financial_data() TO authenticated;
           SQL
-      - name: Apply canonical Owner authorization before local restore security tests
+      - name: Require recent Authenticator code for local backup restore
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
           PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
-        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261201033100_ego_canonical_owner_authorization.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261216000100_restore_requires_recent_totp.sql
       - name: Verify atomic backup restore, Owner binding, idempotency and rollback
         env:
           PGPASSWORD: postgres
