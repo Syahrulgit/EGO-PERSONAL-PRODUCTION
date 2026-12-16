@@ -55,6 +55,7 @@ import {
 } from "../../lib/queries";
 import { isSupabaseConfigured, supabase } from "../../lib/supabase";
 import { ThemeToggleButton } from "../../lib/theme";
+import { BackupRestoreMfa } from "../../components/ego/backup-restore-mfa";
 import type { DateFormatPref } from "../../types/ego";
 
 export function PengaturanPage() {
@@ -78,6 +79,7 @@ export function PengaturanPage() {
   const [backupValidationError, setBackupValidationError] = useState<string | null>(null);
   const [backupRestoreConfirmed, setBackupRestoreConfirmed] = useState(false);
   const [backupRestorePending, setBackupRestorePending] = useState(false);
+  const [backupMfaVerified, setBackupMfaVerified] = useState(false);
 
   // Edit Owner profile form state
   const [editingProfile, setEditingProfile] = useState(false);
@@ -220,6 +222,7 @@ export function PengaturanPage() {
     setBackupPreview(null);
     setBackupValidationError(null);
     setBackupRestoreConfirmed(false);
+    setBackupMfaVerified(false);
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
       setBackupValidationError("Ukuran file cadangan maksimal 10 MB.");
@@ -240,8 +243,8 @@ export function PengaturanPage() {
   }
 
   async function handleRestoreBackup() {
-    if (!backupPreview || !backupRestoreConfirmed || !isSupabaseConfigured || !supabase) {
-      toast.error("Pilih cadangan yang valid dan berikan persetujuan Owner terlebih dahulu.");
+    if (!backupPreview || !backupRestoreConfirmed || !backupMfaVerified || !isSupabaseConfigured || !supabase) {
+      toast.error("Pilih cadangan yang valid, setujui pemulihan, lalu verifikasi Authenticator terlebih dahulu.");
       return;
     }
     setBackupRestorePending(true);
@@ -263,6 +266,7 @@ export function PengaturanPage() {
       }
       await qc.invalidateQueries({ queryKey: egoKeys.vault });
       setBackupRestoreConfirmed(false);
+      setBackupMfaVerified(false);
       setBackupPreview(null);
       const inserted = Number(data?.inserted ?? 0);
       const skipped = Number(data?.skipped_identical ?? 0);
@@ -1079,6 +1083,7 @@ export function PengaturanPage() {
                   </p>
                   {isSupabaseConfigured && supabase ? (
                     <div className="mt-3 space-y-3 border-t border-[#14B8A6]/30 pt-3">
+                      <BackupRestoreMfa onVerified={() => setBackupMfaVerified(true)} />
                       <label className="flex items-start gap-2 text-slate-700 dark:text-slate-200">
                         <input
                           type="checkbox"
@@ -1088,13 +1093,13 @@ export function PengaturanPage() {
                           className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#D4AF37]"
                         />
                         <span>
-                          Saya Owner dan menyetujui pemulihan cadangan ini ke akun EGO saya. Data yang identik dilewati; konflik akan membatalkan seluruh proses.
+                          Saya menyetujui pemulihan cadangan ini ke akun EGO yang sedang masuk. Data yang identik dilewati; konflik akan membatalkan seluruh proses.
                         </span>
                       </label>
                       <button
                         type="button"
                         onClick={handleRestoreBackup}
-                        disabled={!backupRestoreConfirmed || backupRestorePending}
+                        disabled={!backupRestoreConfirmed || !backupMfaVerified || backupRestorePending}
                         className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8901F] px-4 py-2.5 text-xs font-semibold text-[#101827] transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {backupRestorePending ? (
@@ -1107,7 +1112,7 @@ export function PengaturanPage() {
                     </div>
                   ) : (
                     <p className="mt-2 text-amber-700 dark:text-amber-300">
-                      Pemulihan otomatis hanya tersedia saat EGO terhubung ke Supabase dan Owner sudah masuk.
+                      Pemulihan otomatis hanya tersedia saat EGO terhubung ke Supabase dan akun Anda sudah masuk.
                     </p>
                   )}
                 </div>
