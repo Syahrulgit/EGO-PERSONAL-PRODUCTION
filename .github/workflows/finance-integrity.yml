@@ -267,6 +267,7 @@ jobs:
           GRANT EXECUTE ON FUNCTION public.ego_restore_backup(jsonb, boolean) TO authenticated;
           REVOKE ALL ON FUNCTION public.ego_restore_backup(jsonb, boolean) FROM public, anon;
           DROP SCHEMA ego_private;
+          DROP FUNCTION ego_authz.can_access_financial_data();
           SQL
       - name: Roll back canonical Owner authorization in isolated fixture
         env:
@@ -557,6 +558,7 @@ jobs:
           GRANT EXECUTE ON FUNCTION public.ego_restore_backup(jsonb, boolean) TO authenticated;
           REVOKE ALL ON FUNCTION public.ego_restore_backup(jsonb, boolean) FROM public, anon;
           DROP SCHEMA ego_private;
+          DROP FUNCTION ego_authz.can_access_financial_data();
           SQL
       - name: Roll back canonical Owner authorization only in disposable local stack
         env:
