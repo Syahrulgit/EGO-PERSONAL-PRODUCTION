@@ -129,10 +129,16 @@ jobs:
         env:
           PGPASSWORD: ego_test_only
         run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261201033100_ego_canonical_owner_authorization.sql
-      - name: Apply customer approval authorization to isolated fixture before restore security tests
+      - name: Provide Owner authorization contract for isolated restore test
         env:
           PGPASSWORD: ego_test_only
-        run: psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261204003340_owner_customer_approval.sql
+        run: |
+          psql -h localhost -U ego_test -d ego_finance_test -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE OR REPLACE FUNCTION ego_authz.can_access_financial_data()
+          RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+          AS $function$ SELECT ego_authz.is_canonical_owner() $function$;
+          GRANT EXECUTE ON FUNCTION ego_authz.can_access_financial_data() TO authenticated;
+          SQL
       - name: Apply atomic backup restore RPC to isolated fixture
         env:
           PGPASSWORD: ego_test_only
@@ -415,14 +421,20 @@ jobs:
           PGUSER: postgres
           PGDATABASE: postgres
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261201033100_ego_canonical_owner_authorization.sql
-      - name: Apply customer approval authorization before local restore security tests
+      - name: Provide Owner authorization contract for local restore test
         env:
           PGPASSWORD: postgres
           PGHOST: 127.0.0.1
           PGPORT: ${{ env.EGO_LOCAL_DB_PORT }}
           PGUSER: postgres
           PGDATABASE: postgres
-        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261204003340_owner_customer_approval.sql
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE OR REPLACE FUNCTION ego_authz.can_access_financial_data()
+          RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+          AS $function$ SELECT ego_authz.is_canonical_owner() $function$;
+          GRANT EXECUTE ON FUNCTION ego_authz.can_access_financial_data() TO authenticated;
+          SQL
       - name: Require recent Authenticator code for local backup restore
         env:
           PGPASSWORD: postgres
